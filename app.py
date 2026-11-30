@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v20] ✨ 시안형: 자리 채움용 도형·구슬 전부 제거 / 이미지 없으면 이미지 레이아웃 자동 제외 / 장식 기본 끔 / 히어로 정리 / 떠 있는 메뉴 기본 제외
 [v19] ✨ 시안형: 강좌명 워드마크 고정(영문 번역 금지) / 과목별 용어 검사(국어에 영어 용어 금지) / 사진 없을 때 히어로 자동 제외 / 처음엔 추천 섹션만 켜기 / 지시문 누출·어미 혼용 정리 / 네이비+라임 팩
 [v18] ✨ 시안형: 실제 PR 페이지 화면 분석 반영 — 히어로 18종 / 섹션 레이아웃 추가(후기 말풍선 벽·별점 띠, 연도 타임라인, 실적 띠, 떠 있는 메뉴, 괄호 띠) / 고민→해결 계단 · 강점 배지 · 강사 편지
 [v17] ✨ 시안형: 히어로 12종 / 새 섹션(바로가기 카드·이력·숫자 실적·후기 캐러셀·3단계 흐름·클로징) / 매번 다른 카피 기법·히어로·레이아웃 자동 순환
@@ -4774,7 +4775,7 @@ ED_LAYOUT_BLOCKS = {"prologue": "가운데 정렬 / 이미지+텍스트 2단 / �
                     "reviews": "카드 캐러셀 / 말풍선 벽 / 별점 띠",
                     "credentials": "회전 이력 / 연도 타임라인",
                     "stats": "카드 격자 / 흐르는 띠 (가운데 강조)",
-                    "quick_nav": "가로 카드 / 오른쪽 떠 있는 메뉴"}
+                    "quick_nav": "가로 카드"}
 ED_COPIED_PHRASES = ["과정은 주도적으로", "결과는 압도적으로", "Make It Real with", "Just Dive In", "한 책, 한 강의로 끝",
                      "남들과 같은 방향이 아닌", "결국은 이미지", "오늘부터, 유대종", "왜 첫 문장에서 손이 멈출까", "빈칸은 감이 아니라 근거", "주어부터 찾는 습관", "통합의 시대를 설계", "파이널은 밸런스 싸움", "허점은 닫고", "감각은 열고", "A distinct INSIGHT",
                      "A clear GUIDELINE", "완성도를 설계", "깊이감을 설계", "무엇을 알고, 어디까지 이해하고"]
@@ -4961,7 +4962,7 @@ def _ed_motif_kind(motif: str) -> str:
     if re.search(r"빛|광|light|ray|별|star|태양|sun", m, re.I): return "rays"
     return "arcs"
 
-def _ed_motif_svg(color: str, motif: str = "", w: str = "100%", maxw: int = 420, op: float = 1.0) -> str:
+def _ed_motif_svg_raw(color: str, motif: str = "", w: str = "100%", maxw: int = 420, op: float = 1.0) -> str:
     """컨셉 모티프 SVG — 계단 / 파도 / 설계도 / 빛줄기 / 동심 원호(기본)"""
     kind = _ed_motif_kind(motif)
     g = ""
@@ -4995,12 +4996,16 @@ def _ed_motif_svg(color: str, motif: str = "", w: str = "100%", maxw: int = 420,
                     f'stroke-dasharray="{560 + i * 30} 2000" transform="rotate({40 + i * 3} 230 230)"/>' for i in range(16))
     return f'<svg viewBox="0 0 460 460" width="{w}" style="max-width:{maxw}px;opacity:{op}" aria-hidden="true">{g}</svg>'
 
+def _ed_motif_svg(*a, **k) -> str:
+    """[v20] 이미지 자리를 도형으로 채우지 않는다 (예전 호출부 호환용 빈 값)"""
+    return ""
+
 def _ed_deco_motif(x, pos: str = "br", color: str = "var(--accent)", op: float = .5, size: int = 520) -> str:
     """섹션 안 장식: 모티프 SVG를 모서리에 은은하게"""
     if not x.get("deco", True):
         return ""
     p = {"br": "right:-60px;bottom:-60px", "bl": "left:-60px;bottom:-60px", "tr": "right:-60px;top:-40px", "tl": "left:-60px;top:-40px"}[pos]
-    return f'<div class="ed-deco" style="{p};width:{size}px">{_ed_motif_svg(color, x.get("motif", ""), "100%", size, op)}</div>'
+    return f'<div class="ed-deco" style="{p};width:{size}px">{_ed_motif_svg_raw(color, x.get("motif", ""), "100%", size, op)}</div>'
 
 def _ed_deco_word(x, word: str = "", pos: str = "tr", dark: bool = False) -> str:
     """섹션 안 장식: 아웃라인 대형 영문 (컨셉 단어)"""
@@ -5039,7 +5044,7 @@ def ed_r_hero(b, x):
 
     if v == "light_editorial":
         right = (f'<img src="{book or kv}" alt="" style="max-width:100%;max-height:460px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))">'
-                 if (book or kv) else _ed_motif_svg("var(--accent)", x.get("motif", "")))
+                 if (book or kv) else f'<div class="ed-bigno" aria-hidden="true">{_ed_esc(str(get_season().get("target_year", "")) or "NEW")}</div>')
         return (f'<section class="ed-hero" style="background:var(--alt);min-height:min(82vh,760px);display:flex;align-items:center">'
                 f'<div class="ed-in ed-split" style="width:100%;grid-template-columns:1.2fr 1fr"><div>'
                 + (f'<p class="ed-serif" style="font-size:clamp(17px,1.7vw,22px);color:var(--muted);margin:0 0 10px">{_ed_esc(kicker)}</p>' if kicker else "")
@@ -5111,6 +5116,8 @@ def ed_r_hero(b, x):
         return ('<div class="ed-hbtns">' + "".join(f'<a class="ed-hbtn {k}" href="{h}">{_ed_esc(t)}</a>' for h, t, k in bs) + '</div>') if bs else ""
     slogan = [t.strip() for t in str(b.get("slogan") or "").split("/") if t.strip()]
     en_line = b.get("en_line") or ""
+    if len(str(en_line).split()) > 6:
+        en_line = ""
     inst = x.get("inst") or ""
 
     if v == "name_slogan":
@@ -5149,7 +5156,7 @@ def ed_r_hero(b, x):
     if v == "poster_grid":
         labels = [x.get("subject") or "", x.get("target") or "", (inst + " 선생님") if inst else ""]
         img = photo or hero_bg or kv
-        pic = f'<div class="ed-pg-pic" style="background:url(\'{img}\') center 25%/cover no-repeat"></div>' if img else '<div class="ed-pg-pic ed-pg-empty"></div>'
+        pic = f'<div class="ed-pg-pic" style="background:url(\'{img}\') center 25%/cover no-repeat"></div>' if img else ""
         return (f'<section class="ed-hero ed-pg"><div class="ed-pg-lines"></div><div class="ed-pg-top">'
                 + "".join(f"<span>{_ed_esc(l)}</span>" for l in labels if l) + f'</div>{pic}'
                 + f'<div class="ed-pg-txt">'
@@ -5222,11 +5229,14 @@ def ed_r_hero(b, x):
                 + f'<text><textPath href="#edc">{_ed_esc((en_line or wm).upper())} · {_ed_esc((en_line or wm).upper())} ·</textPath></text></svg><b>{_ed_esc(x.get("open_date") or "NEW")}</b></div>'
                 + '</div></div></section>')
 
+    if v == "layered_type" and len(str(en_line).split()) > 4:
+        v = "spotlight"                              # 영문이 길면 겹친 타이포가 지저분해짐
     if v == "layered_type":
         ghost_ko = slogan[0] if slogan else kicker
         return (f'<section class="ed-hero ed-dark ed-lt" style="background:{bg_layer}var(--dark)"><div class="ed-in" style="text-align:center;position:relative">'
                 + f'<p class="ed-spaced">{_ed_esc(_ed_spaced(badge or (x.get("subject", "") + " · " + wm)))}</p>'
-                + f'<div class="ed-lt-stack"><p class="ed-lt-ko">{_ed_esc(ghost_ko)}</p><h1 class="ed-lt-en">{_ed_esc(en_line or wm)}</h1></div>'
+                + f'<div class="ed-lt-stack"><p class="ed-lt-ko">{_ed_esc(ghost_ko)}</p><h1 class="ed-lt-en">{_ed_esc(en_line or wm)}</h1>'
+                + (f'<p class="ed-lt-wm">{_ed_esc(wm)}</p>' if en_line else "") + '</div>'
                 + (f'<p class="ed-ns-sub" style="margin:26px auto 0">{_ed_esc(sub)}</p>' if sub else "") + _btns() + '</div></section>')
 
     if v == "teaser":
@@ -5267,6 +5277,10 @@ def ed_r_prologue(b, x):
     body = "".join(f"<p>{_ed_esc(t)}</p>" for t in (b.get("body") or []))
     img = _ed_img(x, "key_visual") or _ed_img(x, "texture")
     lay = b.get("layout") or "a"
+    if lay == "b" and not img:
+        lay = "a"                                   # 이미지가 없으면 가운데 정렬 텍스트형으로
+    if lay == "c" and not (_ed_img(x, "texture") or _ed_img(x, "hero_bg")):
+        lay = "a"
     head = (f'<div class="ed-script" style="font-size:34px;color:var(--accent);margin-bottom:-6px">{_ed_esc(b.get("script") or "Prologue")}</div>'
             f'<h2 class="ed-h" style="font-size:clamp(34px,4.4vw,56px);color:{"#fff" if lay == "c" else "var(--accent2)"}">{_ed_esc(b.get("title",""))}</h2>'
             f'<p class="ed-hsub">{_ed_esc(b.get("sub",""))}</p>')
@@ -5376,8 +5390,10 @@ def ed_r_three_col(b, x):
     items_ = b.get("items") or []
     tex = _ed_img(x, "texture")
     lay = b.get("layout") or "a"
-    head = (f'<span class="ed-pill">{_ed_esc(b.get("chapter",""))}</span>'
-            f'<h2 class="ed-h ed-en" style="font-size:clamp(32px,4vw,50px)">{_ed_esc(b.get("title_en",""))}</h2>'
+    if not tex:
+        lay = "b"                                   # 텍스처 이미지가 없으면 카드형만
+    head = ((f'<span class="ed-pill">{_ed_esc(b.get("chapter",""))}</span>' if b.get("chapter") else "")
+            + f'<h2 class="ed-h ed-en" style="font-size:clamp(32px,4vw,50px)">{_ed_esc(b.get("title_en",""))}</h2>'
             f'<p class="ed-hsub ed-serif" style="font-size:20px">{_ed_esc(b.get("title_ko",""))}</p><div class="ed-rule"></div>')
     if lay == "c":
         rows = ""
@@ -5464,8 +5480,8 @@ def ed_r_combo(b, x):
 
 def ed_r_feature_stat(b, x):
     tags = "".join(f'<span class="ed-tagline">{_ed_esc(t)}</span>' for t in (b.get("tags") or []))
-    feats = "".join(f'<div class="ed-feat"><div class="ed-feat-o"></div><p>{_ed_esc(f.get("title",""))}<br><b>{_ed_esc(f.get("desc",""))}</b></p></div>'
-                    for f in (b.get("features") or []))
+    feats = "".join(f'<div class="ed-feat"><div class="ed-feat-n">{k + 1:02d}</div><p><span>{_ed_esc(f.get("title",""))}</span><b>{_ed_esc(f.get("desc",""))}</b></p></div>'
+                    for k, f in enumerate(b.get("features") or []))
     return (f'<section class="ed-sec" style="text-align:center;padding-top:80px"><div class="ed-in" style="max-width:860px">'
             f'<div class="ed-bignum">{_ed_esc(b.get("no",""))}</div><h3 class="ed-h3">{_ed_esc(b.get("title",""))}</h3>'
             f'<div class="ed-statbox">' + (f'<p class="ed-stat ed-serif-en">{_ed_esc(b.get("stat"))}</p>' if b.get("stat") else "")
@@ -5527,8 +5543,8 @@ def ed_r_lineup(b, x):
                      f'<div><b class="ed-serif-en">{_ed_esc(s.get("name",""))}</b><p>{_ed_esc(s.get("desc",""))}</p></div></div>'
                      for s in (b.get("structure") or []))
     return (f'<section class="ed-sec ed-dark"><div class="ed-in" style="text-align:center;max-width:860px">'
-            f'<span class="ed-pill">{_ed_esc(b.get("chapter",""))}</span>'
-            f'<h2 class="ed-h ed-en" style="color:#fff;font-size:clamp(32px,4vw,50px)">{_ed_esc(b.get("title_en",""))}</h2>'
+            + (f'<span class="ed-pill">{_ed_esc(b.get("chapter",""))}</span>' if b.get("chapter") else "")
+            + f'<h2 class="ed-h ed-en" style="color:#fff;font-size:clamp(32px,4vw,50px)">{_ed_esc(b.get("title_en",""))}</h2>'
             f'<p class="ed-hsub ed-serif" style="font-size:20px">{_ed_esc(b.get("title_ko",""))}</p><div class="ed-rule"></div>'
             f'<div class="ed-lineup"><h4 class="ed-lh">교재 라인업</h4>'
             + (f'<div class="ed-bookimgs">{img_html}</div>' if img_html else "")
@@ -6140,8 +6156,8 @@ a:focus-visible,button:focus-visible{{outline:3px solid var(--accent);outline-of
 /* layered_type */
 .ed-lt{{min-height:min(86vh,800px);display:flex;align-items:center}}
 .ed-lt-stack{{position:relative;margin:30px 0 0}}
-.ed-lt-ko{{font-family:var(--head);font-weight:800;font-size:clamp(34px,5vw,74px);letter-spacing:-.04em;color:rgba(255,255,255,.22);margin:0;line-height:1.1}}
-.ed-lt-en{{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(64px,10vw,150px);line-height:.9;margin:-.45em 0 0;background:linear-gradient(180deg,#cfe0ff,var(--accent) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:.01em}}
+.ed-lt-ko{{font-family:var(--head);font-weight:700;font-size:clamp(18px,2vw,26px);letter-spacing:-.02em;color:rgba(255,255,255,.8);margin:0 0 18px;line-height:1.4}}.ed-lt-wm{{font-family:var(--head);font-weight:800;font-size:clamp(22px,2.6vw,34px);color:#fff;margin:18px 0 0;letter-spacing:-.03em}}
+.ed-lt-en{{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(52px,8vw,120px);line-height:.95;margin:0;background:linear-gradient(180deg,#cfe0ff,var(--accent) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:.01em}}
 .ed-lt .ed-hbtns{{justify-content:center}}
 /* statement c — 괄호 띠 */
 .ed-brk{{background:#2a2b2f;padding:34px 24px;text-align:center;color:#fff}}
@@ -6208,6 +6224,12 @@ a:focus-visible,button:focus-visible{{outline:3px solid var(--accent);outline-of
 
 /* [v19] 포인트 색 */
 .ed-brk-pre,.ed-brk-l{{color:var(--pop)}}.ed-tg-ck{{background:var(--pop)}}.ed-fl-r{{color:var(--accent2)}}.ed-cs-f span{{background:var(--pop);color:#0B1230}}
+
+/* [v20] 자리 채움 없는 정돈된 요소 */
+.ed-feat{{text-align:left;border-top:2px solid var(--accent);padding-top:18px}}
+.ed-feat-n{{font-family:var(--en);font-weight:800;font-size:30px;color:var(--accent);line-height:1;margin-bottom:12px}}
+.ed-feat p span{{display:block;font-size:13px;letter-spacing:.04em;color:var(--muted);margin-bottom:6px}}.ed-feat p b{{font-size:16px;line-height:1.6;color:var(--ink)}}
+.ed-bigno{{font-family:var(--en);font-weight:800;font-size:clamp(120px,16vw,220px);line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--accent);opacity:.5}}
 """
 
 ED_WRAP_ID = "dm-promo-wrap"
@@ -6319,7 +6341,7 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
         pk["head"] = plan["head"]
     blocks = plan.get("blocks") or []
     x = dict(x); x["motif"] = " ".join(str((plan.get("kit") or {}).get(k, "")) for k in ("motif", "concept_en"))
-    x["concept_en"] = str((plan.get("kit") or {}).get("concept_en", "")); x["deco"] = plan.get("deco", True)
+    x["concept_en"] = str((plan.get("kit") or {}).get("concept_en", "")); x["deco"] = plan.get("deco", False)
     x["sb"] = bool(plan.get("sb")) and not fragment
     _ok_video = bool(re.search(r"(?:youtu\.be/|v=|embed/|shorts/)[A-Za-z0-9_-]{11}", x.get("video") or ""))
     _ok_pass = bool((x.get("pass") or {}).get("name") or (x.get("pass") or {}).get("price"))
@@ -6703,7 +6725,7 @@ def _ed_fix_subject(plan: dict) -> dict:
             pass
     return plan
 
-ED_DEFAULT_ON = ["hero", "quick_nav", "credentials", "prologue", "statement", "stats", "points", "flow", "three_col",
+ED_DEFAULT_ON = ["hero", "credentials", "prologue", "statement", "stats", "points", "flow", "three_col",
                  "course_stages", "reviews", "target", "video", "lineup", "pass_box", "benefit", "closing"]
 
 def _ed_recommend_visible(plan: dict) -> dict:
@@ -6734,6 +6756,9 @@ def _ed_freshen(blocks: list) -> list:
     for b in blocks:
         if b.get("type") == "hero":
             allowed = [k for k in ED_HERO_VARIANTS if st.session_state.get("ed_photo") or k not in ED_PHOTO_HEROES]
+            _has_img = bool(st.session_state.get("ed_photo") or st.session_state.get("ed_books_img") or (st.session_state.get("ed_imgs") or {}).get("hero_bg"))
+            if not _has_img:
+                allowed = [k for k in allowed if k not in ("poster_grid", "fullbleed", "bottom_wordmark", "split_motif", "light_editorial")] or allowed
             if not st.session_state.get("ed_open_date"):
                 allowed = [k for k in allowed if k != "teaser"] or allowed
             pool = [k for k in allowed if k not in hh[-5:]] or allowed
@@ -7462,8 +7487,8 @@ def render_editorial_mode():
             if _hval != plan.get("head"):
                 plan["head"] = _hval
                 st.rerun()
-            deco = st.checkbox("섹션 장식 (아웃라인 영문 · 컨셉 모티프 그래픽)", value=plan.get("deco", True), key="ed_deco_ck")
-            if deco != plan.get("deco", True):
+            deco = st.checkbox("섹션 장식 (아웃라인 영문 · 컨셉 모티프 그래픽)", value=plan.get("deco", False), key="ed_deco_ck")
+            if deco != plan.get("deco", False):
                 plan["deco"] = deco
                 st.rerun()
             _mrep = ed_metaphor_report(plan)
