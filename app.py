@@ -1,5 +1,7 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v18] ✨ 시안형: 실제 PR 페이지 화면 분석 반영 — 히어로 18종 / 섹션 레이아웃 추가(후기 말풍선 벽·별점 띠, 연도 타임라인, 실적 띠, 떠 있는 메뉴, 괄호 띠) / 고민→해결 계단 · 강점 배지 · 강사 편지
+[v17] ✨ 시안형: 히어로 12종 / 새 섹션(바로가기 카드·이력·숫자 실적·후기 캐러셀·3단계 흐름·클로징) / 매번 다른 카피 기법·히어로·레이아웃 자동 순환
 [v16] ✨ 시안형: SB 모드(섹션 번호표·빈 자리 표시) / 스크롤 효과 / 흐르는 키워드 띠 / 카피 톤 / 챕터 자동 번호 / 검수 패널 / 사진 저장 버그 수정
 [v15] ✨ 시안형: CMS 삽입용 코드(CSS 범위 제한·이미지 자리표시) / Pretendard 기본 서체 / 고정 메뉴바 / 수강 대상 섹션 / 상투어 금지 강화
 [v14] ✨ 시안형: 모든 섹션을 먼저 펼쳐 놓고 순서·표시를 직접 고르기 / 핵심 문구 후보 3개 + 디렉터 선택(카피 워크숍)
@@ -4748,13 +4750,30 @@ ED_HERO_VARIANTS = {
     "framed_spaced": "자간 넓은 타이틀 + 액자 사진 (REAL CLOSING형)",
     "fullbleed": "풀배경 이미지 + 중앙 워드마크",
     "light_editorial": "밝은 배경 + 좌 타이포 / 우 키비주얼",
+    "name_slogan": "강사 중심 — 좌 슬로건·버튼 / 우 강사 사진",
+    "typo_stack": "흐르는 대형 타이포 3줄 (아웃라인·채움 교차)",
+    "diagonal": "사선 분할 — 좌 타이포 / 우 이미지 패널",
+    "poster_grid": "에디토리얼 포스터 — 격자선 + 좌하단 대형 워드마크",
+    "spotlight": "어두운 무대 + 마우스 따라오는 조명",
+    "teaser": "티저 — COMING SOON / 오픈일 + 대형 카피",
+    "split_name": "이름 분할 대형 타이포 + 사진 겹침 (고연승형)",
+    "tri_split": "3분할 — 좌 소문구·재생 / 중 사진 / 우 대형 카피 (손승연형)",
+    "toggle_on": "밝은 그라데이션 + 문장 속 ON 스위치 (유대종형)",
+    "pill_bar": "밝은 중앙 사진 + 대형 카피 + 하단 버튼 바 (이미지형)",
+    "logo_badge": "흰 배경 + 대형 로고 타이포 + 회전 스티커 (LIM IT형)",
+    "layered_type": "흐린 한글 문장 위에 겹친 대형 세리프 영문 (BELIEVE IT형)",
 }
 ED_LAYOUT_BLOCKS = {"prologue": "가운데 정렬 / 이미지+텍스트 2단 / 풀배경 이미지",
                     "points": "지그재그 / 3열 키워드 카드 / 세로 타임라인",
                     "quote": "밝은 배경 / 어두운 배경 / 좌우 분할",
                     "three_col": "이미지 띠 / 카드형 / 지그재그 행",
-                    "statement": "밝은 배경 / 어두운 배경"}
-ED_COPIED_PHRASES = ["왜 첫 문장에서 손이 멈출까", "빈칸은 감이 아니라 근거", "주어부터 찾는 습관", "통합의 시대를 설계", "파이널은 밸런스 싸움", "허점은 닫고", "감각은 열고", "A distinct INSIGHT",
+                    "statement": "밝은 배경 / 어두운 배경 / 괄호 띠",
+                    "reviews": "카드 캐러셀 / 말풍선 벽 / 별점 띠",
+                    "credentials": "회전 이력 / 연도 타임라인",
+                    "stats": "카드 격자 / 흐르는 띠 (가운데 강조)",
+                    "quick_nav": "가로 카드 / 오른쪽 떠 있는 메뉴"}
+ED_COPIED_PHRASES = ["과정은 주도적으로", "결과는 압도적으로", "Make It Real with", "Just Dive In", "한 책, 한 강의로 끝",
+                     "남들과 같은 방향이 아닌", "결국은 이미지", "오늘부터, 유대종", "왜 첫 문장에서 손이 멈출까", "빈칸은 감이 아니라 근거", "주어부터 찾는 습관", "통합의 시대를 설계", "파이널은 밸런스 싸움", "허점은 닫고", "감각은 열고", "A distinct INSIGHT",
                      "A clear GUIDELINE", "완성도를 설계", "깊이감을 설계", "무엇을 알고, 어디까지 이해하고"]
 
 ED_STYLE_GUIDE = """
@@ -4795,8 +4814,14 @@ ED_CRAFT_GUIDE = """
 7. 근거 없는 약속(반드시 오른다, 등급 보장)은 쓰지 않는다. 마지막 한 줄은 느낌표·명령형 대신 담백하게 끝낸다.
 """
 
-ED_FULL_ORDER = ["hero", "prologue", "statement", "points", "quote", "three_col", "course_stages", "index_tiles",
-                 "marquee", "combo", "feature_stat", "balance", "manifesto", "target", "video", "lineup", "pass_box", "benefit"]
+ED_FULL_ORDER = ["hero", "quick_nav", "credentials", "prologue", "statement", "stats", "points", "flow", "quote", "three_col",
+                 "marquee", "course_stages", "index_tiles", "combo", "feature_stat", "balance", "reviews", "manifesto", "target",
+                 "video", "lineup", "pass_box", "benefit", "closing"]
+ED_FULL_ORDER[ED_FULL_ORDER.index("points") + 1:ED_FULL_ORDER.index("points") + 1] = ["cascade"]
+ED_FULL_ORDER[ED_FULL_ORDER.index("credentials") + 1:ED_FULL_ORDER.index("credentials") + 1] = ["orbit"]
+ED_FULL_ORDER[ED_FULL_ORDER.index("manifesto") + 1:ED_FULL_ORDER.index("manifesto") + 1] = ["letter"]
+ED_AUTO_BLOCKS = {"quick_nav", "marquee"}            # AI 없이 자동으로 채우는 블록
+ED_DATA_BLOCKS = {"quick_nav", "credentials", "stats", "reviews", "marquee"}   # 문구가 비어도 입력 데이터로 표시
 
 # 핵심 문구(후보를 여러 개 써 볼 가치가 있는 칸)와 그 역할
 ED_KEY_FIELDS = {
@@ -4810,7 +4835,13 @@ ED_KEY_FIELDS = {
     "feature_stat": {"title": "구성 수치 섹션 제목"}, "lineup": {"title_ko": "교재 섹션 한글 제목"},
     "video": {"title": "OT 영상 제목"},
     "target": {"title": "수강 대상 섹션 제목"},
+    "hero_extra": {},
+    "credentials": {"title": "강사 이력 섹션 제목"}, "stats": {"title": "실적 섹션 제목"},
+    "flow": {"title": "3단계 흐름 제목", "result": "흐름의 도착점 한 줄"}, "reviews": {"title": "후기 섹션 제목"},
+    "closing": {"title": "페이지 마지막 선언", "en": "클로징 영문 한 줄"},
 }
+ED_KEY_FIELDS["hero"].update({"slogan": "히어로 대구 슬로건", "en_line": "히어로 영문 한 줄"})
+ED_KEY_FIELDS.update({"cascade": {"title": "고민→해결 섹션 제목"}, "orbit": {"title": "강점 배지 섹션 제목"}, "letter": {"title": "강사 편지 제목", "last": "편지 마지막 한 줄"}})
 
 # 편집 화면에 보이는 칸 이름 (영문 키 → 한글)
 ED_FIELD_LABELS = {
@@ -4819,7 +4850,7 @@ ED_FIELD_LABELS = {
     "notes": "사진 주변 짧은 문구", "band": "띠 문구", "lead": "첫 문장", "chapter": "챕터 라벨", "nav": "메뉴 이름",
     "eyebrow": "영문 윗줄", "points": "포인트 목록", "items": "항목 목록", "tiles": "타일 목록", "stages": "단계 목록",
     "label": "영문 라벨", "box": "강조 박스 문장", "stat": "핵심 수치", "tags": "태그", "caption": "설명 한 줄",
-    "bridge": "연결 문장", "checks": "체크리스트", "words": "키워드 (한 줄에 하나)", "features": "특징 목록", "books": "교재 목록", "structure": "구성 목록", "rows": "혜택 표",
+    "bridge": "연결 문장", "checks": "체크리스트", "slogan": "슬로건 (/로 줄바꿈)", "en_line": "영문 한 줄", "en": "영문 한 줄", "steps": "단계 목록", "result": "도착점 한 줄", "pairs": "고민·해결 목록", "badges": "배지 목록", "last": "마지막 한 줄", "pre": "앞말", "badge": "라벨", "question": "질문 한 줄", "words": "키워드 (한 줄에 하나)", "features": "특징 목록", "books": "교재 목록", "structure": "구성 목록", "rows": "혜택 표",
     "pill": "영문 라벨", "conclusion": "결론", "left": "왼쪽 (A)", "right": "오른쪽 (B)", "no": "번호",
 }
 
@@ -4833,11 +4864,16 @@ ED_NEEDS_HELP = {
     "video": "사이드바 › 🎬 OT 영상에 유튜브 링크를 넣어주세요.",
     "pass_box": "② 구매 · 혜택 › 상품명을 적어주세요.",
     "benefit": "② 구매 · 혜택 › 혜택·이벤트 칸을 채워주세요.",
+    "credentials": "① 강좌 정보 › 강사 이력 칸에 한 줄에 하나씩 적어주세요.",
+    "stats": "① 강좌 정보 › 숫자 실적 칸에 '98 | % | 강의 만족도'처럼 적어주세요. (출처가 있는 숫자만)",
+    "reviews": "① 강좌 정보 › 실제 수강후기 칸에 '강좌 | 이름 | 후기' 형식으로 붙여넣어 주세요.",
 }
 
 ED_BLOCK_SPECS = {
     "hero": ('히어로(항상 첫 블록)',
-             '{"type":"hero","variant":"wordmark_photo|bottom_wordmark|split_motif|framed_spaced|fullbleed|light_editorial","kicker":"워드마크 위/아래 한 줄 — 컨셉 동사 문장 (예: 통합의 시대를 설계하다)",'
+             '{"type":"hero","variant":"(코드가 자동 선택)","badge":"짧은 라벨 (예: 2028 수능을 위한 선택 — 그대로 쓰지 말 것)","question":"학생에게 던지는 짧은 질문 한 줄 (선택)",'
+             '"slogan":"대구형 슬로건 두 구절, 사이에 / (예: 과정은 주도적으로 / 결과는 압도적으로 — 그대로 쓰지 말 것)",'
+             '"en_line":"영문 한 줄 (예: Make It Real with ○○ / Just Dive In — 강좌·강사에 맞게 새로)","kicker":"워드마크 위/아래 한 줄 — 컨셉 동사 문장 (예: 통합의 시대를 설계하다)",'
              '"script":"워드마크 앞 필기체 영단어(선택, 예: The)","wordmark":"강좌명 영문 그대로","sub":"한 줄 정의 (20~34자)",'
              '"band":"사진 위 띠 문구 — 대구 (framed_spaced용, 예: 허점은 닫고, 감각은 열고)","notes":["사진 주변 짧은 문구 2~4개 (12~22자)"],'
              '"body":["히어로 하단 문장 2~3줄 (framed_spaced용)"]}'),
@@ -4870,10 +4906,19 @@ ED_BLOCK_SPECS = {
     "manifesto": ('대구 선언 + 강조 박스 (강사 사진과 함께)',
                   '{"type":"manifesto","nav":"메시지","kicker":"대구 한 줄","title":"선언형 제목","box":"강조 박스 문장","body":["문장","문장"],"closing":"마무리 한 줄"}'),
     "statement": ('한 줄 선언 (섹션 사이 전환용, 큰 타이포)',
-                  '{"type":"statement","layout":"a|b","line":"이 강좌의 핵심을 평이하게 말하는 한 문장 (18~32자)","sub":"그 문장을 받는 한 줄 (20~40자)"}'),
+                  '{"type":"statement","layout":"a|b|c","pre":"(괄호 띠용) 괄호 앞 짧은 말 (예: 마침내)","line":"이 강좌의 핵심을 평이하게 말하는 한 문장 (18~32자)","sub":"그 문장을 받는 한 줄 (20~40자)"}'),
     "target": ('수강 대상 — 이런 학생에게 (체크리스트)',
                '{"type":"target","nav":"수강 대상","chapter":"Chapter 04. 수강 대상","title":"대상 학생을 부르는 제목 (예: 이런 학생이라면 지금 시작하세요 ✗ → 구체적인 상황으로)",'
                '"sub":"한 줄","checks":[{"title":"학생이 실제로 겪는 상황 한 줄 (15~30자)","desc":"이 강좌가 그 상황에서 해주는 일 (20~45자)"}],"closing":"(선택) 한 줄"}  — checks는 4개, [강좌 정보]의 대상·메모에 근거'),
+    "quick_nav": ('바로가기 카드 (히어로 아래 · 자동)', '{"type":"quick_nav"}  — AI 작성 없음, 켜진 섹션으로 이동하는 카드 4개'),
+    "credentials": ('강사 이력 (입력된 이력만 · 회전 표시)', '{"type":"credentials","nav":"강사 소개","title":"이력 섹션 제목 — 강사의 지향을 한 문장으로 (이력 내용은 쓰지 않는다)","sub":"한 줄"}'),
+    "stats": ('숫자 실적 카운트업 (입력된 숫자만)', '{"type":"stats","title":"실적 섹션 제목 (숫자를 직접 쓰지 않는다)","sub":"한 줄"}'),
+    "flow": ('3단계 흐름 (화살표 · 진단→교정→상승형)', '{"type":"flow","nav":"학습 흐름","title":"흐름 제목","steps":[{"label":"단계 이름 2~5자","desc":"그 단계에서 하는 일 (20~40자)"}],"result":"마지막 도착점 한 줄 (등급·점수 약속 금지)"}  — steps 3개'),
+    "reviews": ('수강후기 캐러셀 (입력된 후기 원문만)', '{"type":"reviews","nav":"수강후기","title":"후기 섹션 제목 — 질문형 (예: 수업을 듣고 무엇이 달라졌을까요? — 그대로 쓰지 말 것)","sub":"한 줄"}'),
+    "cascade": ('고민 → 해결 계단 (고민 카드 3개에서 화살표로 해결 카드)', '{"type":"cascade","nav":"해결","pre":"짧은 윗줄","title":"섹션 제목","pairs":[{"worry":"학생의 고민 한 줄 (질문형, 15~28자)","tag":"해결 라벨 2~6자","fix":"강좌가 그 고민에 하는 일 (25~50자, 강좌 정보 근거)"}]}  — pairs 3개'),
+    "orbit": ('강점 배지 (사진 주위 육각 배지 3개)', '{"type":"orbit","title":"강점을 묶는 한 문장 (예: 수험생이 이 강좌를 고르는 이유 — 그대로 쓰지 말 것)","badges":[{"small":"근거 짧게 (강좌 정보에 있는 것만)","big":"강점 2~4자"}]}  — badges 3개'),
+    "letter": ('강사 편지 (긴 글 + 서명 · 강사 확인 필요)', '{"type":"letter","nav":"메시지","title":"편지 제목","body":["강사가 학생에게 하는 말 4~7문단, 문단당 1~2문장 — 강좌 정보·메모에 있는 생각만, 이력·성과 지어내기 금지"],"last":"마지막 한 줄 (굵게)"}'),
+    "closing": ('클로징 (대형 타이포 + 버튼 2개)', '{"type":"closing","en":"짧은 영문 한 줄","title":"마지막 선언 (15~30자)","sub":"한 줄 (선택)"}'),
     "marquee": ('흐르는 키워드 띠 (섹션 사이 장식 · 가로로 흐름)',
                 '{"type":"marquee","words":["영문 또는 짧은 한글 키워드 4~6개 — 강좌명·컨셉어·학습 내용어"]}'),
     "video": ('OT 영상', '{"type":"video","nav":"OT","chapter":"Chapter 00. 오리엔테이션","title":"컨셉 명사구 (예: 설계자의 가이드)","label":"영문 (예: Orientation)"}'),
@@ -5040,10 +5085,151 @@ def ed_r_hero(b, x):
                 f'<p class="ed-spaced" style="margin:0 0 22px">{_ed_esc(kicker)}</p>{frame}'
                 + (f'<div class="ed-band">{_ed_esc(_ed_spaced(b.get("band","")))}</div>' if b.get("band") else "")
                 + f'</div><div style="margin-top:-60px;position:relative">'
-                + (f'<div class="ed-wm ed-wm-white" style="font-size:clamp(48px,8vw,104px);letter-spacing:.35em;margin-right:-.35em">{_ed_esc(first)}</div>' if first else "")
+                + (f'<div class="ed-wm ed-wm-white" style="font-size:clamp(40px,{8 if len(words[0]) <= 5 else 6}vw,{104 if len(words[0]) <= 5 else 84}px);letter-spacing:{".35em" if len(words[0]) <= 5 else ".16em"};margin-right:-.2em;white-space:nowrap">{_ed_esc(words[0])}</div>' if first else "")
                 + f'<h1 class="ed-wm ed-wm-white" style="font-size:clamp(48px,8vw,104px);margin-top:4px">{_ed_esc(rest)}</h1></div>'
                 + (f'<p class="ed-sub-l" style="margin-top:30px">{_ed_esc(sub)}</p>' if sub else "")
                 + (f'<div class="ed-herobody">{body}</div>' if body else "")
+                + '</div></section>')
+
+    # ── [v17] 새 히어로 ─────────────────────────
+    anchors = x.get("anchors") or {}
+    def _btns(dark=True):
+        bs = []
+        if anchors.get("video"):
+            bs.append((f"#{anchors['video']}", "OT 영상 보기", "ghost"))
+        tgt = anchors.get("course_stages") or anchors.get("flow") or anchors.get("points") or anchors.get("prologue")
+        if tgt:
+            bs.append((f"#{tgt}", "커리큘럼 보기" if anchors.get("course_stages") else "강좌 자세히 보기", "fill"))
+        if anchors.get("pass_box"):
+            bs.append((f"#{anchors['pass_box']}", "수강 신청", "fill"))
+        bs = bs[:2]
+        return ('<div class="ed-hbtns">' + "".join(f'<a class="ed-hbtn {k}" href="{h}">{_ed_esc(t)}</a>' for h, t, k in bs) + '</div>') if bs else ""
+    slogan = [t.strip() for t in str(b.get("slogan") or "").split("/") if t.strip()]
+    en_line = b.get("en_line") or ""
+    inst = x.get("inst") or ""
+
+    if v == "name_slogan":
+        slog = "<br>".join(_ed_esc(t) for t in (slogan or [kicker or sub]))
+        right = (f'<img src="{photo}" alt="{_ehtml.escape(inst)} 선생님" class="ed-ns-ph">' if photo
+                 else f'<div class="ed-ns-ph ed-ns-motif">{_ed_motif_svg("var(--accent)", x.get("motif", ""), 420, "420px", .6)}</div>')
+        bg = f"background:{bg_layer}var(--dark);" if hero_bg else ""
+        return (f'<section class="ed-hero ed-dark ed-ns" style="{bg}"><div class="ed-in ed-ns-g"><div class="ed-ns-t">'
+                + (f'<p class="ed-ns-en">{_ed_esc(en_line)}</p>' if en_line else "")
+                + f'<h1 class="ed-ns-h">{slog}</h1>'
+                + f'<p class="ed-ns-wm">{_ed_esc(wm)}</p>'
+                + (f'<p class="ed-ns-sub">{_ed_esc(sub)}</p>' if sub else "")
+                + _btns() + f'</div>{right}</div></section>')
+
+    if v == "typo_stack":
+        w = _ed_esc(wm)
+        row = lambda cls, rev: (f'<div class="ed-ts-row {cls}{" rev" if rev else ""}"><div class="ed-ts-track">'
+                                + "".join(f"<span>{w}</span>" for _ in range(6)) + '</div></div>')
+        mid = (f'<img src="{photo}" alt="" class="ed-ts-ph">' if photo else
+               (f'<img src="{book or kv}" alt="" class="ed-ts-ph" style="max-height:62%;bottom:12%">' if (book or kv) else ""))
+        return (f'<section class="ed-hero ed-dark ed-ts">'
+                + row("o", False) + row("f", True) + row("o", False) + mid
+                + f'<div class="ed-ts-cap"><p class="ed-spaced">{_ed_esc(_ed_spaced(kicker))}</p>'
+                + (f'<p class="ed-ts-sub">{_ed_esc(sub)}</p>' if sub else "") + _btns() + '</div></section>')
+
+    if v == "diagonal":
+        img = hero_bg or photo or kv
+        panel = (f'<div class="ed-dg-p" style="background:url(\'{img}\') center/cover no-repeat"></div>' if img
+                 else f'<div class="ed-dg-p" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">{_ed_motif_svg("#fff", x.get("motif", ""), 520, "520px", .35)}</div>')
+        return (f'<section class="ed-hero ed-dark ed-dg">{panel}<div class="ed-in ed-dg-t">'
+                + (f'<p class="ed-ns-en">{_ed_esc(en_line or kicker)}</p>' if (en_line or kicker) else "")
+                + f'<h1 class="ed-wm ed-wm-white" style="font-size:{wm_size}">{_ed_esc(wm)}</h1>'
+                + (f'<p class="ed-dg-slog">{"<br>".join(_ed_esc(t) for t in slogan)}</p>' if slogan else "")
+                + (f'<p class="ed-ns-sub">{_ed_esc(sub)}</p>' if sub else "") + _btns() + '</div></section>')
+
+    if v == "poster_grid":
+        labels = [x.get("subject") or "", x.get("target") or "", (inst + " 선생님") if inst else ""]
+        img = photo or hero_bg or kv
+        pic = f'<div class="ed-pg-pic" style="background:url(\'{img}\') center 25%/cover no-repeat"></div>' if img else '<div class="ed-pg-pic ed-pg-empty"></div>'
+        return (f'<section class="ed-hero ed-pg"><div class="ed-pg-lines"></div><div class="ed-pg-top">'
+                + "".join(f"<span>{_ed_esc(l)}</span>" for l in labels if l) + f'</div>{pic}'
+                + f'<div class="ed-pg-txt">'
+                + (f'<p class="ed-pg-k">{_ed_esc(kicker)}</p>' if kicker else "")
+                + f'<h1 class="ed-wm" style="font-size:clamp(64px,12vw,176px);color:var(--accent2)">{_ed_esc(wm)}</h1>'
+                + (f'<p class="ed-pg-s">{"  ·  ".join(_ed_esc(t) for t in slogan) or _ed_esc(sub)}</p>' if (slogan or sub) else "")
+                + _btns(False) + '</div></section>')
+
+    if v == "spotlight":
+        return (f'<section class="ed-hero ed-dark ed-sp" data-spot><div class="ed-sp-light"></div><div class="ed-in" style="position:relative;text-align:center">'
+                + (f'<p class="ed-ns-en" style="justify-content:center">{_ed_esc(en_line)}</p>' if en_line else "")
+                + f'<h1 class="ed-wm ed-wm-silver ed-sp-wm" style="font-size:{wm_size}">{_ed_esc(wm)}</h1>'
+                + f'<p class="ed-spaced" style="margin-top:18px">{_ed_esc(_ed_spaced(kicker))}</p>'
+                + (f'<p class="ed-sp-slog">{" ".join(_ed_esc(t) for t in slogan)}</p>' if slogan else "")
+                + (f'<img src="{photo}" alt="" class="ed-sp-ph">' if photo else "")
+                + _btns() + '</div></section>')
+
+    badge, question = b.get("badge") or "", b.get("question") or ""
+    if v == "split_name":
+        words = strip_hanja(wm).split()
+        big = words[0] if len(words) > 1 else wm[:2]
+        rest = words[1:] if len(words) > 1 else [wm[2:]]
+        ph = f'<img src="{photo}" alt="" class="ed-sn-ph">' if photo else ""
+        return (f'<section class="ed-hero ed-dark ed-sn" style="background:{bg_layer}radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--accent) 35%,transparent),transparent 70%),var(--dark)">'
+                f'<div class="ed-in ed-sn-in">'
+                + (f'<p class="ed-sn-script">{_ed_esc(en_line)}</p>' if en_line else "")
+                + (f'<p class="ed-sn-head">{_ed_esc(slogan[0] if slogan else kicker)}</p>' if (slogan or kicker) else "")
+                + f'{ph}<h1 class="ed-sn-wm" style="--bs:{min(250, int(1000 / max(len(big), 2)))}px;--bv:{min(17.0, 70 / max(len(big), 2)):.1f}vw;--rs:{min(104, int(620 / max(max([len(w) for w in rest] or [1]), 3)))}px"><span class="ed-sn-big">{_ed_esc(big)}</span><span class="ed-sn-rest">'
+                + "".join(f"<em>{_ed_esc(w)}</em>" for w in rest) + '</span></h1>'
+                + '<div class="ed-sn-q">' + (f'<span>{_ed_esc(question or sub)}</span>' if (question or sub) else "") + _btns() + '</div>'
+                + '</div></section>')
+
+    if v == "tri_split":
+        ghost = _ed_esc((inst and re.sub(r"\s", " ", inst)) or wm)
+        play = (f'<a class="ed-ts3-play" href="#{anchors["video"]}" aria-label="OT 영상 보기">▶</a>' if anchors.get("video") else "")
+        mid = f'<img src="{photo}" alt="" class="ed-ts3-ph">' if photo else (f'<img src="{book or kv}" alt="" class="ed-ts3-ph" style="max-height:70%">' if (book or kv) else "")
+        big = slogan or [t for t in [kicker] if t]
+        return (f'<section class="ed-hero ed-ts3"><div class="ed-ts3-ghost" aria-hidden="true">{(ghost + " ") * 3}</div>'
+                f'<div class="ed-ts3-l"><p>{_ed_esc(sub or question)}</p>{play}</div>{mid}'
+                f'<div class="ed-ts3-r"><p class="ed-ts3-wm">{_ed_esc(wm)}</p><h1>{"<br>".join(_ed_esc(t) for t in big)}</h1></div></section>')
+
+    if v == "toggle_on":
+        lead = (slogan[0] if slogan else (kicker or "오늘부터"))
+        name = (slogan[1] if len(slogan) > 1 else (inst or wm))
+        return (f'<section class="ed-hero ed-tg-h"><i class="ed-bub b1"></i><i class="ed-bub b2"></i><i class="ed-bub b3"></i>'
+                f'<div class="ed-in ed-tg-in"><div>'
+                + (f'<p class="ed-pillb">{_ed_esc(badge)}</p>' if badge else "")
+                + f'<h1 class="ed-tg-t">{_ed_esc(lead)} <span class="ed-sw" aria-hidden="true"><b>ON</b><i></i></span><br><strong>{_ed_esc(name)}</strong></h1>'
+                + (f'<p class="ed-tg-s">{_ed_esc(sub)}</p>' if sub else "") + _btns(False) + '</div>'
+                + (f'<img src="{photo}" alt="" class="ed-tg-ph">' if photo else (f'<img src="{book or kv}" alt="" class="ed-tg-ph" style="max-height:420px">' if (book or kv) else ""))
+                + '</div></section>')
+
+    if v == "pill_bar":
+        tgt = anchors.get("pass_box") or anchors.get("course_stages") or anchors.get("prologue")
+        return (f'<section class="ed-hero ed-pb"><p class="ed-pb-en">{_ed_esc(_ed_spaced(en_line or wm))}</p>'
+                + (f'<img src="{photo}" alt="" class="ed-pb-ph">' if photo else "")
+                + f'<div class="ed-pb-t"><p class="ed-pb-k">{_ed_esc(kicker)}</p><h1 class="ed-pb-h">{_ed_esc(slogan[-1] if slogan else wm)}</h1>'
+                + f'<div class="ed-pb-bar"><span><b>{_ed_esc(wm)}</b> {_ed_esc(sub)}</span>'
+                + (f'<a href="#{tgt}">자세히 보기</a>' if tgt else "") + '</div></div></section>')
+
+    if v == "logo_badge":
+        return (f'<section class="ed-hero ed-lb"><div class="ed-in ed-lb-in"><div class="ed-lb-t">'
+                + f'<p class="ed-lb-q">“</p><p class="ed-lb-k">{"<br>".join(_ed_esc(t) for t in (slogan or [kicker]))}</p>'
+                + (f'<p class="ed-pillb dark">{_ed_esc(badge or sub)}</p>' if (badge or sub) else "")
+                + f'<h1 class="ed-lb-wm">{_ed_esc(wm)}</h1>' + _btns(False) + '</div>'
+                + f'<div class="ed-lb-v">' + (f'<img src="{photo or book or kv}" alt="">' if (photo or book or kv) else "")
+                + f'<div class="ed-lb-stk"><svg viewBox="0 0 100 100"><defs><path id="edc" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0"/></defs>'
+                + f'<text><textPath href="#edc">{_ed_esc((en_line or wm).upper())} · {_ed_esc((en_line or wm).upper())} ·</textPath></text></svg><b>{_ed_esc(x.get("open_date") or "NEW")}</b></div>'
+                + '</div></div></section>')
+
+    if v == "layered_type":
+        ghost_ko = slogan[0] if slogan else kicker
+        return (f'<section class="ed-hero ed-dark ed-lt" style="background:{bg_layer}var(--dark)"><div class="ed-in" style="text-align:center;position:relative">'
+                + f'<p class="ed-spaced">{_ed_esc(_ed_spaced(badge or (x.get("subject", "") + " · " + wm)))}</p>'
+                + f'<div class="ed-lt-stack"><p class="ed-lt-ko">{_ed_esc(ghost_ko)}</p><h1 class="ed-lt-en">{_ed_esc(en_line or wm)}</h1></div>'
+                + (f'<p class="ed-ns-sub" style="margin:26px auto 0">{_ed_esc(sub)}</p>' if sub else "") + _btns() + '</div></section>')
+
+    if v == "teaser":
+        od = x.get("open_date") or ""
+        return (f'<section class="ed-hero ed-dark ed-tz" style="background:{bg_layer}var(--dark)"><div class="ed-in" style="text-align:center;position:relative">'
+                + f'<p class="ed-tz-badge">{_ed_esc(od) if od else "NEW COURSE"}</p>'
+                + (f'<p class="ed-tz-k">{_ed_esc(kicker)}</p>' if kicker else "")
+                + f'<h1 class="ed-wm ed-wm-white ed-tz-wm" style="font-size:{wm_size}">{_ed_esc(wm)}</h1>'
+                + f'<p class="ed-tz-cs">COMING SOON</p>'
+                + (f'<p class="ed-ns-sub" style="margin:22px auto 0">{_ed_esc(sub)}</p>' if sub else "")
                 + '</div></section>')
 
     # wordmark_photo (기본)
@@ -5218,6 +5404,12 @@ def ed_r_three_col(b, x):
             + f'<div class="ed-in">{head}<div class="ed-cols">{out}</div></div></section>')
 
 def ed_r_statement(b, x):
+    if b.get("layout") == "c":
+        pre = b.get("pre") or ""
+        return (f'<section class="ed-brk"><div class="ed-in"><p>'
+                + (f'<b class="ed-brk-pre">{_ed_esc(pre)}</b>' if pre else "")
+                + f'<span class="ed-brk-l">[</span><span class="ed-brk-t">{_ed_esc(b.get("line", ""))}</span><span class="ed-brk-l">]</span><b class="ed-brk-pre">!</b></p>'
+                + (f'<small>{_ed_esc(b.get("sub"))}</small>' if b.get("sub") else "") + '</div></section>')
     dark = (b.get("layout") or "a") == "b"
     return (f'<section class="ed-sec ed-ov{" ed-dark" if dark else ""}" style="text-align:center;padding:130px 24px">'
             f'{_ed_deco_motif(x, "bl", "#ffffff" if dark else "var(--accent)", .3 if dark else .4, 560)}'
@@ -5356,6 +5548,155 @@ def ed_r_target(b, x):
             + (f'<p class="ed-closing" style="text-align:center">{_ed_esc(b.get("closing"))}</p>' if b.get("closing") else "")
             + '</div></section>')
 
+def ed_r_quick_nav(b, x):
+    """[v17] 히어로 아래 바로가기 카드 — 켜진 섹션 중 앞쪽 4개"""
+    if b.get("layout") == "b":                       # 오른쪽 떠 있는 메뉴
+        navs = list(x.get("navs") or [])[:6]
+        if len(navs) < 2:
+            return ""
+        return ('<nav class="ed-fm" aria-label="빠른 이동">' + "".join(f'<a href="#{i}">{_ed_esc(l)}</a>' for i, l in navs)
+                + '<a href="#" class="ed-fm-top" aria-label="맨 위로">TOP ↑</a></nav>')
+    navs = [(i, l) for i, l in (x.get("navs") or [])][:4]
+    if len(navs) < 2:
+        return ""
+    cards = "".join(f'<a class="ed-qn-c" href="#{i}"><em>{k + 1:02d}</em><b>{_ed_esc(l)}</b><i>→</i></a>' for k, (i, l) in enumerate(navs))
+    return f'<div class="ed-qn"><div class="ed-in ed-qn-g">{cards}</div></div>'
+
+def _ed_lines(key: str) -> list:
+    return [t.strip() for t in str(st.session_state.get(key) or "").splitlines() if t.strip()]
+
+def ed_r_credentials(b, x):
+    items = x.get("career") or []
+    if not items:
+        return ""
+    if b.get("layout") == "b":                       # 연도 타임라인 — '2020 서울대 …' 처럼 연도로 시작하는 줄
+        rows = ""
+        for t in items:
+            m_ = re.match(r"^\s*(\d{4}(?:\.\d{1,2})?)\s*[.:·-]?\s*(.+)$", t)
+            yr, tx = (m_.group(1), m_.group(2)) if m_ else ("", t)
+            rows += f'<li><em>{_ed_esc(yr) or "—"}</em><span>{_ed_esc(tx)}</span></li>'
+        ph = x.get("photo")
+        return (f'<section class="ed-sec ed-dark ed-cr"><div class="ed-in ed-cr-g"><div>'
+                + _ed_head("", b.get("title") or (x.get("inst", "") + " 선생님"), b.get("sub", ""))
+                + f'<ul class="ed-yr">{rows}</ul></div>' + (f'<img src="{ph}" alt="" class="ed-cr-ph" style="filter:grayscale(1)">' if ph else "")
+                + '</div></section>')
+    rot = "".join(f'<li style="--d:{k * 3}s;--n:{len(items) * 3}s">{_ed_esc(t)}</li>' for k, t in enumerate(items))
+    lst = "".join(f'<li><em>{k + 1:02d}</em>{_ed_esc(t)}</li>' for k, t in enumerate(items))
+    ph = x.get("photo")
+    return (f'<section class="ed-sec ed-dark ed-cr"><div class="ed-in ed-cr-g"><div>'
+            + _ed_head("", b.get("title") or (x.get("inst", "") + " 선생님"), b.get("sub", ""))
+            + f'<ul class="ed-cr-rot" aria-hidden="true">{rot}</ul><ul class="ed-cr-list">{lst}</ul></div>'
+            + (f'<img src="{ph}" alt="" class="ed-cr-ph">' if ph else "") + '</div></section>')
+
+def ed_r_stats(b, x):
+    rows = x.get("stats") or []
+    if not rows:
+        return ""
+    if b.get("layout") == "b":                       # 흐르는 띠 + 가운데 강조
+        unit = "".join(f'<div class="ed-sb-i{" hi" if k == len(rows) // 2 else ""}"><p><b>{_ed_esc(r[0])}</b><small>{_ed_esc(r[1])}</small></p><span>{_ed_esc(r[2])}</span></div>'
+                       for k, r in enumerate(rows[:10]))
+        return (f'<section class="ed-sec" style="padding-left:0;padding-right:0"><div class="ed-in">' + _ed_head("", b.get("title", ""), b.get("sub", ""))
+                + f'</div><div class="ed-sb"><div class="ed-sb-t">{unit * 3}</div></div></section>')
+    cards = ""
+    for r in rows[:8]:
+        num = re.sub(r"[^\d.]", "", r[0]) or r[0]
+        cards += (f'<div class="ed-st-c"><p class="ed-st-n"><span data-count="{_ehtml.escape(num)}">{_ed_esc(r[0])}</span><small>{_ed_esc(r[1])}</small></p>'
+                  f'<p class="ed-st-d">{_ed_esc(r[2])}</p></div>')
+    return (f'<section class="ed-sec ed-alt"><div class="ed-in">' + _ed_head("", b.get("title", ""), b.get("sub", ""))
+            + f'<div class="ed-st-g">{cards}</div></div></section>')
+
+def ed_r_flow(b, x):
+    steps = [s_ for s_ in (b.get("steps") or []) if isinstance(s_, dict)][:4]
+    if not steps:
+        return ""
+    st_html = ""
+    for k, s_ in enumerate(steps):
+        st_html += (f'<div class="ed-fl-s"><span class="ed-fl-no">STEP {k + 1:02d}</span><b>{_ed_esc(s_.get("label", ""))}</b>'
+                    f'<p>{_ed_esc(s_.get("desc", ""))}</p></div>')
+        if k < len(steps) - 1:
+            st_html += '<div class="ed-fl-ar" aria-hidden="true"><i></i></div>'
+    return (f'<section class="ed-sec ed-ov">{_ed_deco_motif(x, "tr", "var(--accent)", .3, 420)}<div class="ed-in">'
+            + _ed_head(b.get("chapter", ""), b.get("title", ""), b.get("sub", ""))
+            + f'<div class="ed-fl">{st_html}</div>'
+            + (f'<p class="ed-fl-r">{_ed_esc(b.get("result"))}</p>' if b.get("result") else "") + '</div></section>')
+
+def ed_r_reviews(b, x):
+    revs = x.get("reviews") or []
+    if not revs:
+        return ""
+    lay = b.get("layout") or "a"
+    if lay == "b":                                    # 말풍선 벽 (떠다니는 짧은 반응)
+        bubs = ""
+        for k, (course, name, txt) in enumerate(revs[:16]):
+            short = re.split(r"(?<=[.!?])\s", txt, 1)[0][:40]
+            bubs += f'<span class="ed-bw-b{" hl" if k % 3 == 1 else ""}" style="--dl:{(k % 5) * .6}s">{_ed_esc(short)}</span>'
+        return (f'<section class="ed-sec ed-dark ed-bw" style="background:linear-gradient(180deg,var(--accent2),var(--accent))"><div class="ed-in">'
+                + _ed_head(b.get("chapter", ""), b.get("title", ""), b.get("sub", "")) + f'<div class="ed-bw-wall">{bubs}</div></div></section>')
+    if lay == "c":                                    # 별점 카드 띠
+        unit = "".join(f'<div class="ed-sr-c"><p class="ed-sr-s">★★★★★</p><p>{_ed_esc(txt[:70])}</p><small>{_ed_esc(name)}</small></div>'
+                       for course, name, txt in revs[:12])
+        return (f'<section class="ed-sec ed-alt" style="padding-left:0;padding-right:0"><div class="ed-in">'
+                + _ed_head(b.get("chapter", ""), b.get("title", ""), b.get("sub", "")) + f'</div><div class="ed-sb"><div class="ed-sb-t" style="animation-duration:60s">{unit * 2}</div></div></section>')
+    cards = ""
+    for course, name, txt in revs[:12]:
+        head = re.split(r"(?<=[.!?。])\s|\n", txt, 1)[0][:34]
+        cards += (f'<article class="ed-rv-c"><p class="ed-rv-h">“{_ed_esc(head)}”</p><p class="ed-rv-b">{_ed_esc(txt)}</p>'
+                  f'<p class="ed-rv-m"><span>{_ed_esc(course)}</span>{_ed_esc(name)}</p></article>')
+    return (f'<section class="ed-sec ed-dark"><div class="ed-in">' + _ed_head(b.get("chapter", ""), b.get("title", ""), b.get("sub", ""))
+            + f'<div class="ed-rv-wrap"><button class="ed-rv-btn prev" type="button" aria-label="이전 후기">‹</button>'
+            + f'<div class="ed-rv-track" tabindex="0">{cards}</div>'
+            + '<button class="ed-rv-btn next" type="button" aria-label="다음 후기">›</button></div></div></section>')
+
+def ed_r_cascade(b, x):
+    pairs = [p_ for p_ in (b.get("pairs") or []) if isinstance(p_, dict)][:3]
+    if not pairs:
+        return ""
+    cols = ""
+    for k, p_ in enumerate(pairs):
+        cols += (f'<div class="ed-cs-col" style="--k:{k}"><div class="ed-cs-w"><em>{k + 1:02d}</em><p>{_ed_esc(p_.get("worry", ""))}</p></div>'
+                 f'<div class="ed-cs-ar" aria-hidden="true"></div><div class="ed-cs-f"><span>{_ed_esc(p_.get("tag", ""))}</span>'
+                 f'<p>{_ed_esc(p_.get("fix", ""))}</p></div></div>')
+    return (f'<section class="ed-sec ed-dark"><div class="ed-in">'
+            + (f'<p class="ed-cs-pre">{_ed_esc(b.get("pre"))}</p>' if b.get("pre") else "")
+            + _ed_head(b.get("chapter", ""), b.get("title", "")) + f'<div class="ed-cs">{cols}</div></div></section>')
+
+def ed_r_orbit(b, x):
+    bs = [q for q in (b.get("badges") or []) if isinstance(q, dict)][:3]
+    if not bs:
+        return ""
+    pos = ["tl", "tr", "bl"]
+    badges = "".join(f'<div class="ed-ob-b {pos[k]}"><small>{_ed_esc(q.get("small", ""))}</small><b>{_ed_esc(q.get("big", ""))}</b></div>' for k, q in enumerate(bs))
+    ph = x.get("photo") or (x.get("books") or [None])[0] or _ed_img(x, "key_visual")
+    return (f'<section class="ed-sec"><div class="ed-in"><div class="ed-ob"><svg class="ed-ob-ring" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="170"/></svg>'
+            + (f'<img src="{ph}" alt="">' if ph else '<div class="ed-ob-empty"></div>') + badges + '</div>'
+            + f'<p class="ed-ob-t">{_ed_esc(b.get("title", ""))}</p></div></section>')
+
+def ed_r_letter(b, x):
+    body = [t for t in (b.get("body") or []) if str(t).strip()]
+    if not body:
+        return ""
+    paras = "".join(f"<p>{_ed_esc(t)}</p>" for t in body)
+    return (f'<section class="ed-sec ed-dark ed-lt2" style="background:radial-gradient(80% 60% at 50% 0%,color-mix(in srgb,var(--accent) 40%,transparent),transparent 70%),var(--dark)">'
+            f'<div class="ed-in" style="max-width:720px;text-align:center">' + _ed_head("", b.get("title", ""))
+            + f'<div class="ed-lt2-b">{paras}</div>' + (f'<p class="ed-lt2-last">{_ed_esc(b.get("last"))}</p>' if b.get("last") else "")
+            + (f'<p class="ed-lt2-sign">{_ed_esc(x.get("inst") or "")}</p>' if x.get("inst") else "") + '</div></section>')
+
+def ed_r_closing(b, x):
+    anchors = x.get("anchors") or {}
+    bs = []
+    if anchors.get("video"):
+        bs.append((f"#{anchors['video']}", "OT 다시 보기"))
+    if anchors.get("pass_box"):
+        bs.append((f"#{anchors['pass_box']}", "수강 신청하기"))
+    hero_bg = _ed_img(x, "hero_bg")
+    bg = f"background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.86)),url('{hero_bg}') center/cover fixed,var(--dark);" if hero_bg else ""
+    return (f'<section class="ed-sec ed-dark ed-cl" style="{bg}"><div class="ed-in" style="text-align:center">'
+            + (f'<p class="ed-cl-en">{_ed_esc(b.get("en"))}</p>' if b.get("en") else "")
+            + f'<h2 class="ed-cl-h">{_ed_esc(b.get("title", ""))}</h2>'
+            + (f'<p class="ed-ns-sub" style="margin:18px auto 0">{_ed_esc(b.get("sub"))}</p>' if b.get("sub") else "")
+            + ('<div class="ed-hbtns" style="justify-content:center">' + "".join(f'<a class="ed-hbtn {"fill" if k else "ghost"}" href="{h}">{_ed_esc(t)}</a>' for k, (h, t) in enumerate(bs)) + '</div>' if bs else "")
+            + '</div></section>')
+
 def ed_r_pass_box(b, x):
     p = x.get("pass") or {}
     if not (p.get("name") or p.get("price")) and not x.get("sb"):
@@ -5398,6 +5739,9 @@ def ed_r_notice(x):
             + "".join(f"<li>{_ehtml.escape(t)}</li>" for t in items) + "</ul></div></section>")
 
 ED_RENDERERS = {
+    "quick_nav": ed_r_quick_nav, "credentials": ed_r_credentials, "stats": ed_r_stats, "flow": ed_r_flow,
+    "reviews": ed_r_reviews, "closing": ed_r_closing,
+    "cascade": ed_r_cascade, "orbit": ed_r_orbit, "letter": ed_r_letter,
     "target": ed_r_target,
     "marquee": ed_r_marquee,
     "hero": ed_r_hero, "prologue": ed_r_prologue, "index_tiles": ed_r_index_tiles, "course_stages": ed_r_course_stages,
@@ -5622,6 +5966,236 @@ body{{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;-webkit-
 .ed-sbw + .ed-sbw{{border-top:2px dashed #FF2D6F}}
 a:focus-visible,button:focus-visible{{outline:3px solid var(--accent);outline-offset:3px}}
 @media (prefers-reduced-motion: reduce){{.ed-mq-t{{animation:none}}.fx-on .ed-rv{{opacity:1;transform:none;transition:none}}.fx-on .ed-hero .ed-wm{{animation:none}}}}
+
+/* [v17] 히어로 공통 버튼 */
+.ed-hbtns{{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}}
+.ed-hbtn{{display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:16px 26px;font-weight:700;font-size:15.5px;text-decoration:none;border-radius:999px;transition:transform .2s,background .2s,color .2s}}
+.ed-hbtn.fill{{background:var(--accent);color:#fff}}.ed-hbtn.fill:hover{{transform:translateY(-2px);background:var(--accent2)}}
+.ed-hbtn.ghost{{border:1.5px solid currentColor;color:inherit}}.ed-hbtn.ghost:hover{{background:#fff;color:var(--dark)}}
+.ed-ns-en{{display:flex;align-items:center;gap:12px;font-family:var(--en);font-size:clamp(14px,1.3vw,17px);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-light,#9fb6ff);margin:0 0 22px}}
+.ed-ns-en:before{{content:"";width:34px;height:1.5px;background:currentColor}}
+.ed-ns-sub{{font-size:clamp(15px,1.4vw,18px);color:rgba(255,255,255,.72);line-height:1.7;max-width:520px;margin:18px 0 0}}
+/* name_slogan */
+.ed-ns{{min-height:min(90vh,860px);display:flex;align-items:center;padding:90px 24px 0;overflow:hidden}}
+.ed-ns-g{{display:grid;grid-template-columns:1.1fr .9fr;align-items:end;gap:30px;width:100%}}
+.ed-ns-t{{padding-bottom:110px}}
+.ed-ns-h{{font-family:var(--head);font-weight:800;font-size:clamp(36px,4.6vw,64px);line-height:1.22;letter-spacing:-.035em;color:#fff;margin:0}}
+.ed-ns-wm{{font-family:var(--en);font-size:clamp(20px,2.2vw,30px);letter-spacing:.06em;color:var(--accent-light,#9fb6ff);margin:22px 0 0;font-weight:700}}
+.ed-ns-ph{{width:100%;max-height:720px;object-fit:contain;object-position:bottom;display:block;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}}
+.ed-ns-motif{{display:flex;align-items:center;justify-content:center;min-height:420px}}
+/* typo_stack */
+.ed-ts{{min-height:min(92vh,880px);padding:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}}
+.ed-ts-row{{white-space:nowrap;overflow:hidden;line-height:.92}}
+.ed-ts-track{{display:inline-block;animation:edts 48s linear infinite}}.ed-ts-row.rev .ed-ts-track{{animation-direction:reverse}}
+.ed-ts-row span{{font-family:var(--en);font-weight:800;font-size:clamp(72px,13vw,190px);letter-spacing:-.02em;margin-right:.35em;text-transform:uppercase}}
+.ed-ts-row.o span{{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.28)}}.ed-ts-row.f span{{color:#fff}}
+@keyframes edts{{from{{transform:translateX(0)}}to{{transform:translateX(-50%)}}}}
+.ed-ts-ph{{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-height:88%;max-width:60%;z-index:2;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}}
+.ed-ts-cap{{position:absolute;left:0;right:0;bottom:44px;text-align:center;z-index:3;padding:0 20px}}
+.ed-ts-cap .ed-hbtns{{justify-content:center;margin-top:18px}}.ed-ts-sub{{color:#fff;font-size:clamp(15px,1.5vw,19px);margin:10px 0 0;text-shadow:0 2px 12px rgba(0,0,0,.6)}}
+/* diagonal */
+.ed-dg{{min-height:min(86vh,800px);display:flex;align-items:center;overflow:hidden;padding:80px 24px}}
+.ed-dg-p{{position:absolute;top:0;right:0;bottom:0;width:58%;clip-path:polygon(28% 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:center}}
+.ed-dg-t{{position:relative;z-index:2;width:100%}}.ed-dg-t > *{{max-width:560px}}
+.ed-dg-slog{{font-family:var(--head);font-weight:800;font-size:clamp(24px,2.8vw,38px);line-height:1.35;letter-spacing:-.03em;color:#fff;margin:26px 0 0}}
+/* poster_grid */
+.ed-pg{{background:var(--alt);min-height:min(92vh,880px);padding:0;overflow:hidden}}
+.ed-pg-lines{{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(0deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:calc(100%/6) calc(100%/4)}}
+.ed-pg-top{{position:absolute;top:28px;left:32px;right:32px;display:flex;gap:28px;font-family:var(--en);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);z-index:2}}
+.ed-pg-pic{{position:absolute;top:0;right:0;width:42%;height:72%;z-index:1}}.ed-pg-empty{{background:linear-gradient(160deg,var(--accent),var(--accent2))}}
+.ed-pg-txt{{position:absolute;left:32px;right:32px;bottom:40px;z-index:2}}
+.ed-pg-k{{font-family:var(--head);font-weight:800;font-size:clamp(20px,2.2vw,30px);letter-spacing:-.03em;color:var(--ink);margin:0 0 10px}}
+.ed-pg-s{{font-size:clamp(15px,1.4vw,18px);color:var(--muted);margin:14px 0 0}}
+.ed-pg .ed-hbtn.ghost{{color:var(--ink)}}
+/* spotlight */
+.ed-sp{{min-height:min(90vh,860px);display:flex;align-items:center;overflow:hidden;background:#050608;--mx:50%;--my:40%}}
+.ed-sp-light{{position:absolute;inset:0;background:radial-gradient(520px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 45%,transparent),transparent 65%);transition:background .08s}}
+.ed-sp-slog{{font-family:var(--head);font-weight:700;font-size:clamp(18px,2vw,26px);color:#fff;margin:26px 0 0;letter-spacing:-.02em}}
+.ed-sp-ph{{display:block;margin:28px auto 0;max-height:360px;max-width:70%;filter:grayscale(.2) drop-shadow(0 20px 40px rgba(0,0,0,.6))}}
+.ed-sp .ed-hbtns{{justify-content:center}}
+/* teaser */
+.ed-tz{{min-height:min(90vh,860px);display:flex;align-items:center}}
+.ed-tz-badge{{display:inline-block;font-family:var(--en);font-weight:700;letter-spacing:.2em;font-size:14px;padding:10px 20px;border:1.5px solid var(--accent-light,#9fb6ff);color:var(--accent-light,#9fb6ff);border-radius:999px;margin:0 0 30px}}
+.ed-tz-k{{font-family:var(--head);font-weight:800;font-size:clamp(22px,2.6vw,34px);color:#fff;letter-spacing:-.03em;margin:0 0 14px}}
+.ed-tz-cs{{font-family:var(--en);font-weight:800;letter-spacing:.5em;font-size:clamp(14px,1.6vw,20px);color:rgba(255,255,255,.55);margin:18px 0 0;margin-right:-.5em}}
+.fx-on .ed-tz-cs{{animation:edblink 2.4s ease-in-out infinite}}@keyframes edblink{{50%{{opacity:.25}}}}
+/* quick_nav */
+.ed-qn{{background:var(--dark);padding:0 24px 0}}.ed-qn-g{{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.12);transform:translateY(-1px)}}
+.ed-qn-c{{display:flex;align-items:center;gap:14px;background:var(--dark);color:#fff;text-decoration:none;padding:26px 22px;transition:background .25s}}
+.ed-qn-c em{{font-family:var(--en);font-style:normal;font-size:13px;color:var(--accent-light,#9fb6ff)}}.ed-qn-c b{{flex:1;font-size:16px}}.ed-qn-c i{{font-style:normal;transition:transform .25s}}
+.ed-qn-c:hover{{background:var(--accent2)}}.ed-qn-c:hover i{{transform:translateX(6px)}}
+/* credentials */
+.ed-cr-g{{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end}}
+.ed-cr .ed-head{{text-align:left}}
+.ed-cr-rot{{list-style:none;padding:0;margin:10px 0 30px;height:1.5em;position:relative;font-family:var(--head);font-weight:800;font-size:clamp(22px,2.6vw,34px);color:#fff;letter-spacing:-.03em}}
+.ed-cr-rot li{{position:absolute;inset:0;opacity:0;animation:edrot var(--n) infinite;animation-delay:var(--d)}}
+@keyframes edrot{{0%{{opacity:0;transform:translateY(14px)}}4%,26%{{opacity:1;transform:none}}30%,100%{{opacity:0;transform:translateY(-14px)}}}}
+.ed-cr-list{{list-style:none;padding:0;margin:0;border-top:1px solid rgba(255,255,255,.15)}}
+.ed-cr-list li{{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.82);font-size:15.5px}}
+.ed-cr-list em{{font-style:normal;font-family:var(--en);color:var(--accent-light,#9fb6ff)}}
+.ed-cr-ph{{width:100%;max-height:520px;object-fit:contain;object-position:bottom}}
+/* stats */
+.ed-st-g{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;max-width:1000px;margin:0 auto}}
+.ed-st-c{{background:#fff;border:1px solid var(--line);padding:30px 20px;text-align:center}}
+.ed-st-n{{margin:0;font-family:var(--en);font-weight:800;font-size:clamp(40px,4.4vw,60px);color:var(--accent2);line-height:1}}
+.ed-st-n small{{font-family:var(--sans);font-size:.4em;margin-left:4px;color:var(--ink)}}.ed-st-d{{margin:12px 0 0;font-size:14.5px;color:var(--muted);line-height:1.6}}
+/* flow */
+.ed-fl{{display:flex;align-items:stretch;gap:0;max-width:1000px;margin:0 auto}}
+.ed-fl-s{{flex:1;border:1px solid var(--line);background:#fff;padding:30px 24px;text-align:left}}
+.ed-fl-no{{font-family:var(--en);font-size:12.5px;letter-spacing:.14em;color:var(--accent)}}
+.ed-fl-s b{{display:block;font-family:var(--head);font-weight:800;font-size:clamp(22px,2.2vw,28px);letter-spacing:-.03em;margin:10px 0 10px;color:var(--ink)}}
+.ed-fl-s p{{margin:0;font-size:15px;line-height:1.7;color:var(--muted)}}
+.ed-fl-ar{{flex:0 0 56px;display:flex;align-items:center;justify-content:center}}
+.ed-fl-ar i{{position:relative;display:block;width:34px;height:2px;background:var(--accent);transform-origin:left}}
+.ed-fl-ar i:after{{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:9px solid var(--accent);border-right:0}}
+.fx-on .ed-fl-ar i{{animation:edgrow 1.6s ease-in-out infinite}}@keyframes edgrow{{0%{{transform:scaleX(.2);opacity:.4}}60%,100%{{transform:none;opacity:1}}}}
+.ed-fl-r{{text-align:center;margin:36px 0 0;font-family:var(--head);font-weight:800;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.03em;color:var(--accent2)}}
+/* reviews */
+.ed-rv-wrap{{position:relative}}
+.ed-rv-track{{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:thin}}
+.ed-rv-c{{flex:0 0 min(360px,82%);scroll-snap-align:start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);padding:28px 26px;text-align:left}}
+.ed-rv-h{{font-weight:800;font-style:italic;font-size:19px;line-height:1.45;color:#fff;margin:0 0 14px}}
+.ed-rv-b{{font-size:14.5px;line-height:1.75;color:rgba(255,255,255,.72);margin:0 0 18px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}}
+.ed-rv-m{{margin:0;font-size:13.5px;color:rgba(255,255,255,.6)}}.ed-rv-m span{{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;margin-right:8px;font-size:12px}}
+.ed-rv-btn{{position:absolute;top:40%;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--dark);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}}
+.ed-rv-btn.prev{{left:-14px}}.ed-rv-btn.next{{right:-14px}}
+/* closing */
+.ed-cl{{padding:150px 24px}}
+.ed-cl-en{{font-family:var(--en);font-weight:800;font-size:clamp(46px,7vw,104px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.5);margin:0 0 20px;letter-spacing:-.01em}}
+.ed-cl-h{{font-family:var(--head);font-weight:800;font-size:clamp(28px,3.6vw,48px);letter-spacing:-.035em;color:#fff;margin:0;line-height:1.3}}
+@media(max-width:860px){{
+ .ed-ns-g,.ed-cr-g{{grid-template-columns:1fr}}.ed-ns-t{{padding-bottom:20px}}.ed-ns-ph{{max-height:460px}}
+ .ed-dg-p{{position:relative;width:100%;height:300px;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%);margin-bottom:-40px}}.ed-dg{{flex-direction:column;padding:0 0 60px}}.ed-dg-t{{padding:0 22px}}
+ .ed-pg-pic{{width:100%;height:46%}}.ed-pg-top{{gap:14px;flex-wrap:wrap;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}}
+ .ed-qn-g{{grid-template-columns:repeat(2,1fr)}}.ed-qn-c{{padding:18px 16px}}.ed-qn-c b{{font-size:14.5px}}
+ .ed-fl{{flex-direction:column}}.ed-fl-ar{{flex:0 0 40px}}.ed-fl-ar i{{transform:rotate(90deg);transform-origin:center}}.fx-on .ed-fl-ar i{{animation:none}}
+ .ed-rv-btn{{display:none}}.ed-hbtn{{min-width:0;flex:1}}.ed-cl{{padding:100px 22px}}
+}}
+@media (prefers-reduced-motion: reduce){{.ed-ts-track,.ed-cr-rot li,.ed-tz-cs,.ed-fl-ar i{{animation:none!important}}.ed-cr-rot li:first-child{{opacity:1}}}}
+
+/* [v18] split_name */
+.ed-sn{{min-height:min(94vh,900px);overflow:hidden;padding:70px 24px 60px}}
+.ed-sn-in{{position:relative;text-align:center}}
+.ed-sn-script{{font-family:var(--en);font-style:italic;font-size:clamp(16px,1.6vw,22px);color:var(--accent-light,#9fb6ff);margin:0}}
+.ed-sn-head{{font-family:var(--head);font-weight:800;font-size:clamp(30px,3.6vw,50px);letter-spacing:-.04em;color:#fff;margin:6px 0 0;position:relative;z-index:3}}
+.ed-sn-ph{{display:block;margin:-10px auto 0;max-height:520px;max-width:56%;position:relative;z-index:1;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}}
+.ed-sn-wm{{display:flex;justify-content:center;align-items:center;gap:.08em;margin:-150px 0 0;position:relative;z-index:2;font-family:var(--en);font-weight:800;line-height:.86;text-transform:uppercase}}
+.ed-sn-big{{font-size:clamp(56px,var(--bv),var(--bs));background:linear-gradient(180deg,#fff 10%,color-mix(in srgb,var(--accent) 60%,#fff) 55%,#8fa3c7);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}}
+.ed-sn-rest{{display:flex;flex-direction:column;text-align:left}}.ed-sn-rest em{{font-style:normal;font-size:clamp(28px,calc(var(--bv) * .5),var(--rs));color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.5)}}
+.ed-sn-q{{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:26px}}.ed-sn-q span{{color:rgba(255,255,255,.82);font-size:16px}}.ed-sn-q .ed-hbtns{{margin:0}}
+/* tri_split */
+.ed-ts3{{display:grid;grid-template-columns:1fr 1.05fr 1fr;min-height:min(80vh,720px);padding:0;overflow:hidden;background:linear-gradient(90deg,#d9dadd 0 33%,#141518 33%)}}
+.ed-ts3-ghost{{position:absolute;inset:0;display:flex;align-items:center;font-family:'Playfair Display',var(--en);font-size:clamp(90px,12vw,170px);line-height:.9;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.12);white-space:nowrap;overflow:hidden;text-transform:uppercase;pointer-events:none}}
+.ed-ts3-l{{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:0 30px;text-align:right;position:relative;z-index:2}}
+.ed-ts3-l p{{font-size:clamp(17px,1.7vw,23px);line-height:1.6;color:#2b2d33;margin:0 0 20px}}
+.ed-ts3-play{{width:56px;height:56px;border-radius:50%;background:var(--accent2);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;box-shadow:0 8px 20px rgba(0,0,0,.25)}}
+.ed-ts3-ph{{align-self:end;justify-self:center;max-height:96%;max-width:100%;position:relative;z-index:2}}
+.ed-ts3-r{{display:flex;flex-direction:column;justify-content:center;padding:0 30px;position:relative;z-index:2}}
+.ed-ts3-wm{{font-family:var(--en);letter-spacing:.14em;font-size:13px;color:rgba(255,255,255,.6);margin:0 0 14px;text-transform:uppercase}}
+.ed-ts3-r h1{{font-family:var(--head);font-weight:800;font-size:clamp(34px,4vw,60px);line-height:1.2;letter-spacing:-.04em;color:#fff;margin:0}}
+.ed-ts3-r h1 br + *{{}}
+/* toggle_on */
+.ed-tg-h{{min-height:min(84vh,780px);display:flex;align-items:center;overflow:hidden;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 70%,#7b5cff),color-mix(in srgb,var(--accent2) 60%,#ff8ad8));color:#fff}}
+.ed-tg-in{{display:grid;grid-template-columns:1.15fr .85fr;align-items:end;gap:20px;width:100%}}
+.ed-pillb{{display:inline-block;padding:9px 18px;border:2px solid #fff;border-radius:999px;font-weight:800;font-size:15px;margin:0 0 22px;background:rgba(255,255,255,.12)}}.ed-pillb.dark{{border-color:var(--ink);color:var(--ink);background:transparent}}
+.ed-tg-t{{font-family:var(--head);font-weight:800;font-size:clamp(44px,6vw,88px);line-height:1.12;letter-spacing:-.045em;margin:0}}.ed-tg-t strong{{font-weight:900}}
+.ed-sw{{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;background:#2a1f66;border-radius:999px;padding:8px 10px 8px 18px;height:.82em;box-sizing:content-box}}
+.ed-sw b{{font-family:var(--en);font-size:.36em;letter-spacing:.06em}}.ed-sw i{{width:.62em;height:.62em;border-radius:50%;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.8)}}
+.fx-on .ed-sw i{{animation:edsw 2.6s ease-in-out infinite}}@keyframes edsw{{0%,15%{{transform:translateX(-1.1em);opacity:.6}}35%,100%{{transform:none;opacity:1}}}}
+.ed-tg-s{{font-size:clamp(15px,1.5vw,19px);opacity:.9;margin:22px 0 0}}.ed-tg-h .ed-hbtn.ghost{{color:#fff}}
+.ed-tg-ph{{max-height:640px;max-width:100%;justify-self:center;align-self:end;margin-bottom:-100px}}
+.ed-bub{{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(255,255,255,.15) 60%,transparent 70%);opacity:.7}}
+.ed-bub.b1{{width:90px;height:90px;top:12%;left:46%}}.ed-bub.b2{{width:46px;height:46px;top:62%;left:8%}}.ed-bub.b3{{width:64px;height:64px;top:30%;right:6%}}
+.fx-on .ed-bub{{animation:edfloat 6s ease-in-out infinite}}.fx-on .ed-bub.b2{{animation-delay:-2s}}.fx-on .ed-bub.b3{{animation-delay:-4s}}@keyframes edfloat{{50%{{transform:translateY(-18px)}}}}
+/* pill_bar */
+.ed-pb{{min-height:min(84vh,780px);padding:0;overflow:hidden;background:radial-gradient(60% 60% at 50% 30%,#fff,var(--alt) 70%);text-align:center}}
+.ed-pb-en{{font-family:var(--en);font-size:12.5px;letter-spacing:.5em;color:var(--muted);margin:0;padding-top:26px}}
+.ed-pb-ph{{display:block;margin:10px auto 0;max-height:560px;max-width:60%}}
+.ed-pb-t{{position:absolute;left:0;right:0;bottom:36px;padding:0 20px}}
+.ed-pb-k{{display:inline-block;font-family:var(--head);font-weight:800;font-size:clamp(17px,1.8vw,24px);color:var(--ink);margin:0 0 6px;background:rgba(255,255,255,.85);padding:4px 14px;border-radius:6px}}
+.ed-pb-h{{font-family:var(--head);font-weight:900;font-size:clamp(52px,7vw,104px);letter-spacing:-.05em;margin:0;line-height:1.05;background:linear-gradient(90deg,var(--accent2),var(--ink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(255,255,255,.9))}}
+.ed-pb-bar{{display:inline-flex;align-items:center;gap:22px;margin-top:20px;background:#fff;border-radius:999px;padding:8px 8px 8px 26px;box-shadow:0 10px 30px rgba(10,20,60,.15);font-size:15px;color:var(--ink)}}
+.ed-pb-bar b{{color:var(--accent2)}}.ed-pb-bar a{{background:var(--accent2);color:#fff;text-decoration:none;border-radius:999px;padding:11px 20px;font-weight:700;font-size:14px}}
+/* logo_badge */
+.ed-lb{{background:#fff;min-height:min(80vh,740px);display:flex;align-items:center}}
+.ed-lb-in{{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;width:100%}}
+.ed-lb-q{{font-family:'Playfair Display',serif;font-size:90px;line-height:.4;color:var(--line);margin:0}}
+.ed-lb-k{{font-family:var(--head);font-weight:800;font-size:clamp(24px,2.8vw,38px);letter-spacing:-.04em;color:var(--ink);margin:0 0 20px;line-height:1.3}}
+.ed-lb-wm{{font-family:var(--en);font-weight:900;font-style:italic;font-size:clamp(70px,10vw,150px);line-height:.9;color:var(--accent);margin:18px 0 0;transform:skewX(-6deg);letter-spacing:-.03em}}
+.ed-lb .ed-hbtn.ghost{{color:var(--ink)}}
+.ed-lb-v{{position:relative;text-align:center}}.ed-lb-v img{{max-height:560px;max-width:100%}}
+.ed-lb-stk{{position:absolute;right:4%;bottom:10%;width:130px;height:130px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}}
+.ed-lb-stk svg{{position:absolute;inset:0;width:100%;height:100%;fill:#fff;font-size:9px;letter-spacing:2px;font-family:var(--en)}}
+.fx-on .ed-lb-stk svg{{animation:edspin 14s linear infinite}}@keyframes edspin{{to{{transform:rotate(360deg)}}}}
+.ed-lb-stk b{{font-size:14px;font-weight:800;text-align:center;max-width:70px;line-height:1.2}}
+/* layered_type */
+.ed-lt{{min-height:min(86vh,800px);display:flex;align-items:center}}
+.ed-lt-stack{{position:relative;margin:30px 0 0}}
+.ed-lt-ko{{font-family:var(--head);font-weight:800;font-size:clamp(34px,5vw,74px);letter-spacing:-.04em;color:rgba(255,255,255,.22);margin:0;line-height:1.1}}
+.ed-lt-en{{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(64px,10vw,150px);line-height:.9;margin:-.45em 0 0;background:linear-gradient(180deg,#cfe0ff,var(--accent) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:.01em}}
+.ed-lt .ed-hbtns{{justify-content:center}}
+/* statement c — 괄호 띠 */
+.ed-brk{{background:#2a2b2f;padding:34px 24px;text-align:center;color:#fff}}
+.ed-brk p{{margin:0;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}}
+.ed-brk-pre{{font-family:var(--head);font-weight:900;font-size:clamp(26px,3vw,40px);color:var(--accent-light,#6f8cff)}}
+.ed-brk-l{{font-family:var(--en);font-weight:300;font-size:clamp(40px,5vw,64px);color:var(--accent-light,#6f8cff);line-height:1}}
+.ed-brk-t{{font-family:var(--head);font-weight:700;font-size:clamp(18px,2vw,26px);letter-spacing:-.02em;padding:0 clamp(10px,4vw,60px)}}
+.ed-brk small{{display:block;margin-top:10px;color:rgba(255,255,255,.6);font-size:14px}}
+/* 떠 있는 메뉴 */
+.ed-fm{{position:fixed;right:18px;top:50%;transform:translateY(-50%);width:140px;z-index:90;display:flex;flex-direction:column;gap:6px}}
+.ed-fm a{{display:block;background:#101115;color:#fff;text-decoration:none;font-size:13px;font-weight:700;text-align:center;padding:12px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 16px rgba(0,0,0,.2)}}
+.ed-fm a:hover{{background:var(--accent)}}.ed-fm-top{{background:#fff!important;color:#101115!important}}
+@media(max-width:1100px){{.ed-fm{{display:none}}}}
+/* 연도 타임라인 */
+.ed-yr{{list-style:none;padding:0;margin:20px 0 0}}.ed-yr li{{display:flex;align-items:baseline;gap:22px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}}
+.ed-yr em{{font-style:normal;font-family:'Playfair Display',serif;font-size:clamp(28px,3vw,40px);color:#fff;min-width:110px;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1px}}
+.ed-yr span{{color:rgba(255,255,255,.85);font-size:16px}}
+/* 실적 띠 · 별점 띠 */
+.ed-sb{{overflow:hidden;padding:20px 0}}.ed-sb-t{{display:flex;width:max-content;animation:edmq 44s linear infinite}}
+.ed-sb-i{{flex:0 0 auto;width:200px;text-align:center;padding:26px 10px;border-radius:50%;margin:0 6px}}
+.ed-sb-i p{{margin:0;font-family:var(--en)}}.ed-sb-i b{{font-size:44px;color:#b9bec8;font-weight:800}}.ed-sb-i small{{font-size:16px;color:#b9bec8}}
+.ed-sb-i span{{display:block;font-size:13px;color:var(--muted);margin-top:6px}}
+.ed-sb-i.hi{{background:radial-gradient(circle,#fff 40%,color-mix(in srgb,var(--accent) 25%,transparent) 70%,transparent 72%)}}.ed-sb-i.hi b,.ed-sb-i.hi small{{color:var(--ink)}}
+.ed-sr-c{{flex:0 0 260px;margin:0 8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;text-align:center}}
+.ed-sr-s{{color:#f5b301;letter-spacing:2px;margin:0 0 8px}}.ed-sr-c p{{font-size:14px;line-height:1.6;color:var(--ink);margin:0 0 8px}}.ed-sr-c small{{color:var(--muted)}}
+/* 말풍선 벽 */
+.ed-bw-wall{{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px;max-width:900px;margin:0 auto}}
+.ed-bw-b{{background:rgba(10,14,40,.75);color:#fff;font-size:14px;padding:11px 18px;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.25)}}
+.ed-bw-b.hl{{background:#0b0e22;color:#fff3a0;font-weight:700}}
+.fx-on .ed-bw-b{{animation:edfloat 5s ease-in-out infinite;animation-delay:var(--dl)}}
+/* 고민 → 해결 */
+.ed-cs-pre{{text-align:center;color:rgba(255,255,255,.6);margin:0 0 4px}}
+.ed-cs{{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:960px;margin:0 auto;align-items:start}}
+.ed-cs-col{{display:flex;flex-direction:column;align-items:stretch;padding-top:calc(var(--k) * 34px)}}
+.ed-cs-w{{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:18px;text-align:left}}
+.ed-cs-w em{{font-style:normal;font-family:var(--en);color:rgba(255,255,255,.5);font-size:13px}}.ed-cs-w p{{margin:6px 0 0;color:#fff;font-size:15px;line-height:1.55}}
+.ed-cs-ar{{width:3px;height:44px;margin:0 auto;background:linear-gradient(var(--accent-light,#9fb6ff),transparent);position:relative}}
+.ed-cs-ar:after{{content:"";position:absolute;left:-7px;bottom:-4px;border:8px solid transparent;border-top:10px solid var(--accent-light,#9fb6ff)}}
+.ed-cs-f{{background:linear-gradient(160deg,var(--accent2),#0a0f2c);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);padding:22px 20px;text-align:left;box-shadow:0 14px 30px rgba(0,0,0,.35)}}
+.ed-cs-f span{{display:inline-block;background:var(--accent);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}}.ed-cs-f p{{color:#fff;font-size:15.5px;line-height:1.65;margin:12px 0 0}}
+/* 강점 배지 */
+.ed-ob{{position:relative;width:min(560px,100%);aspect-ratio:1/1;margin:0 auto}}
+.ed-ob-ring{{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 6}}
+.fx-on .ed-ob-ring{{animation:edspin 60s linear infinite}}
+.ed-ob img{{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-height:92%;max-width:70%}}.ed-ob-empty{{position:absolute;inset:22%;border-radius:50%;background:var(--alt)}}
+.ed-ob-b{{position:absolute;width:132px;height:150px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff,var(--alt));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 14px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.12))}}
+.ed-ob-b small{{font-size:11.5px;color:var(--accent);line-height:1.35}}.ed-ob-b b{{font-size:20px;color:var(--ink);margin-top:4px}}
+.ed-ob-b.tl{{left:0;top:14%}}.ed-ob-b.tr{{right:0;top:22%}}.ed-ob-b.bl{{left:6%;bottom:12%}}
+.fx-on .ed-ob-b{{animation:edfloat 6s ease-in-out infinite}}.fx-on .ed-ob-b.tr{{animation-delay:-2s}}.fx-on .ed-ob-b.bl{{animation-delay:-4s}}
+.ed-ob-t{{text-align:center;font-family:var(--head);font-weight:800;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.03em;margin:30px 0 0;color:var(--ink);border-left:3px solid var(--accent);display:table;margin-left:auto;margin-right:auto;padding-left:14px}}
+/* 강사 편지 */
+.ed-lt2-b p{{color:rgba(255,255,255,.78);font-size:16px;line-height:1.95;margin:0 0 22px}}
+.ed-lt2-last{{font-family:var(--head);font-weight:800;font-size:clamp(20px,2.2vw,26px);color:#fff;margin:34px 0 0}}
+.ed-lt2-sign{{font-family:var(--en);font-style:italic;font-size:30px;color:var(--accent-light,#9fb6ff);margin:22px 0 0;transform:rotate(-6deg)}}
+@media(max-width:860px){{
+ .ed-sn-wm{{margin-top:-90px}}.ed-sn-ph{{max-width:86%}}
+ .ed-ts3{{grid-template-columns:1fr;background:#141518}}.ed-ts3-l{{background:#d9dadd;align-items:center;text-align:center;padding:36px 20px}}.ed-ts3-ph{{max-height:420px}}.ed-ts3-r{{padding:30px 22px 50px;text-align:center}}
+ .ed-tg-in,.ed-lb-in{{grid-template-columns:1fr}}.ed-tg-ph{{margin-bottom:-40px;max-height:420px}}
+ .ed-pb-ph{{max-width:90%}}.ed-pb-bar{{flex-direction:column;gap:10px;border-radius:18px;padding:14px}}
+ .ed-cs{{grid-template-columns:1fr}}.ed-cs-col{{padding-top:0}}
+ .ed-ob-b{{width:104px;height:118px}}.ed-ob-b b{{font-size:16px}}
+}}
+@media (prefers-reduced-motion: reduce){{.ed-sb-t,.ed-sw i,.ed-bub,.ed-lb-stk svg,.ed-bw-b,.ed-ob-ring,.ed-ob-b{{animation:none!important}}}}
 """
 
 ED_WRAP_ID = "dm-promo-wrap"
@@ -5745,7 +6319,17 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
             return _ok_video or x["sb"]
         if t == "pass_box":
             return _ok_pass or x["sb"]
+        if t in ED_DATA_BLOCKS:
+            return True
         return t == "hero" or not _ed_is_empty(b)
+    # [v17] 입력 데이터 (원문 그대로)
+    g_ = st.session_state.get
+    x.setdefault("inst", g_("ed_inst") or ""); x.setdefault("subject", g_("ed_subject") or ""); x.setdefault("target", g_("ed_target") or "")
+    x.setdefault("open_date", g_("ed_open_date") or "")
+    x.setdefault("career", [t.strip() for t in str(g_("ed_career") or "").splitlines() if t.strip()])
+    x.setdefault("stats", [([c.strip() for c in t.split("|")] + ["", "", ""])[:3] for t in str(g_("ed_stats") or "").splitlines() if t.strip()])
+    x.setdefault("reviews", [(lambda c: (c[0], c[1], c[2]) if len(c) >= 3 else ("", "", c[-1]))([c.strip() for c in t.split("|")])
+                             for t in str(g_("ed_reviews") or "").splitlines() if t.strip()])
     # 챕터 번호를 실제 순서대로 다시 매김 (Chapter 00/02/02… 뒤죽박죽 방지)
     _blocks2, _ch = [], 0
     for b in blocks:
@@ -5763,6 +6347,11 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
         lab = str(b.get("nav") or "").strip()
         if lab and b.get("type") != "hero" and _show(b) and lab not in seen:
             seen.add(lab); navs.append((f"ed-b{i}", lab))
+    x["navs"] = navs
+    x["anchors"] = {}
+    for i, b in enumerate(blocks):
+        if _show(b):
+            x["anchors"].setdefault(b.get("type"), f"ed-b{i}")
     secs = []
     for i, b in enumerate(blocks):
         if not _show(b):
@@ -5798,11 +6387,19 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
              "var pr=w.querySelector('.ed-prog i');function sp(){if(!pr)return;var r=w.getBoundingClientRect();var t=r.height-innerHeight;"
              "pr.style.width=Math.max(0,Math.min(100,(-r.top)/t*100))+'%'}addEventListener('scroll',sp,{passive:true});sp();"
              "w.addEventListener('click',function(e){var a=e.target.closest('[data-cta]');if(a){(window.dataLayer=window.dataLayer||[]).push({event:'promo_cta_click',cta:a.getAttribute('data-cta')})}});"
+             + "w.querySelectorAll('.ed-rv-wrap').forEach(function(r){var t=r.querySelector('.ed-rv-track');"
+               "r.querySelectorAll('.ed-rv-btn').forEach(function(b){b.addEventListener('click',function(){t.scrollBy({left:(b.classList.contains('next')?1:-1)*t.clientWidth*.8,behavior:'smooth'})})})});"
+               "w.querySelectorAll('[data-spot]').forEach(function(h){h.addEventListener('pointermove',function(e){var r=h.getBoundingClientRect();"
+               "h.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');h.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%')})});"
              + ("" if not fx_on else
                 "if(rm||!('IntersectionObserver' in window))return;w.classList.add('fx-on');"
-                "var els=w.querySelectorAll('.ed-sec .ed-in > *, .ed-tg-c, .ed-pcard, .ed-col');"
+                "var els=w.querySelectorAll('.ed-sec .ed-in > *, .ed-tg-c, .ed-pcard, .ed-col, .ed-fl-s, .ed-st-c, .ed-qn-c');"
                 "var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('on');io.unobserve(en.target)}})},{threshold:.12});"
-                "els.forEach(function(el){el.classList.add('ed-rv');io.observe(el)});")
+                "els.forEach(function(el){el.classList.add('ed-rv');io.observe(el)});"
+                "var co=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;var el=en.target,to=parseFloat(el.getAttribute('data-count'));"
+                "co.unobserve(el);if(isNaN(to))return;var dec=(String(to).split('.')[1]||'').length,t0=null;function step(ts){t0=t0||ts;var p=Math.min(1,(ts-t0)/1400);"
+                "el.textContent=(to*(1-Math.pow(1-p,3))).toFixed(dec).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)})},{threshold:.5});"
+                "w.querySelectorAll('[data-count]').forEach(function(el){co.observe(el)});")
              + "})();</script>")
     prog = '<div class="ed-prog"><i></i></div>'
     inner = f'<div id="{ED_WRAP_ID}">{prog}{"".join(secs)}{ed_r_notice(x)}{mcta}</div>{fx_js}'
@@ -5828,10 +6425,49 @@ def _ed_inputs_text() -> str:
         f"- 교재 정보: {g('ed_books') or '(없음)'}",
         f"- 구매 상품: {g('ed_pass_name') or '(없음)'} / 구성: {(g('ed_pass_inc') or '').replace(chr(10), ', ') or '(없음)'}",
         f"- 혜택·이벤트: {g('ed_benefit') or '(없음)'}",
+        f"- 강사 이력: {(g('ed_career') or '').replace(chr(10), ' / ') or '(없음 — 이력·경력은 쓰지 않는다)'}",
+        f"- 숫자 실적: {(g('ed_stats') or '').replace(chr(10), ' / ') or '(없음 — 실적 숫자는 쓰지 않는다)'}",
+        f"- 오픈일: {g('ed_open_date') or '(없음)'}",
+        f"- 실제 수강후기: {'있음 (원문 그대로 카드로 표시 — 후기를 새로 쓰지 않는다)' if g('ed_reviews') else '(없음 — 후기를 지어내지 않는다)'}",
     ]
     return "\n".join(rows)
 
 ED_EXAMPLE = json.dumps({'kit': {'concept_en': 'STEP', 'verb': '오르다', 'motif': '계단·디딤돌', 'keywords': ['어휘', '구문', '완독'], 'antithesis': '어려운 건 덜고, 쉬운 것부터 쌓고'}, 'blocks': [{'type': 'hero', 'variant': 'split_motif', 'kicker': '영어가 가장 막막한 과목이라면', 'sub': '수능 영어, 첫 계단부터 다시', 'wordmark': 'KEY STEP'}, {'type': 'prologue', 'nav': '프롤로그', 'script': 'Prologue', 'title': '첫 계단의 영어', 'sub': '6~8등급에게 필요한 건 더 높은 계단이 아닙니다', 'body': ['단어가 낯설고 문장이 끊겨 보이면, 수능 지문은 펼치는 순간부터 벽이 됩니다.', 'KEY STEP은 중학 영어 수준에서 출발해 어휘, 구문, 독해를 한 칸씩 쌓아 올리는 입문 강좌입니다.'], 'closing': '높이보다 순서. 한 계단씩 오릅니다.'}, {'type': 'points', 'nav': '기획 의도', 'title_en': 'KEY STEP', 'title_ko': '기획 의도', 'points': [{'label': 'Step Point 01', 'desc': '수능에 반복해서 나오는 기초 어휘부터 정리합니다.', 'line': '낯선 단어부터 줄여 가는', 'keyword': '어휘'}, {'label': 'Step Point 02', 'desc': '주어와 동사를 찾아 문장의 뼈대를 세웁니다.', 'line': '문장의 뼈대를 세우는', 'keyword': '구문'}, {'label': 'Step Point 03', 'desc': '짧은 지문부터 끝까지 읽어 내는 경험을 쌓습니다.', 'line': '지문을 끝까지 읽어 내는', 'keyword': '완독'}]}]}, ensure_ascii=False)
+
+# 실제 대성마이맥 PR 페이지들에서 뽑은 '카피 기법' — 시안마다 3개를 무작위로 골라 지시 (문장은 새로 쓴다)
+ED_COPY_TECHNIQUES = {
+    "대구 슬로건": "두 구절을 대칭으로 맞춘 슬로건 (구조 예: '○○은 ~하게, △△는 ~하게'). 히어로 slogan에 사용",
+    "이름 말장난": "강좌명·강사명의 뜻이나 소리를 문장에 녹인다 (예: 'LIM IT'에 한계 limit을 겹치는 식). 억지면 쓰지 않는다",
+    "영문 태그라인": "짧은 영문 한 줄로 분위기를 잡는다 (en_line). 영어는 장식, 뜻은 한글 문장이 전달",
+    "짧은 단언": "6~12자 단언 한 줄 (구조 예: '한 권으로, 끝까지'). 클로징·띠 문구에 사용",
+    "결론 먼저": "핵심을 맨 앞에서 선언하고 이유를 뒤에 붙인다 (구조 예: '결국은 ○○입니다')",
+    "학생 질문": "학생이 실제로 하는 질문을 제목으로 (구조 예: '수업을 듣고 무엇이 달라졌을까요?')",
+    "방향 대비": "흔한 방식과 이 강좌의 방식을 한 문장에서 대비 (구조 예: '남들처럼 ~ 말고, ~')",
+    "시작 시점": "'오늘부터', '이번 겨울' 처럼 시작하는 때를 짚는다 (D-day 숫자 금지)",
+    "장면 묘사": "시험장·자습실의 구체적 순간 하나를 그린다 (예: 시계를 보는 순간, 첫 문장에서 멈추는 펜)",
+    "숫자 없는 대조": "전/후, 감/근거, 혼자/함께 같은 대조를 숫자 없이",
+}
+
+def _ed_pick_techniques() -> list:
+    hist = st.session_state.get("_ed_tech_hist", [])
+    pool = [k for k in ED_COPY_TECHNIQUES if k not in hist[-3:]] or list(ED_COPY_TECHNIQUES)
+    pick = _erandom.sample(pool, min(3, len(pool)))
+    st.session_state["_ed_tech_hist"] = (hist + pick)[-9:]
+    st.session_state["_ed_cur_tech"] = pick
+    return pick
+
+def _ed_copy_history_text() -> str:
+    h = st.session_state.get("_ed_copy_hist", [])
+    return ("[이전 시안에서 이미 쓴 문구 — 같은 표현·같은 구조를 다시 쓰지 말 것]\n" + " / ".join(h[-24:])) if h else ""
+
+def _ed_remember_copy(plan: dict):
+    h = st.session_state.get("_ed_copy_hist", [])
+    for b in plan.get("blocks") or []:
+        for k in ("kicker", "slogan", "en_line", "title", "line", "closing", "sub"):
+            v = b.get(k)
+            if isinstance(v, str) and 4 <= len(v) <= 40 and b.get("type") in ("hero", "prologue", "statement", "manifesto", "closing", "quote"):
+                h.append(v)
+    st.session_state["_ed_copy_hist"] = h[-40:]
 
 ED_TONES = {
     "담백 · 정확": "설명은 짧고 정확하게. 꾸밈보다 사실과 학습 방법이 먼저 보이게 쓴다.",
@@ -5845,7 +6481,10 @@ def ed_brief() -> str:
     tone = st.session_state.get("ed_tone") or list(ED_TONES)[0]
     return "\n".join([
         "당신은 대성마이맥 컨텐츠기획실의 시니어 카피라이터 겸 PR 페이지 기획자입니다.",
-        ED_STYLE_GUIDE, ED_CRAFT_GUIDE, f"[카피 톤 — {tone}] {ED_TONES.get(tone, '')}", season_prompt_block(),
+        ED_STYLE_GUIDE, ED_CRAFT_GUIDE, f"[카피 톤 — {tone}] {ED_TONES.get(tone, '')}",
+        ("[이번 시안의 카피 기법 — 아래 3가지를 히어로·섹션 제목에 나눠 쓴다]\n" + "\n".join(f"- {t}: {ED_COPY_TECHNIQUES[t]}" for t in st.session_state.get("_ed_cur_tech", []) if t in ED_COPY_TECHNIQUES))
+        if st.session_state.get("_ed_cur_tech") else "",
+        _ed_copy_history_text(), season_prompt_block(),
         "[강좌 정보 — 여기에 없는 사실·숫자·가격·기간은 쓰지 않는다]", _ed_inputs_text(),
         (f"[컨셉 지정] {concept} — 이 단어/이미지로 컨셉 키트를 만든다." if concept else ""),
         "[모범 예시 — 6~8등급 입문 강좌 'KEY STEP'의 앞부분. 컨셉 동사·「키워드」가 이어지는 방식과 말맛만 참고하고, 문장은 재사용하지 말 것]",
@@ -5856,6 +6495,7 @@ def _ed_block_catalog() -> str:
     return "\n".join(f"- {k}: {v[0]}\n  {v[1]}" for k, v in ED_BLOCK_SPECS.items())
 
 def ed_generate_plan(avoid: str = "") -> dict:
+    _ed_pick_techniques()
     packs = ", ".join(f"{k}({v['name']})" for k, v in ED_PACKS.items())
     prompt = (
         f"{ed_brief()}\n\n[블록 라이브러리]\n{_ed_block_catalog()}\n\n"
@@ -5873,8 +6513,11 @@ def ed_generate_plan(avoid: str = "") -> dict:
     )
     st.session_state["_last_ctx"] = _ed_inputs_text()   # 품질 검사에서 '입력된 숫자'로 인정
     plan = safe_json(call_ai(prompt, max_tokens=7000, temperature=0.85))
+    plan["blocks"] = _ed_freshen([b for b in (plan.get("blocks") or []) if isinstance(b, dict)])
     plan = ed_polish(plan)
     plan = ed_copy_workshop(plan)
+    plan = _ed_fresh_pack(plan)
+    _ed_remember_copy(plan)
     plan["blocks"] = proofread_copy(plan["blocks"], st.session_state.get("ed_label", ""))
     return plan
 
@@ -5895,6 +6538,9 @@ def ed_block_needs() -> dict:
         "lineup": "" if has_books else "교재 정보",
         "pass_box": "" if g("ed_pass_name") else "구매 상품명",
         "benefit": "" if g("ed_benefit") else "혜택·이벤트",
+        "credentials": "" if str(g("ed_career") or "").strip() else "강사 이력",
+        "stats": "" if str(g("ed_stats") or "").strip() else "숫자 실적",
+        "reviews": "" if str(g("ed_reviews") or "").strip() else "실제 수강후기",
     }
 
 def _ed_is_empty(b: dict) -> bool:
@@ -5917,7 +6563,8 @@ def ed_generate_full(avoid: str = "") -> dict:
     """[v14] 블록 라이브러리의 모든 섹션을 한 번에 작성 → MD가 순서·표시를 직접 고른다.
     정보가 없는 섹션은 내용을 지어내지 않고 '숨김 + 필요한 정보' 상태로 자리만 만들어 둔다."""
     needs = ed_block_needs()
-    ai_types = [t for t in ED_FULL_ORDER if t != "hero" and not needs.get(t)]
+    _ed_pick_techniques()
+    ai_types = [t for t in ED_FULL_ORDER if t != "hero" and t not in ED_AUTO_BLOCKS and not needs.get(t)]
     n1 = 5 if _groq_free() else 7          # 무료 요금제는 한 번에 쓸 양을 줄여 여러 번 나눠 씀
     g1, rest = ai_types[:n1], ai_types[n1:]
     chunks = [rest[k:k + n1] for k in range(0, len(rest), n1)]
@@ -5951,18 +6598,56 @@ def ed_generate_full(avoid: str = "") -> dict:
         by_type.setdefault(b.get("type"), b)
     final = []
     for t in ED_FULL_ORDER:
-        if t in by_type:
+        if t in ED_AUTO_BLOCKS:
+            b = {"type": t}
+            if t == "marquee":
+                kit = plan.get("kit") or {}
+                b["words"] = [w for w in [st.session_state.get("ed_label"), kit.get("concept_en")] + list(kit.get("keywords") or []) if w][:6]
+        elif t in by_type:
             b = by_type[t]
         elif needs.get(t):
             b = {"type": t, "hidden": True, "_needs": needs[t]}
         else:
             b = {"type": t, "hidden": True, "_needs": "다시 쓰기"}   # AI가 빠뜨린 블록 — 자리만
         final.append(b)
-    plan["blocks"] = _ed_auto_layouts(final)
+    plan["blocks"] = _ed_freshen(final)
     plan["full"] = True
+    plan["tech"] = st.session_state.get("_ed_cur_tech", [])
     plan = ed_polish(plan)
     plan = ed_copy_workshop(plan)
     plan["blocks"] = proofread_copy(plan["blocks"], st.session_state.get("ed_label", ""))
+    plan = _ed_fresh_pack(plan)
+    _ed_remember_copy(plan)
+    return plan
+
+
+def _ed_freshen(blocks: list) -> list:
+    """[v17] 매번 새롭게 — 최근에 쓴 히어로 형태·레이아웃은 피해서 무작위로 고른다"""
+    S_ = st.session_state
+    hh = S_.get("_ed_hero_hist", [])
+    for b in blocks:
+        if b.get("type") == "hero":
+            pool = [k for k in ED_HERO_VARIANTS if k not in hh[-5:]] or list(ED_HERO_VARIANTS)
+            b["variant"] = _erandom.choice(pool)          # 매번 최근 5번과 다른 히어로
+            S_["_ed_hero_hist"] = (hh + [b["variant"]])[-8:]
+    lh = S_.get("_ed_lay_hist", {})
+    last = None
+    for b in blocks:
+        t = b.get("type")
+        if t in ED_LAYOUT_BLOCKS:
+            opts = ["a", "b", "c"][:len(ED_LAYOUT_BLOCKS[t].split(" / "))]
+            pool = [o for o in opts if o != lh.get(t) and o != last] or opts
+            b["layout"] = _erandom.choice(pool)
+            lh[t] = last = b["layout"]
+    S_["_ed_lay_hist"] = lh
+    return blocks
+
+def _ed_fresh_pack(plan: dict) -> dict:
+    ph = st.session_state.get("_ed_pack_hist", [])
+    if plan.get("pack") not in ED_PACKS or plan.get("pack") in ph[-2:]:
+        pool = [k for k in ED_PACKS if k not in ph[-2:]] or list(ED_PACKS)
+        plan["pack"] = _erandom.choice(pool)
+    st.session_state["_ed_pack_hist"] = (ph + [plan["pack"]])[-6:]
     return plan
 
 
@@ -6166,7 +6851,7 @@ def ed_naturalize(plan: dict) -> dict:
     plan["blocks"] = blocks
     return plan
 
-ED_ORDER_TAIL = ["video", "lineup", "pass_box", "benefit"]
+ED_ORDER_TAIL = ["video", "lineup", "pass_box", "benefit", "closing"]
 
 def ed_arrange(plan: dict) -> dict:
     """[v13] 순서 보정: 히어로 맨 앞, (영상) → 교재 → 구매 → 혜택은 뒤쪽으로"""
@@ -6341,15 +7026,13 @@ def img_prompts_auto(plan: dict) -> dict:
         return base
 
 def ed_restyle(plan: dict) -> dict:
-    """AI 호출 없이 스타일 팩 · 히어로 형태 · 블록 레이아웃(a/b)을 바꿔보기"""
-    plan["pack"] = _erandom.choice([k for k in ED_PACKS if k != plan.get("pack")])
+    """AI 호출 없이 스타일 팩 · 히어로 형태 · 블록 레이아웃을 바꿔보기 (최근 것은 피해서)"""
     for b in plan.get("blocks") or []:
         if b.get("type") == "hero":
-            b["variant"] = _erandom.choice([v for v in ED_HERO_VARIANTS if v != b.get("variant")])
-        elif b.get("type") in ED_LAYOUT_BLOCKS:
-            n = len(ED_LAYOUT_BLOCKS[b["type"]].split(" / "))
-            b["layout"] = _erandom.choice(["a", "b", "c"][:n])
-    return plan
+            b["variant"] = None
+    plan["blocks"] = _ed_freshen(plan.get("blocks") or [])
+    plan["pack"] = None
+    return _ed_fresh_pack(plan)
 
 
 # ── 화면 ──────────────────────────────────────────────────
@@ -6357,7 +7040,8 @@ _ED_DEFAULTS = {"ed_inst": "", "ed_label": "", "ed_subject": "영어", "ed_targe
                 "ed_books": "", "ed_pass_name": "", "ed_pass_inc": "", "ed_pass_orig": "", "ed_pass_price": "", "ed_pass_disc": "",
                 "ed_pass_link": "", "ed_pass_note": "", "ed_benefit": "", "ed_video": "", "ed_concept": "",
                 "ed_notice": "", "ed_plan": None, "ed_photo": "", "ed_books_img": [],
-                "ed_imgs": {}, "ed_img_prompts": {}, "ed_img_provider": "gemini", "ed_full": True, "ed_tone": "담백 · 정확"}
+                "ed_imgs": {}, "ed_img_prompts": {}, "ed_img_provider": "gemini", "ed_full": True, "ed_tone": "담백 · 정확",
+                "ed_career": "", "ed_stats": "", "ed_reviews": "", "ed_open_date": ""}
 
 def _ed_img_b64(f, max_w=1400) -> str:
     from PIL import Image
@@ -6515,6 +7199,8 @@ def ed_review_items(plan: dict, x: dict) -> list:
         out.append(("ℹ️", "강사 사진이 없어요 → 사이드바에 실제 사진(누끼 PNG)을 올리면 히어로·메시지 섹션에 들어가요"))
     if not (x.get("imgs") or {}).get("hero_bg"):
         out.append(("ℹ️", "히어로 배경 이미지가 없어요 → 🎨 AI 이미지에서 만들거나 업로드"))
+    if "letter" in types:
+        out.append(("⚠️", "강사 편지는 강사 본인의 말로 읽히는 글이에요 → 공개 전 강사 확인 필요"))
     blob = json.dumps(shown, ensure_ascii=False)
     if "입력]" in blob:
         out.append(("⚠️", "[○○ 입력] 자리표시가 남아 있는 섹션이 있어요"))
@@ -6595,6 +7281,14 @@ def render_editorial_mode():
                                         placeholder="The GUIDANCE (이론)\nCONTACT Blue (N제)\nBLITZ (실모)")
             S.ed_books = st.text_area("교재 정보 (선택)", S.ed_books, height=70,
                                       placeholder="통합과학1: 01 과학의 기초, 02 물질과 규칙성 …")
+            st.caption("아래 칸은 입력한 그대로만 페이지에 들어가요. 비워 두면 해당 섹션이 숨겨집니다.")
+            S.ed_career = st.text_area("강사 이력 (선택, 한 줄에 하나)", S.ed_career, height=80,
+                                       placeholder="연세대 영어영문 학사·석사\n전 자사고 정교사\nEBSi 수능 영어 강사")
+            S.ed_stats = st.text_area("숫자 실적 (선택, 한 줄에 '숫자 | 단위 | 설명')", S.ed_stats, height=80,
+                                      placeholder="98 | % | 강의 만족도 (2027 수강생 설문)\n1 | 위 | 강남대성 영어 수강생 수")
+            S.ed_reviews = st.text_area("실제 수강후기 (선택, 한 줄에 '강좌 | 이름 | 후기')", S.ed_reviews, height=90,
+                                        placeholder="[2027] SURFING STARTER | 김*연 | 지문 끝까지 읽어 본 게 처음이었어요. …")
+            S.ed_open_date = st.text_input("오픈일 (선택 — 티저 히어로에 표시)", S.ed_open_date, placeholder="예: 12.07 (월) OPEN")
         with st.expander("② 구매 · 혜택 (입력값 그대로 표시)", expanded=False):
             S.ed_pass_name = st.text_input("상품명", S.ed_pass_name, placeholder="예: 홍준용 Deviser 교재패스 (총 7권)")
             S.ed_pass_inc = st.text_area("구성 (한 줄에 하나)", S.ed_pass_inc, height=80)
@@ -6720,7 +7414,7 @@ def render_editorial_mode():
             for i, b in enumerate(list(plan["blocks"])):
                 label = ED_BLOCK_SPECS.get(b.get("type"), (b.get("type"),))[0]
                 hid = bool(b.get("hidden"))
-                empty = _ed_is_empty(b) and b.get("type") not in ("hero", "pass_box", "video")
+                empty = _ed_is_empty(b) and b.get("type") not in ("hero", "pass_box", "video") and b.get("type") not in ED_DATA_BLOCKS
                 note = f" · ⚠️ {b['_needs']} 필요" if b.get("_needs") and empty else (" · 문구 없음" if empty else "")
                 r0, r1, r2, r3, r4 = st.columns([5.2, .8, .8, .9, .8])
                 r0.markdown(f"<div style='padding-top:6px;font-size:14px;{'color:#9aa3ad;text-decoration:line-through' if hid else ''}'>"
