@@ -7117,6 +7117,13 @@ def img_generate(provider: str, prompt: str, slot: str) -> str:
             errors.append(f"{model}: 이미지가 응답에 없음")
     else:
         raise ValueError("이미지 생성 방식을 선택해주세요.")
+    joined = " / ".join(errors)
+    if provider == "gemini" and "free_tier" in joined and "limit: 0" in joined:
+        raise Exception("Gemini 이미지 모델은 무료 요금제에서 쓸 수 없어요 (무료 한도 0). "
+                        "① Google AI Studio에서 결제(Billing)를 연결한 뒤 새 API 키를 만들거나 "
+                        "② 이미지 방식을 '직접 만들기 (프롬프트 복사 → 앱에서 생성 → 업로드)'로 바꿔 Gemini 앱·ChatGPT에서 직접 만들고 업로드하세요.")
+    if provider == "openai" and ("billing" in joined.lower() or "insufficient_quota" in joined):
+        raise Exception("OpenAI 계정에 결제 수단·잔액이 없어 이미지를 만들 수 없어요. platform.openai.com → Billing 확인, 또는 '직접 만들기 (프롬프트 복사 → 앱에서 생성 → 업로드)'를 쓰세요.")
     raise Exception(" / ".join(errors[-3:]) or "이미지 생성 실패")
 
 def img_prompts_template(plan: dict) -> dict:
