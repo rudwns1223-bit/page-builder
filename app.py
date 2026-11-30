@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v21] ✨ 시안형: 아트 디렉션 테마 4종(색·서체·장식·히어로·섹션 톤을 한 세트로) — 부품을 무작위로 섞지 않고 한 테마로 통일 / 영문 가짜 제목 → 작은 라벨 / 원고 문장 우선
 [v20] ✨ 시안형: 자리 채움용 도형·구슬 전부 제거 / 이미지 없으면 이미지 레이아웃 자동 제외 / 장식 기본 끔 / 히어로 정리 / 떠 있는 메뉴 기본 제외
 [v19] ✨ 시안형: 강좌명 워드마크 고정(영문 번역 금지) / 과목별 용어 검사(국어에 영어 용어 금지) / 사진 없을 때 히어로 자동 제외 / 처음엔 추천 섹션만 켜기 / 지시문 누출·어미 혼용 정리 / 네이비+라임 팩
 [v18] ✨ 시안형: 실제 PR 페이지 화면 분석 반영 — 히어로 18종 / 섹션 레이아웃 추가(후기 말풍선 벽·별점 띠, 연도 타임라인, 실적 띠, 떠 있는 메뉴, 괄호 띠) / 고민→해결 계단 · 강점 배지 · 강사 편지
@@ -4745,6 +4746,79 @@ ED_PACKS = {
     "burgundy":     {"name": "버건디 클래식",                "dark": "#1A0E11", "alt": "#F5EEEF", "accent": "#8C2F42", "accent2": "#6C2232",
                      "en": "'Playfair Display'", "wm": "white", "head": "serif"},
 }
+# [v21] 아트 디렉션 테마 — 실제 PR 페이지처럼 한 페이지는 하나의 세계관(색·서체·장식·히어로·섹션 톤)으로 통일
+ED_THEMES = {
+    "gold_night": {"name": "미드나잇 골드 (Visual Schema형)", "pack": "gold_night_pk", "tone": "dark",
+                   "heroes": ["fullbleed", "spotlight", "layered_type", "wordmark_photo", "split_name"]},
+    "mono_editorial": {"name": "모노 에디토리얼 (The GUIDANCE형)", "pack": "mono_pk", "tone": "mixed",
+                       "heroes": ["bottom_wordmark", "framed_spaced", "wordmark_photo", "poster_grid", "layered_type"]},
+    "neon_dusk": {"name": "네온 더스크 (All of KICE형)", "pack": "neon_pk", "tone": "dark",
+                  "heroes": ["split_name", "fullbleed", "name_slogan", "typo_stack", "spotlight"]},
+    "bright_studio": {"name": "브라이트 스튜디오 (유대종·이미지형)", "pack": "bright_pk", "tone": "light",
+                      "heroes": ["toggle_on", "pill_bar", "poster_grid", "name_slogan", "diagonal"]},
+}
+ED_THEME_PACKS = {
+    "gold_night_pk": {"name": "미드나잇 골드", "dark": "#0B0C16", "alt": "#121424", "accent": "#C9A45C", "accent2": "#E6CF9A",
+                      "en": "'Playfair Display'", "wm": "gold", "head": "serif", "pop": "#E6CF9A"},
+    "mono_pk": {"name": "모노", "dark": "#141414", "alt": "#F3F2EF", "accent": "#3A3A3A", "accent2": "#141414",
+                "en": "'Playfair Display'", "wm": "silver", "head": "serif", "pop": "#141414"},
+    "neon_pk": {"name": "네온", "dark": "#140E33", "alt": "#1D1446", "accent": "#A77BFF", "accent2": "#FF77B8",
+                "en": "'Playfair Display'", "wm": "white", "head": "sans", "pop": "#C9B2FF"},
+    "bright_pk": {"name": "브라이트", "dark": "#101731", "alt": "#F3F5FB", "accent": "#3D5BFF", "accent2": "#1E2E8F",
+                  "en": "'Montserrat'", "wm": "white", "head": "sans", "pop": "#55E07A"},
+}
+ED_THEME_CSS = {
+ "gold_night": """
+.ed-sec,.ed-alt,.ed-sec.ed-alt{{background:var(--dark);color:#fff;--ink:#F3EEDF;--muted:rgba(243,238,223,.62);--line:rgba(201,164,92,.28);--line-strong:rgba(201,164,92,.55)}}
+#dm-promo-wrap > div:nth-child(even) > .ed-sec{{background:var(--alt)}}
+.ed-h,.ed-cl-h,.ed-ns-h,.ed-sn-head{{color:#F3EEDF}}
+.ed-wm,.ed-wm-silver,.ed-wm-white,.ed-lt-en,.ed-cl-en{{background:linear-gradient(180deg,#F6E7C1 0%,#C9A45C 55%,#8A6B2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}}
+.ed-wm{{font-family:'Playfair Display',serif;font-weight:600}}
+.ed-rule{{background:linear-gradient(90deg,transparent,var(--accent),transparent)}}
+.ed-tg-c,.ed-pcard,.ed-fl-s,.ed-st-c,.ed-colcard,.ed-combo-box,.ed-statbox,.ed-pass{{background:rgba(255,255,255,.02)!important;border:1px solid var(--line)!important;border-radius:10px;box-shadow:none}}
+.ed-tg-c b,.ed-fl-s b,.ed-col h4,.ed-pkw,.ed-pass-top h4,.ed-price b{{color:#F3EEDF}}
+.ed-bignum2,.ed-feat-n,.ed-fl-no,.ed-plabel,.ed-st-n{{color:var(--accent)}}
+.ed-tg-ck{{background:transparent;border:1px solid var(--accent);color:var(--accent)}}
+.ed-hbtn.fill{{background:linear-gradient(180deg,#E6CF9A,#B88F45);color:#1a1405}}.ed-hbtn.ghost{{border-color:var(--accent);color:var(--accent2)}}
+.ed-anchor{{background:rgba(11,12,22,.9);border-bottom:1px solid var(--line)}}.ed-anchor a{{color:var(--accent2)}}
+.ed-hero:after{{content:"";position:absolute;left:50%;top:50%;width:min(720px,90vw);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:.35;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23C9A45C' stroke-width='.4'%3E%3Ccircle cx='100' cy='100' r='96'/%3E%3Ccircle cx='100' cy='100' r='78' stroke-dasharray='1 2'/%3E%3Ccircle cx='100' cy='100' r='52'/%3E%3Cpath d='M100 2v196M2 100h196M31 31l138 138M169 31L31 169'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}}
+.ed-hero>*{{position:relative;z-index:1}}
+.ed-buy{{background:linear-gradient(180deg,#E6CF9A,#B88F45);color:#1a1405}}.ed-disc{{background:var(--accent);color:#1a1405}}.ed-price{{background:rgba(255,255,255,.03)}}
+.ed-notice{{background:#07080F}}
+""",
+ "mono_editorial": """
+.ed-h,.ed-cl-h{{font-family:'Noto Serif KR',serif;font-weight:600;letter-spacing:-.02em}}
+.ed-pill{{display:inline-block;border:1px solid #9a9a9a;color:#555;background:transparent;font-size:12px}}
+.ed-rule{{background:#141414;max-width:420px}}
+.ed-sec{{padding:110px 24px}}
+.ed-tg-c,.ed-pcard,.ed-fl-s,.ed-st-c,.ed-colcard,.ed-combo-box,.ed-statbox{{border-radius:0!important;box-shadow:none!important;border:1px solid #d6d4cf!important;border-top:2px solid #141414!important}}
+.ed-bignum2,.ed-feat-n,.ed-fl-no,.ed-plabel,.ed-st-n,.ed-pkw{{color:#141414}}.ed-tg-ck{{background:#141414}}
+.ed-hbtn{{border-radius:0}}.ed-hbtn.fill{{background:#141414}}.ed-dark .ed-hbtn.fill,.ed-hero.ed-dark .ed-hbtn.fill{{background:#fff;color:#141414}}
+.ed-anchor{{background:rgba(20,20,20,.92)}}
+.ed-wm{{font-family:'Playfair Display',serif;font-weight:500}}
+""",
+ "neon_dusk": """
+.ed-sec,.ed-alt,.ed-sec.ed-alt{{background:linear-gradient(180deg,var(--dark),var(--alt));color:#fff;--ink:#F4F1FF;--muted:rgba(244,241,255,.66);--line:rgba(167,123,255,.28);--line-strong:rgba(167,123,255,.5)}}
+.ed-h{{color:#fff}}.ed-h span,.ed-acc2{{color:var(--pop)}}
+.ed-tg-c,.ed-pcard,.ed-fl-s,.ed-st-c,.ed-colcard,.ed-combo-box,.ed-statbox,.ed-pass{{background:rgba(255,255,255,.05)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 0 40px rgba(167,123,255,.08)}}
+.ed-tg-c b,.ed-fl-s b,.ed-col h4,.ed-pkw,.ed-pass-top h4,.ed-price b{{color:#fff}}
+.ed-bignum2,.ed-feat-n,.ed-fl-no,.ed-plabel,.ed-st-n{{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}}
+.ed-tg-ck,.ed-hbtn.fill,.ed-buy{{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}}
+.ed-wm-silver,.ed-wm-white{{background:linear-gradient(180deg,#fff,#d9c9ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(167,123,255,.45))}}
+.ed-hero{{background:radial-gradient(80% 70% at 70% 20%,rgba(255,119,184,.25),transparent 60%),radial-gradient(70% 60% at 20% 30%,rgba(167,123,255,.35),transparent 60%),var(--dark)!important}}
+.ed-anchor{{background:rgba(20,14,51,.85)}}.ed-price{{background:rgba(255,255,255,.04)}}
+""",
+ "bright_studio": """
+.ed-sec{{background:#fff}}.ed-alt{{background:var(--alt)}}
+.ed-tg-c,.ed-pcard,.ed-fl-s,.ed-st-c,.ed-colcard,.ed-combo-box,.ed-statbox{{border:0!important;border-radius:18px!important;box-shadow:0 10px 30px rgba(30,46,143,.08)!important;background:#fff!important}}
+.ed-h{{font-weight:800}}.ed-hbtn{{border-radius:12px}}
+.ed-bignum2,.ed-feat-n,.ed-fl-no,.ed-plabel{{color:var(--accent)}}
+.ed-pill{{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:99px;padding:6px 14px}}
+""",
+}
+ED_PACKS.update(ED_THEME_PACKS)   # 테마 전용 팩도 일반 팩 목록에서 고를 수 있게
+
 ED_EN_FONTS = {"'Playfair Display'": "Playfair+Display:wght@500;600;700", "'Montserrat'": "Montserrat:wght@500;600;700;800",
                "'Space Grotesk'": "Space+Grotesk:wght@500;600;700", "'Bebas Neue'": "Bebas+Neue"}
 ED_HERO_VARIANTS = {
@@ -4895,7 +4969,7 @@ ED_BLOCK_SPECS = {
               '{"type":"quote","layout":"a|b|c","nav":"기획 의도","chapter":"Chapter 01. 기획 의도","title":"질문형 대구 제목 (예: 무엇을 알고, 어디까지 이해하고, 어떻게 적용할 것인가)",'
               '"lead":"첫 줄 (첫 글자를 크게)","body":["문장 1","문장 2"],"closing":"굵게 마무리 1~2문장"}'),
     "three_col": ('영문 타이틀 + 3열 특징',
-                  '{"type":"three_col","layout":"a|b|c","nav":"특징","chapter":"Chapter 02. 설계의 기준","title_en":"영문 (예: A distinct INSIGHT)","title_ko":"서술 한 줄 (예: 과목의 본질을 꿰뚫다)",'
+                  '{"type":"three_col","layout":"a|b|c","nav":"특징","chapter":"Chapter 02. 설계의 기준","title_en":"영문 라벨 1~2단어 (예: FEATURES — 작은 글씨로만 쓰임)","_x":"(예: A distinct INSIGHT)","title_ko":"서술 한 줄 (예: 과목의 본질을 꿰뚫다)",'
                   '"items":[{"no":"01","small":"작은 설명 한 줄","title":"특징명 4~8자","desc":"20~50자"}]}'),
     "balance": ('A vs B 비율 바 (입력 정보에 비율이 있을 때만)',
                 '{"type":"balance","nav":"밸런스","pill":"영문 라벨","title":"단언형 제목 (예: 파이널은 밸런스 싸움이다)","sub":"한 줄",'
@@ -4927,7 +5001,7 @@ ED_BLOCK_SPECS = {
                 '{"type":"marquee","words":["영문 또는 짧은 한글 키워드 4~6개 — 강좌명·컨셉어·학습 내용어"]}'),
     "video": ('OT 영상', '{"type":"video","nav":"OT","chapter":"Chapter 00. 오리엔테이션","title":"컨셉 명사구 (예: 설계자의 가이드)","label":"영문 (예: Orientation)"}'),
     "lineup": ('교재 라인업·구성 (교재 정보가 있을 때)',
-               '{"type":"lineup","nav":"교재","chapter":"Chapter 03. 교재 구성","title_en":"영문 (예: A clear GUIDELINE)","title_ko":"서술 한 줄",'
+               '{"type":"lineup","nav":"교재","chapter":"Chapter 03. 교재 구성","title_en":"영문 라벨 1~2단어 (예: TEXTBOOK)","title_ko":"서술 한 줄",'
                '"books":[{"name":"교재명(입력값)","items":["구성(입력값)"]}],"structure":[{"no":"01","name":"섹션명","desc":"설명"}]}'),
     "pass_box": ('구매 박스 (가격은 MD 입력값을 코드가 채움)', '{"type":"pass_box","nav":"구매하기","title":"구매 섹션 제목 (예: 2028 Deviser 교재패스)"}'),
     "benefit": ('혜택 안내 (혜택 정보가 있을 때)', '{"type":"benefit","nav":"혜택","title":"혜택 제목","rows":[["항목","입력값"]]}'),
@@ -5234,7 +5308,7 @@ def ed_r_hero(b, x):
     if v == "layered_type":
         ghost_ko = slogan[0] if slogan else kicker
         return (f'<section class="ed-hero ed-dark ed-lt" style="background:{bg_layer}var(--dark)"><div class="ed-in" style="text-align:center;position:relative">'
-                + f'<p class="ed-spaced">{_ed_esc(_ed_spaced(badge or (x.get("subject", "") + " · " + wm)))}</p>'
+                + f'<p class="ed-spaced">{_ed_esc(_ed_spaced(badge or " · ".join(t for t in [x.get("subject", ""), x.get("target", "")] if t)))}</p>'
                 + f'<div class="ed-lt-stack"><p class="ed-lt-ko">{_ed_esc(ghost_ko)}</p><h1 class="ed-lt-en">{_ed_esc(en_line or wm)}</h1>'
                 + (f'<p class="ed-lt-wm">{_ed_esc(wm)}</p>' if en_line else "") + '</div>'
                 + (f'<p class="ed-ns-sub" style="margin:26px auto 0">{_ed_esc(sub)}</p>' if sub else "") + _btns() + '</div></section>')
@@ -5393,8 +5467,8 @@ def ed_r_three_col(b, x):
     if not tex:
         lay = "b"                                   # 텍스처 이미지가 없으면 카드형만
     head = ((f'<span class="ed-pill">{_ed_esc(b.get("chapter",""))}</span>' if b.get("chapter") else "")
-            + f'<h2 class="ed-h ed-en" style="font-size:clamp(32px,4vw,50px)">{_ed_esc(b.get("title_en",""))}</h2>'
-            f'<p class="ed-hsub ed-serif" style="font-size:20px">{_ed_esc(b.get("title_ko",""))}</p><div class="ed-rule"></div>')
+            + (f'<p class="ed-eyebrow2">{_ed_esc(b.get("title_en",""))}</p>' if b.get("title_en") else "")
+            + f'<h2 class="ed-h">{_ed_esc(b.get("title_ko") or b.get("title_en",""))}</h2><div class="ed-rule"></div>')
     if lay == "c":
         rows = ""
         for i, it in enumerate(items_):
@@ -5544,8 +5618,8 @@ def ed_r_lineup(b, x):
                      for s in (b.get("structure") or []))
     return (f'<section class="ed-sec ed-dark"><div class="ed-in" style="text-align:center;max-width:860px">'
             + (f'<span class="ed-pill">{_ed_esc(b.get("chapter",""))}</span>' if b.get("chapter") else "")
-            + f'<h2 class="ed-h ed-en" style="color:#fff;font-size:clamp(32px,4vw,50px)">{_ed_esc(b.get("title_en",""))}</h2>'
-            f'<p class="ed-hsub ed-serif" style="font-size:20px">{_ed_esc(b.get("title_ko",""))}</p><div class="ed-rule"></div>'
+            + (f'<p class="ed-eyebrow2">{_ed_esc(b.get("title_en",""))}</p>' if b.get("title_en") else "")
+            + f'<h2 class="ed-h">{_ed_esc(b.get("title_ko") or b.get("title_en",""))}</h2><div class="ed-rule"></div>'
             f'<div class="ed-lineup"><h4 class="ed-lh">교재 라인업</h4>'
             + (f'<div class="ed-bookimgs">{img_html}</div>' if img_html else "")
             + f'<div class="ed-bks" style="grid-template-columns:repeat({max(min(len(books),3),1)},1fr)">{labels}</div>'
@@ -6326,6 +6400,7 @@ def _ed_swap_images(html: str, x: dict, mode: str) -> str:
     return html
 
 def _ed_font_links(pk: dict) -> str:
+    pk = dict(pk); pk.setdefault("head", "sans")
     fam = ED_EN_FONTS.get(pk.get("en"), "Playfair+Display:wght@500;600;700")
     serif = "&family=Noto+Serif+KR:wght@500;600;700" if pk.get("head") == "serif" else ""
     return ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -6336,7 +6411,11 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     """미리보기·내보내기 공통.
     img_mode: embed(이미지 내장) / path(images/ 경로, 전달 패키지용) / placeholder(자리표시 + 교체 주석)
     fragment: True면 <html>·<head>·<body> 없이 CMS 본문에 붙여넣는 코드만"""
+    th = ED_THEMES.get(plan.get("theme"))
+    if th and not plan.get("pack"):
+        plan["pack"] = th["pack"]
     pk = dict(ED_PACKS.get(plan.get("pack"), ED_PACKS["noir_navy"]))
+    _theme_on = bool(th) and plan.get("pack") == th["pack"]
     if plan.get("head") in ("sans", "serif"):
         pk["head"] = plan["head"]
     blocks = plan.get("blocks") or []
@@ -6415,7 +6494,10 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     _pi = next((f"ed-b{i}" for i, b in enumerate(blocks) if b.get("type") == "pass_box" and _show(b)), "")
     mcta = f'<div class="ed-mcta"><a href="#{_pi}" data-cta="mobile-bottom">수강 신청하기</a></div>' if _pi and _ok_pass else ""
     fx_on = plan.get("fx", True)
-    css = _ed_scope_css(ed_css(pk)) + f"#{ED_WRAP_ID}{{overflow-x:clip;scroll-behavior:smooth}}"
+    theme_css = ED_THEME_CSS.get(plan.get("theme"), "").replace("{{", "{").replace("}}", "}") if _theme_on else ""
+    theme_css += "" if (_theme_on and plan.get("theme") == "mono_editorial") else ".ed-pill{display:none}"
+    theme_css += ".ed-eyebrow2{font-family:var(--en);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}"
+    css = _ed_scope_css(ed_css(pk) + theme_css) + f"#{ED_WRAP_ID}{{overflow-x:clip;scroll-behavior:smooth}}"
     fx_js = ("<script>(function(){var w=document.getElementById('" + ED_WRAP_ID + "');if(!w)return;"
              "var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;"
              "var pr=w.querySelector('.ed-prog i');function sp(){if(!pr)return;var r=w.getBoundingClientRect();var t=r.height-innerHeight;"
@@ -6521,6 +6603,8 @@ def ed_brief() -> str:
         f"[강좌명] '{label}' — 워드마크·강좌명은 이 표기 그대로 쓴다. 영어로 번역하거나 바꾸지 않는다. 영문 장식이 필요하면 en_line 에만 짧게." if label else "",
         "[어미] 설명 문장은 모두 '~합니다/~입니다'체로 통일한다 (톤이 '단호 · 강사 목소리'일 때만 '~다'체로 통일). 한 섹션 안에서 섞지 않는다. '우리 강좌는' 같은 주어는 쓰지 않는다.",
         "[숫자·글자 수] 지시문에 있는 '(20~40자)' 같은 글자 수 표시는 출력에 쓰지 않는다.",
+        "[원고 우선] 기획 메모·원고에 있는 문장과 표현을 최대한 그대로 살린다. 새로 지어내는 문장보다 원고의 말을 다듬어 배치하는 것이 우선이다.",
+        "[컨셉] 컨셉어는 강좌명·강사명·원고에서 나온 말로 정한다. 예시에 나온 '설계·파도·계단·여정' 같은 남의 컨셉을 빌리지 않는다. 영어 가짜 제목(A Clear Blueprint 류)을 만들지 않는다.",
     ]
     return "\n".join([
         "당신은 대성마이맥 컨텐츠기획실의 시니어 카피라이터 겸 PR 페이지 기획자입니다.",
@@ -6540,6 +6624,7 @@ def _ed_block_catalog() -> str:
 
 def ed_generate_plan(avoid: str = "") -> dict:
     _ed_pick_techniques()
+    _theme = _ed_pick_theme()
     packs = ", ".join(f"{k}({v['name']})" for k, v in ED_PACKS.items())
     prompt = (
         f"{ed_brief()}\n\n[블록 라이브러리]\n{_ed_block_catalog()}\n\n"
@@ -6557,6 +6642,7 @@ def ed_generate_plan(avoid: str = "") -> dict:
     )
     st.session_state["_last_ctx"] = _ed_inputs_text()   # 품질 검사에서 '입력된 숫자'로 인정
     plan = safe_json(call_ai(prompt, max_tokens=7000, temperature=0.85))
+    plan["theme"] = _theme
     plan["blocks"] = _ed_freshen([b for b in (plan.get("blocks") or []) if isinstance(b, dict)])
     plan = _ed_cleanup(plan)
     plan = ed_polish(plan)
@@ -6611,6 +6697,7 @@ def ed_generate_full(avoid: str = "") -> dict:
     정보가 없는 섹션은 내용을 지어내지 않고 '숨김 + 필요한 정보' 상태로 자리만 만들어 둔다."""
     needs = ed_block_needs()
     _ed_pick_techniques()
+    _theme = _ed_pick_theme()
     ai_types = [t for t in ED_FULL_ORDER if t != "hero" and t not in ED_AUTO_BLOCKS and not needs.get(t)]
     n1 = 5 if _groq_free() else 7          # 무료 요금제는 한 번에 쓸 양을 줄여 여러 번 나눠 씀
     g1, rest = ai_types[:n1], ai_types[n1:]
@@ -6657,6 +6744,7 @@ def ed_generate_full(avoid: str = "") -> dict:
         else:
             b = {"type": t, "hidden": True, "_needs": "다시 쓰기"}   # AI가 빠뜨린 블록 — 자리만
         final.append(b)
+    plan["theme"] = _theme
     plan["blocks"] = _ed_freshen(final)
     plan["full"] = True
     plan["tech"] = st.session_state.get("_ed_cur_tech", [])
@@ -6761,6 +6849,9 @@ def _ed_freshen(blocks: list) -> list:
                 allowed = [k for k in allowed if k not in ("poster_grid", "fullbleed", "bottom_wordmark", "split_motif", "light_editorial")] or allowed
             if not st.session_state.get("ed_open_date"):
                 allowed = [k for k in allowed if k != "teaser"] or allowed
+            th_ = ED_THEMES.get(S_.get("_ed_theme_cur"))
+            if th_:
+                allowed = [k for k in allowed if k in th_["heroes"]] or [k for k in th_["heroes"] if k not in ED_PHOTO_HEROES] or allowed
             pool = [k for k in allowed if k not in hh[-5:]] or allowed
             b["variant"] = _erandom.choice(pool)          # 매번 최근 5번과 다른 히어로
             S_["_ed_hero_hist"] = (hh + [b["variant"]])[-8:]
@@ -6776,7 +6867,23 @@ def _ed_freshen(blocks: list) -> list:
     S_["_ed_lay_hist"] = lh
     return blocks
 
+def _ed_pick_theme(plan: dict = None) -> str:
+    """최근 테마는 피해서 하나 고르기 (사용자가 고정했으면 그대로)"""
+    fixed = st.session_state.get("ed_theme_fixed")
+    if fixed in ED_THEMES:
+        t = fixed
+    else:
+        h = st.session_state.get("_ed_theme_hist", [])
+        pool = [k for k in ED_THEMES if k not in h[-2:]] or list(ED_THEMES)
+        t = _erandom.choice(pool)
+        st.session_state["_ed_theme_hist"] = (h + [t])[-6:]
+    st.session_state["_ed_theme_cur"] = t
+    return t
+
 def _ed_fresh_pack(plan: dict) -> dict:
+    if plan.get("theme") in ED_THEMES:
+        plan["pack"] = ED_THEMES[plan["theme"]]["pack"]
+        return plan
     ph = st.session_state.get("_ed_pack_hist", [])
     if plan.get("pack") not in ED_PACKS or plan.get("pack") in ph[-2:]:
         pool = [k for k in ED_PACKS if k not in ph[-2:]] or list(ED_PACKS)
@@ -7168,6 +7275,7 @@ def img_prompts_auto(plan: dict) -> dict:
 
 def ed_restyle(plan: dict) -> dict:
     """AI 호출 없이 스타일 팩 · 히어로 형태 · 블록 레이아웃을 바꿔보기 (최근 것은 피해서)"""
+    plan["theme"] = _ed_pick_theme()
     for b in plan.get("blocks") or []:
         if b.get("type") == "hero":
             b["variant"] = None
@@ -7182,7 +7290,7 @@ _ED_DEFAULTS = {"ed_inst": "", "ed_label": "", "ed_subject": "영어", "ed_targe
                 "ed_pass_link": "", "ed_pass_note": "", "ed_benefit": "", "ed_video": "", "ed_concept": "",
                 "ed_notice": "", "ed_plan": None, "ed_photo": "", "ed_books_img": [],
                 "ed_imgs": {}, "ed_img_prompts": {}, "ed_img_provider": "gemini", "ed_full": True, "ed_tone": "담백 · 정확",
-                "ed_career": "", "ed_stats": "", "ed_reviews": "", "ed_open_date": ""}
+                "ed_career": "", "ed_stats": "", "ed_reviews": "", "ed_open_date": "", "ed_theme_fixed": ""}
 
 def _ed_img_b64(f, max_w=1400) -> str:
     from PIL import Image
@@ -7480,6 +7588,22 @@ def render_editorial_mode():
                         f"{' '.join(str(k) for k in (kit.get('keywords') or []))}")
             if kit.get("antithesis"):
                 st.caption(f"대구: {kit['antithesis']}")
+            th_keys = [""] + list(ED_THEMES)
+            newth = st.selectbox("디자인 테마 (색·서체·장식·히어로를 한 세트로)", th_keys,
+                                 index=th_keys.index(plan.get("theme") or "") if (plan.get("theme") or "") in th_keys else 0,
+                                 format_func=lambda k: ED_THEMES[k]["name"] if k else "테마 없음 (스타일 팩 자유 선택)",
+                                 help="실제 PR 페이지처럼 한 페이지를 하나의 분위기로 통일합니다. '스타일만 바꾸기'를 누르면 다른 테마로 바뀌어요.")
+            if newth != (plan.get("theme") or ""):
+                plan["theme"] = newth or None
+                if newth:
+                    plan["pack"] = ED_THEMES[newth]["pack"]
+                    S["_ed_theme_cur"] = newth
+                    for _b in plan["blocks"]:
+                        if _b.get("type") == "hero":
+                            _b["variant"] = None
+                    plan["blocks"] = _ed_freshen(plan["blocks"])
+                _ed_clear_widgets("edf_")
+                st.rerun()
             pk_keys = list(ED_PACKS)
             newpk = st.selectbox("스타일 팩", pk_keys, index=pk_keys.index(plan.get("pack", "noir_navy")),
                                  format_func=lambda k: ED_PACKS[k]["name"])
