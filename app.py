@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v19] ✨ 시안형: 강좌명 워드마크 고정(영문 번역 금지) / 과목별 용어 검사(국어에 영어 용어 금지) / 사진 없을 때 히어로 자동 제외 / 처음엔 추천 섹션만 켜기 / 지시문 누출·어미 혼용 정리 / 네이비+라임 팩
 [v18] ✨ 시안형: 실제 PR 페이지 화면 분석 반영 — 히어로 18종 / 섹션 레이아웃 추가(후기 말풍선 벽·별점 띠, 연도 타임라인, 실적 띠, 떠 있는 메뉴, 괄호 띠) / 고민→해결 계단 · 강점 배지 · 강사 편지
 [v17] ✨ 시안형: 히어로 12종 / 새 섹션(바로가기 카드·이력·숫자 실적·후기 캐러셀·3단계 흐름·클로징) / 매번 다른 카피 기법·히어로·레이아웃 자동 순환
 [v16] ✨ 시안형: SB 모드(섹션 번호표·빈 자리 표시) / 스크롤 효과 / 흐르는 키워드 띠 / 카피 톤 / 챕터 자동 번호 / 검수 패널 / 사진 저장 버그 수정
@@ -4736,6 +4737,8 @@ ED_PACKS = {
                      "en": "'Space Grotesk'", "wm": "white", "head": "sans"},
     "ocean_mint":   {"name": "오션 민트 (입문·청량)",        "dark": "#06161C", "alt": "#E8F5F4", "accent": "#0E9AA7", "accent2": "#0B6E7A",
                      "en": "'Bebas Neue'", "wm": "white", "head": "sans"},
+    "navy_lime":    {"name": "네이비 + 라임 (국치독형)",     "dark": "#0B1230", "alt": "#EEF2FB", "accent": "#2E5BFF", "accent2": "#1A2F8A",
+                     "en": "'Montserrat'", "wm": "white", "head": "sans", "pop": "#5CF26B"},
     "forest_ivory": {"name": "포레스트 아이보리",            "dark": "#13221C", "alt": "#F2F0E8", "accent": "#4E7A5C", "accent2": "#365A42",
                      "en": "'Montserrat'", "wm": "silver", "head": "sans"},
     "burgundy":     {"name": "버건디 클래식",                "dark": "#1A0E11", "alt": "#F5EEEF", "accent": "#8C2F42", "accent2": "#6C2232",
@@ -4781,13 +4784,13 @@ ED_STYLE_GUIDE = """
 A. 컨셉 동사 하나를 정해 섹션 '제목'에서만 변주한다. (예: 설계하다 → ~의 시대를 설계하다 / ~을 설계하다)
 B. 영문 타이틀 + 한글 서술 한 줄의 짝. 영문은 강좌 내용과 직접 관련된 단어로, 페이지 안에서 같은 영문 패턴을 두 번 쓰지 않는다.
 C. 대구는 페이지 전체에서 1번만. 두 구절이 모두 '이 강좌가 실제로 하는 일'이어야 한다. 말이 안 되는 대구(예: '해설은 멈춘다')는 쓰지 않는다.
-D. 「키워드」 3개는 실제 학습 내용을 가리키는 짧은 말(예: 구문·적용·완독)로 정하고 기획 의도 포인트마다 하나씩 붙인다. 비유어(파도·보드 등)를 키워드로 쓰지 않는다.
+D. 「키워드」 3개는 이 과목의 실제 학습 내용을 가리키는 짧은 말(강좌 정보에서 고른다)로 정하고 기획 의도 포인트마다 하나씩 붙인다. 비유어(파도·보드 등)를 키워드로 쓰지 않는다.
 
 [★ 메타포 사용 규칙 — AI 티가 나는 가장 큰 원인]
 1. 컨셉 비유어(파도·보드·계단·설계도 같은 단어)는 히어로, 프롤로그 제목, 「키워드」, 마지막 한 줄에만 쓴다. 페이지 전체에서 5번 이하.
 2. 설명(desc)·본문(body)·목록은 비유 없이 '실제로 무엇을 배우고 어떻게 공부하는지'를 평이하게 쓴다.
-   ✗ "파도처럼 흐르는 구문 구조를 배웁니다" → ✓ "문장을 어디서 끊어 읽을지 기준을 세웁니다"
-   ✗ "보드 위 균형처럼 정확히 적용한다" → ✓ "배운 구문을 실제 지문에서 찾아 해석합니다"
+   ✗ "파도처럼 흐르는 개념을 배웁니다" → ✓ "개념을 어떤 순서로 익힐지 기준을 세웁니다"
+   ✗ "보드 위 균형처럼 정확히 적용한다" → ✓ "배운 개념을 실제 기출 문항에 바로 적용합니다"
 3. '~처럼 ~한다', 'A는 B, 우리는 C다' 같은 직유·은유 문장은 페이지 전체에서 1개 이하.
 
 [자연스러움 규칙]
@@ -4805,7 +4808,7 @@ ED_CRAFT_GUIDE = """
    좋은 방향: 시험장에서 실제로 멈추는 순간을 짚는 질문 — 예) 단어는 다 아는데, 왜 첫 문장에서 손이 멈출까 (그대로 쓰지 말 것)
    컨셉 비유는 그 고민에 '답하는 쪽'에만 짧게 붙인다. 비유를 두 개 이상 겹치지 않는다(조각배·보드·파도를 한 문장에 함께 쓰는 식 ✗).
    (방향 예: "해석은 되는데 답이 안 보인다면" 처럼 학생이 실제로 겪는 상황)
-2. 형용사 대신 구체적인 행동을 쓴다. '확실한 실력' ✗ → '처음 보는 지문에서도 주어와 동사부터 찾는다' ✓
+2. 형용사 대신 구체적인 행동을 쓴다. '확실한 실력' ✗ → '처음 보는 문항에서도 무엇부터 확인할지 안다' ✓
 3. 이 강좌에만 맞는 말인지 확인한다. 강좌명만 바꿔 다른 강좌에 붙여도 말이 되면 다시 쓴다.
 4. 재정의(학생이 잘못 알고 있는 것을 바로잡는 문장)는 페이지 전체에서 1번. 'A가 아니라 B' 구조를 반복하지 않는다.
 5. 리듬: 짧은 문장 다음에 조금 긴 문장. 제목은 10~22자. 명사로 끝나는 제목과 '~합니다'로 끝나는 설명을 섞는다.
@@ -5103,6 +5106,8 @@ def ed_r_hero(b, x):
         if anchors.get("pass_box"):
             bs.append((f"#{anchors['pass_box']}", "수강 신청", "fill"))
         bs = bs[:2]
+        if len(bs) == 2:
+            bs = [(bs[0][0], bs[0][1], "ghost"), (bs[1][0], bs[1][1], "fill")]
         return ('<div class="ed-hbtns">' + "".join(f'<a class="ed-hbtn {k}" href="{h}">{_ed_esc(t)}</a>' for h, t, k in bs) + '</div>') if bs else ""
     slogan = [t.strip() for t in str(b.get("slogan") or "").split("/") if t.strip()]
     en_line = b.get("en_line") or ""
@@ -5163,6 +5168,8 @@ def ed_r_hero(b, x):
                 + _btns() + '</div></section>')
 
     badge, question = b.get("badge") or "", b.get("question") or ""
+    if v in ED_PHOTO_HEROES and not photo and v != "wordmark_photo":
+        v = "poster_grid" if (hero_bg or kv or book) else "layered_type"      # 사진이 없으면 깨지지 않는 형태로
     if v == "split_name":
         words = strip_hanja(wm).split()
         big = words[0] if len(words) > 1 else wm[:2]
@@ -5667,6 +5674,8 @@ def ed_r_orbit(b, x):
     pos = ["tl", "tr", "bl"]
     badges = "".join(f'<div class="ed-ob-b {pos[k]}"><small>{_ed_esc(q.get("small", ""))}</small><b>{_ed_esc(q.get("big", ""))}</b></div>' for k, q in enumerate(bs))
     ph = x.get("photo") or (x.get("books") or [None])[0] or _ed_img(x, "key_visual")
+    if not ph and not x.get("sb"):
+        return ""
     return (f'<section class="ed-sec"><div class="ed-in"><div class="ed-ob"><svg class="ed-ob-ring" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="170"/></svg>'
             + (f'<img src="{ph}" alt="">' if ph else '<div class="ed-ob-empty"></div>') + badges + '</div>'
             + f'<p class="ed-ob-t">{_ed_esc(b.get("title", ""))}</p></div></section>')
@@ -5756,7 +5765,7 @@ def ed_css(pk: dict) -> str:
     return f"""
 :root{{--dark:{pk['dark']};--alt:{pk['alt']};--accent:{pk['accent']};--accent2:{pk['accent2']};--accent-light:{_mix(pk['accent'],.55)};
 --ink:#1E2228;--muted:#6B7280;--line:#D9DCE1;--line-strong:#B8BDC6;
---sans:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--ko:var(--sans);--en:{pk['en']},var(--sans);--head:{"'Noto Serif KR',serif" if pk.get('head') == 'serif' else 'var(--sans)'};--hw:{600 if pk.get('head') == 'serif' else 800};--hls:{'-.02em' if pk.get('head') == 'serif' else '-.03em'}}}
+--sans:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--ko:var(--sans);--en:{pk['en']},var(--sans);--head:{"'Noto Serif KR',serif" if pk.get('head') == 'serif' else 'var(--sans)'};--hw:{600 if pk.get('head') == 'serif' else 800};--pop:{pk.get('pop') or pk['accent']};--hls:{'-.02em' if pk.get('head') == 'serif' else '-.03em'}}}
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth}}
 body{{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;word-break:keep-all}}
 .ed-in{{max-width:1000px;margin:0 auto;position:relative}}
@@ -6196,6 +6205,9 @@ a:focus-visible,button:focus-visible{{outline:3px solid var(--accent);outline-of
  .ed-ob-b{{width:104px;height:118px}}.ed-ob-b b{{font-size:16px}}
 }}
 @media (prefers-reduced-motion: reduce){{.ed-sb-t,.ed-sw i,.ed-bub,.ed-lb-stk svg,.ed-bw-b,.ed-ob-ring,.ed-ob-b{{animation:none!important}}}}
+
+/* [v19] 포인트 색 */
+.ed-brk-pre,.ed-brk-l{{color:var(--pop)}}.ed-tg-ck{{background:var(--pop)}}.ed-fl-r{{color:var(--accent2)}}.ed-cs-f span{{background:var(--pop);color:#0B1230}}
 """
 
 ED_WRAP_ID = "dm-promo-wrap"
@@ -6479,15 +6491,25 @@ ED_TONES = {
 def ed_brief() -> str:
     concept = st.session_state.get("ed_concept", "").strip()
     tone = st.session_state.get("ed_tone") or list(ED_TONES)[0]
+    subj = str(st.session_state.get("ed_subject") or "").strip()
+    label = str(st.session_state.get("ed_label") or "").strip()
+    rules = [
+        f"[과목 — {subj or '미입력'}] 이 과목의 용어만 쓴다. 아래 모범 예시는 영어 강좌라서, 다른 과목이면 예시의 영어 학습 용어(구문, 해석, 주어·동사, 영단어, 지문 해석 등)를 절대 가져오지 않는다."
+        if subj and subj != "영어" else "",
+        f"[강좌명] '{label}' — 워드마크·강좌명은 이 표기 그대로 쓴다. 영어로 번역하거나 바꾸지 않는다. 영문 장식이 필요하면 en_line 에만 짧게." if label else "",
+        "[어미] 설명 문장은 모두 '~합니다/~입니다'체로 통일한다 (톤이 '단호 · 강사 목소리'일 때만 '~다'체로 통일). 한 섹션 안에서 섞지 않는다. '우리 강좌는' 같은 주어는 쓰지 않는다.",
+        "[숫자·글자 수] 지시문에 있는 '(20~40자)' 같은 글자 수 표시는 출력에 쓰지 않는다.",
+    ]
     return "\n".join([
         "당신은 대성마이맥 컨텐츠기획실의 시니어 카피라이터 겸 PR 페이지 기획자입니다.",
+        *[r for r in rules if r],
         ED_STYLE_GUIDE, ED_CRAFT_GUIDE, f"[카피 톤 — {tone}] {ED_TONES.get(tone, '')}",
         ("[이번 시안의 카피 기법 — 아래 3가지를 히어로·섹션 제목에 나눠 쓴다]\n" + "\n".join(f"- {t}: {ED_COPY_TECHNIQUES[t]}" for t in st.session_state.get("_ed_cur_tech", []) if t in ED_COPY_TECHNIQUES))
         if st.session_state.get("_ed_cur_tech") else "",
         _ed_copy_history_text(), season_prompt_block(),
         "[강좌 정보 — 여기에 없는 사실·숫자·가격·기간은 쓰지 않는다]", _ed_inputs_text(),
         (f"[컨셉 지정] {concept} — 이 단어/이미지로 컨셉 키트를 만든다." if concept else ""),
-        "[모범 예시 — 6~8등급 입문 강좌 'KEY STEP'의 앞부분. 컨셉 동사·「키워드」가 이어지는 방식과 말맛만 참고하고, 문장은 재사용하지 말 것]",
+        "[모범 예시 — 영어 6~8등급 입문 강좌 'KEY STEP'의 앞부분 (과목이 다르면 용어는 버리고 구조만 참고). 컨셉 동사·「키워드」가 이어지는 방식과 말맛만 참고하고, 문장은 재사용하지 말 것]",
         ED_EXAMPLE,
     ])
 
@@ -6514,8 +6536,11 @@ def ed_generate_plan(avoid: str = "") -> dict:
     st.session_state["_last_ctx"] = _ed_inputs_text()   # 품질 검사에서 '입력된 숫자'로 인정
     plan = safe_json(call_ai(prompt, max_tokens=7000, temperature=0.85))
     plan["blocks"] = _ed_freshen([b for b in (plan.get("blocks") or []) if isinstance(b, dict)])
+    plan = _ed_cleanup(plan)
     plan = ed_polish(plan)
+    plan = _ed_fix_subject(plan)
     plan = ed_copy_workshop(plan)
+    plan = _ed_cleanup(plan)
     plan = _ed_fresh_pack(plan)
     _ed_remember_copy(plan)
     plan["blocks"] = proofread_copy(plan["blocks"], st.session_state.get("ed_label", ""))
@@ -6613,13 +6638,94 @@ def ed_generate_full(avoid: str = "") -> dict:
     plan["blocks"] = _ed_freshen(final)
     plan["full"] = True
     plan["tech"] = st.session_state.get("_ed_cur_tech", [])
+    plan = _ed_cleanup(plan)
     plan = ed_polish(plan)
+    plan = _ed_recommend_visible(plan)
+    plan = _ed_fix_subject(plan)
     plan = ed_copy_workshop(plan)
     plan["blocks"] = proofread_copy(plan["blocks"], st.session_state.get("ed_label", ""))
+    plan = _ed_cleanup(plan)
     plan = _ed_fresh_pack(plan)
     _ed_remember_copy(plan)
     return plan
 
+
+ED_SUBJECT_FOREIGN = {   # 과목별로 나오면 안 되는 다른 과목 용어
+    "국어": ["구문", "주어와 동사", "주어·동사", "주어, 동사", "영단어", "영어 지문", "해석하"],
+    "수학": ["구문", "주어와 동사", "영단어", "지문 해석", "독해"],
+    "사회": ["구문", "주어와 동사", "영단어"], "과학": ["구문", "주어와 동사", "영단어"],
+}
+_ED_LEAK_RE = re.compile(r"\s*[\(（]\s*\d+\s*(?:~|-|–)?\s*\d*\s*자\s*(?:내외|이내)?\s*[\)）]")
+
+def _ed_cleanup(plan: dict) -> dict:
+    """[v19] AI 결과 정리 — 워드마크=입력한 강좌명, 지시문 누출 삭제"""
+    label = str(st.session_state.get("ed_label") or "").strip()
+    def _clean(v):
+        if isinstance(v, str):
+            return _ED_LEAK_RE.sub("", v).strip()
+        if isinstance(v, list):
+            return [_clean(t) for t in v]
+        if isinstance(v, dict):
+            return {k: _clean(t) for k, t in v.items()}
+        return v
+    for b in plan.get("blocks") or []:
+        for k in list(b.keys()):
+            if not str(k).startswith("_") and k not in ("type", "layout", "variant", "hidden"):
+                b[k] = _clean(b[k])
+        if b.get("type") == "hero" and label:
+            b["wordmark"] = label
+        if b.get("type") == "points" and label and b.get("title_en") and b["title_en"] != label:
+            b["title_en"] = label
+    return plan
+
+def ed_subject_report(plan: dict) -> list:
+    """다른 과목 용어가 들어간 블록 번호"""
+    subj = str(st.session_state.get("ed_subject") or "")
+    bad = next((v for k, v in ED_SUBJECT_FOREIGN.items() if k in subj), [])
+    out = []
+    for i, b in enumerate(plan.get("blocks") or []):
+        txt = json.dumps({k: v for k, v in b.items() if not str(k).startswith("_")}, ensure_ascii=False)
+        hit = [w for w in bad if w in txt]
+        if hit and not b.get("hidden"):
+            out.append((i, hit))
+    return out
+
+def _ed_fix_subject(plan: dict) -> dict:
+    """다른 과목 용어가 나온 블록만 1회 다시 쓰기"""
+    rep_ = ed_subject_report(plan)
+    if not rep_ or not st.session_state.get("api_key"):
+        return plan
+    for i, hit in rep_[:8]:
+        try:
+            plan["blocks"][i] = ed_regen_block(plan, i, f"이 강좌는 {st.session_state.get('ed_subject')} 강좌입니다. "
+                                                        f"다른 과목 용어({', '.join(hit)})를 빼고 이 과목에 맞게 다시 쓰기")
+        except Exception:
+            pass
+    return plan
+
+ED_DEFAULT_ON = ["hero", "quick_nav", "credentials", "prologue", "statement", "stats", "points", "flow", "three_col",
+                 "course_stages", "reviews", "target", "video", "lineup", "pass_box", "benefit", "closing"]
+
+def _ed_recommend_visible(plan: dict) -> dict:
+    """[v19] 처음엔 흐름이 겹치지 않는 추천 섹션만 켜고 나머지는 숨김(목록에는 남김)"""
+    x_photo = bool(st.session_state.get("ed_photo"))
+    on = set(ED_DEFAULT_ON)
+    if x_photo:
+        on.add("orbit")
+    seen_flow = False
+    for b in plan.get("blocks") or []:
+        t = b.get("type")
+        if b.get("_needs") and _ed_is_empty(b):
+            b["hidden"] = True
+            continue
+        if t in ("flow", "cascade"):          # 흐름형은 하나만
+            b["hidden"] = seen_flow or t not in on
+            seen_flow = seen_flow or not b["hidden"]
+            continue
+        b["hidden"] = t not in on
+    return plan
+
+ED_PHOTO_HEROES = {"split_name", "name_slogan", "tri_split", "toggle_on", "pill_bar", "wordmark_photo", "framed_spaced", "typo_stack"}
 
 def _ed_freshen(blocks: list) -> list:
     """[v17] 매번 새롭게 — 최근에 쓴 히어로 형태·레이아웃은 피해서 무작위로 고른다"""
@@ -6627,7 +6733,10 @@ def _ed_freshen(blocks: list) -> list:
     hh = S_.get("_ed_hero_hist", [])
     for b in blocks:
         if b.get("type") == "hero":
-            pool = [k for k in ED_HERO_VARIANTS if k not in hh[-5:]] or list(ED_HERO_VARIANTS)
+            allowed = [k for k in ED_HERO_VARIANTS if st.session_state.get("ed_photo") or k not in ED_PHOTO_HEROES]
+            if not st.session_state.get("ed_open_date"):
+                allowed = [k for k in allowed if k != "teaser"] or allowed
+            pool = [k for k in allowed if k not in hh[-5:]] or allowed
             b["variant"] = _erandom.choice(pool)          # 매번 최근 5번과 다른 히어로
             S_["_ed_hero_hist"] = (hh + [b["variant"]])[-8:]
     lh = S_.get("_ed_lay_hist", {})
@@ -6748,7 +6857,7 @@ def ed_polish(plan: dict) -> dict:
     if not plan.get("blocks") or plan["blocks"][0].get("type") != "hero":
         plan["blocks"] = [{"type": "hero", "variant": "wordmark_photo", "wordmark": st.session_state.get("ed_label", "")}] + plan.get("blocks", [])
     if plan["blocks"][0].get("variant") not in ED_HERO_VARIANTS:
-        plan["blocks"][0]["variant"] = "wordmark_photo"
+        plan["blocks"][0]["variant"] = "wordmark_photo" if st.session_state.get("ed_photo") else "fullbleed"
     for b in plan["blocks"]:
         if b.get("type") in ED_LAYOUT_BLOCKS and b.get("layout") not in ("a", "b", "c"):
             b["layout"] = "a"
@@ -7199,6 +7308,8 @@ def ed_review_items(plan: dict, x: dict) -> list:
         out.append(("ℹ️", "강사 사진이 없어요 → 사이드바에 실제 사진(누끼 PNG)을 올리면 히어로·메시지 섹션에 들어가요"))
     if not (x.get("imgs") or {}).get("hero_bg"):
         out.append(("ℹ️", "히어로 배경 이미지가 없어요 → 🎨 AI 이미지에서 만들거나 업로드"))
+    for i_, hit in ed_subject_report(plan):
+        out.append(("⚠️", f"{i_ + 1:02d}번 섹션에 다른 과목 용어({', '.join(hit)})가 있어요 → '이 블록만 다시 쓰기'"))
     if "letter" in types:
         out.append(("⚠️", "강사 편지는 강사 본인의 말로 읽히는 글이에요 → 공개 전 강사 확인 필요"))
     blob = json.dumps(shown, ensure_ascii=False)
