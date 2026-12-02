@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v23] ✨ 시안형: MM 디자인 시스템 6종(실제 대성마이맥 강좌 페이지 문법 — 키비주얼 히어로·프레임 로고·누끼 사진, 가운데 2줄 제목, 표형 커리큘럼, 가격 바 구매 박스, 플로팅 배너)이 기본 · 강좌명 말장난 문구 차단 · 마이맥 카피 문법 · 고급 스타일 옵션 접기
 [v22] ✨ 시안형: NX 디자인 시스템 4종(스위스 타이포·호라이즌 글로우·페이퍼 매거진·벤토 컬러) — 상위 웹사이트 패턴(대형 활자, 글래스 내비, 벤토 그리드, 스티키 스크롤, 인덱스 리스트, 아치 프레임, 키워드 궤도)
 [v21] ✨ 시안형: 아트 디렉션 테마 4종(색·서체·장식·히어로·섹션 톤을 한 세트로) — 부품을 무작위로 섞지 않고 한 테마로 통일 / 영문 가짜 제목 → 작은 라벨 / 원고 문장 우선
 [v20] ✨ 시안형: 자리 채움용 도형·구슬 전부 제거 / 이미지 없으면 이미지 레이아웃 자동 제외 / 장식 기본 끔 / 히어로 정리 / 떠 있는 메뉴 기본 제외
@@ -4853,11 +4854,21 @@ ED_LAYOUT_BLOCKS = {"prologue": "가운데 정렬 / 이미지+텍스트 2단 / �
                     "quick_nav": "가로 카드"}
 ED_COPIED_PHRASES = ["과정은 주도적으로", "결과는 압도적으로", "Make It Real with", "Just Dive In", "한 책, 한 강의로 끝",
                      "남들과 같은 방향이 아닌", "결국은 이미지", "오늘부터, 유대종", "왜 첫 문장에서 손이 멈출까", "빈칸은 감이 아니라 근거", "주어부터 찾는 습관", "통합의 시대를 설계", "파이널은 밸런스 싸움", "허점은 닫고", "감각은 열고", "A distinct INSIGHT",
-                     "A clear GUIDELINE", "완성도를 설계", "깊이감을 설계", "무엇을 알고, 어디까지 이해하고"]
+                     "A clear GUIDELINE", "완성도를 설계", "깊이감을 설계", "무엇을 알고, 어디까지 이해하고",
+                     "1등급의 시작이자", "만점의 서막", "주장하지 않습니다", "증언과 수치로", "수많은 선택에는 분명한 이유", "모든 것을 건 당신",
+                     "모든 것을 준비한 우리", "먼저 맛보는 CLASS", "선택에 망설임이 없도록", "따져볼수록", "늘 그랬듯, 시작부터", "가장 단순한 수능 영어",
+                     "우리 모두는 션팀", "Keep It Short and Simple", "Thoughtful Destroyer", "가장 빛날 너의 계절"]
 
 ED_STYLE_GUIDE = """
 [대성마이맥 PR 시안 문법 — 구조만 참고한다. 아래 '패턴'을 이 강좌 내용으로 새로 써야 하며, 다른 강좌의 문장을 가져오지 않는다]
-A. 컨셉 동사 하나를 정해 섹션 '제목'에서만 변주한다. (예: 설계하다 → ~의 시대를 설계하다 / ~을 설계하다)
+A. [실제 마이맥 페이지의 제목 문법 — 구조만 빌리고 문장은 이 강좌로 새로 쓴다]
+   · 쉼표 대구로 무게 싣기: 'A의 시작이자, B의 서막.' 같은 구조
+   · 주장 대신 증명: '~는 주장하지 않습니다. ~로 증명할 뿐입니다.' 같은 구조 (근거가 입력 정보에 있을 때만)
+   · 학생의 속말 → 답: 작은 회색 질문('어떤 강의를 들어야 할까?') 다음에 굵은 답 한 줄
+   · 망설임 해소: '선택에 망설임이 없도록, 먼저 ~' 같은 구조 (OT·맛보기·교재 미리보기가 있을 때)
+   · 약속형 마무리: '늘 그랬듯, 시작부터, 끝까지 ~' 처럼 담백한 다짐
+   · 히어로 맨 윗줄은 강좌를 한 문장으로 소개하는 평서문 (예: '가장 단순한 수능 영어, 우리 모두는 ○○' 같은 결)
+   ✗ 강좌명에 동사를 붙인 말장난('PUSH-UP을 밀어올리다', '센스의 밀어올리기')은 쓰지 않는다. 컨셉 동사를 제목마다 억지로 변주하지 않는다.
 B. 영문 타이틀 + 한글 서술 한 줄의 짝. 영문은 강좌 내용과 직접 관련된 단어로, 페이지 안에서 같은 영문 패턴을 두 번 쓰지 않는다.
 C. 대구는 페이지 전체에서 1번만. 두 구절이 모두 '이 강좌가 실제로 하는 일'이어야 한다. 말이 안 되는 대구(예: '해설은 멈춘다')는 쓰지 않는다.
 D. 「키워드」 3개는 이 과목의 실제 학습 내용을 가리키는 짧은 말(강좌 정보에서 고른다)로 정하고 기획 의도 포인트마다 하나씩 붙인다. 비유어(파도·보드 등)를 키워드로 쓰지 않는다.
@@ -4952,15 +4963,15 @@ ED_BLOCK_SPECS = {
     "hero": ('히어로(항상 첫 블록)',
              '{"type":"hero","variant":"(코드가 자동 선택)","badge":"짧은 라벨 (예: 2028 수능을 위한 선택 — 그대로 쓰지 말 것)","question":"학생에게 던지는 짧은 질문 한 줄 (선택)",'
              '"slogan":"대구형 슬로건 두 구절, 사이에 / (예: 과정은 주도적으로 / 결과는 압도적으로 — 그대로 쓰지 말 것)",'
-             '"en_line":"영문 한 줄 (예: Make It Real with ○○ / Just Dive In — 강좌·강사에 맞게 새로)","kicker":"워드마크 위/아래 한 줄 — 컨셉 동사 문장 (예: 통합의 시대를 설계하다)",'
+             '"en_line":"영문 한 줄 (예: Make It Real with ○○ / Just Dive In — 강좌·강사에 맞게 새로)","kicker":"히어로 맨 윗줄 — 강좌를 소개하는 평서문 한 줄 (예: 가장 단순한 수능 영어, 우리 모두는 션팀 — 그대로 쓰지 말 것. 강좌명+동사 말장난 금지)",'
              '"script":"워드마크 앞 필기체 영단어(선택, 예: The)","wordmark":"강좌명 영문 그대로","sub":"한 줄 정의 (20~34자)",'
              '"band":"사진 위 띠 문구 — 대구 (framed_spaced용, 예: 허점은 닫고, 감각은 열고)","notes":["사진 주변 짧은 문구 2~4개 (12~22자)"],'
              '"body":["히어로 하단 문장 2~3줄 (framed_spaced용)"]}'),
     "prologue": ('프롤로그 — 왜 이 강좌인가',
-                 '{"type":"prologue","layout":"a|b|c","nav":"프롤로그","script":"Prologue","title":"컨셉 명사구 (예: 통합의 시대)","sub":"한 줄 (예: 새로운 수능, 새로운 설계의 필요성)",'
-                 '"body":["문단 1 (40~80자)","문단 2 (40~80자)"],"closing":"마무리 선언 한 줄 — 컨셉 동사 포함"}'),
+                 '{"type":"prologue","layout":"a|b|c","nav":"프롤로그","script":"Prologue","title":"학생이 겪는 문제나 이 강좌의 출발점을 말하는 제목 (예: 단어를 알아도 해석이 막히는 이유)","sub":"한 줄",'
+                 '"body":["문단 1 (40~80자)","문단 2 (40~80자)"],"closing":"마무리 한 줄 — 담백한 다짐"}'),
     "index_tiles": ('강좌 라인업 목차 타일 (강좌가 3개 이상일 때)',
-                    '{"type":"index_tiles","nav":"라인업","eyebrow":"영문 (예: DEVISING The METHOD)","title":"컨셉 동사 제목, 핵심어 [[ ]]","sub":"한 줄",'
+                    '{"type":"index_tiles","nav":"라인업","eyebrow":"영문 (예: DEVISING The METHOD)","title":"라인업 제목, 핵심어 [[ ]]","sub":"한 줄",'
                     '"tiles":["강좌/교재명 — 입력 정보에 있는 것만"]}'),
     "course_stages": ('단계별 강좌 소개 (이론/훈련/실전 등)',
                       '{"type":"course_stages","nav":"커리큘럼","stages":[{"no":"01","label":"단계명 (예: 이론)","items":[{"badge":"1st Signature 등 (선택)","name":"강좌명(입력값)","title":"강좌 한 줄 정의","desc":"30~70자"}]}]}'),
@@ -6800,6 +6811,675 @@ for _k, _t in NX_THEMES.items():
                     "en": _tk["en"], "wm": "white", "head": "serif" if _k == "nx_paper" else "sans", "pop": _tk["acc"]}
     ED_THEMES[_k] = {"name": "★ " + _t["name"], "pack": _k, "tone": "nx", "heroes": list(_t["heroes"])}
 
+
+# ══════════════════════════════════════════════════════════════
+# [v23] MM 디자인 시스템 — 실제 대성마이맥 강좌 PR 페이지 문법
+#   참고: 김승리 All Of KICE · 션티 KISS 2028 · 2028 대성패스 · 공감영어 이벤트 페이지
+#   · 풀블리드 키비주얼 히어로(밤하늘·노을·글로우) + 큰 로고타입 + 강사 누끼
+#   · 가운데 정렬 제목(작은 라벨 → 큰 2줄 제목, 핵심어만 포인트 컬러)
+#   · 어두운 컨셉 섹션 ↔ 흰 섹션 교차 / 표형 커리큘럼 / 형광펜 강조 / 가격 바 구매 박스
+# ══════════════════════════════════════════════════════════════
+MM_THEMES = {
+    "mm_midnight": {"name": "미드나잇 퍼플 (All Of KICE 계열)", "heroes": ["kv_split", "kv_photo", "kv_type"],
+                    "tk": {"k1": "#07061A", "k2": "#1A1046", "k3": "#4A2470", "glow": "#9B6BFF", "dk": "#100D2C", "dk2": "#1B1745",
+                           "tint": "#F4F0FE", "ink": "#16132B", "sub": "#5E5A73", "acc": "#A684FF", "acc2": "#6D3CFF",
+                           "hl": "#FFD166", "hon": "#FFFFFF", "en": "'Montserrat'"}},
+    "mm_ember": {"name": "차콜 레드 (KISS 계열)", "heroes": ["kv_photo", "kv_split", "kv_type"],
+                 "tk": {"k1": "#0B0909", "k2": "#1E1514", "k3": "#3B1A16", "glow": "#FF3B2F", "dk": "#231D1C", "dk2": "#352D2B",
+                        "tint": "#FFF2EF", "ink": "#1D1716", "sub": "#6A5F5C", "acc": "#FF5A4E", "acc2": "#E8352A",
+                        "hl": "#FFE14A", "hon": "#FFFFFF", "en": "'Montserrat'"}},
+    "mm_dusk": {"name": "선셋 네이비 (공감영어 계열)", "heroes": ["kv_type", "kv_photo", "kv_split"],
+                "tk": {"k1": "#0A1330", "k2": "#2B2F63", "k3": "#E07E6C", "glow": "#FF9F7A", "dk": "#121B3F", "dk2": "#1E2A5A",
+                       "tint": "#FFF1EC", "ink": "#1A1F33", "sub": "#62677A", "acc": "#FF8E76", "acc2": "#E8604A",
+                       "hl": "#FFD9A1", "hon": "#FFFFFF", "en": "'Playfair Display'"}},
+    "mm_ocean": {"name": "딥 블루 (신뢰·클린)", "heroes": ["kv_split", "kv_type", "kv_photo"],
+                 "tk": {"k1": "#030B1C", "k2": "#08214A", "k3": "#0D4C8F", "glow": "#3FB5FF", "dk": "#061632", "dk2": "#0D2550",
+                        "tint": "#EEF5FF", "ink": "#0F1A2E", "sub": "#58657A", "acc": "#4AA8FF", "acc2": "#1F6BFF",
+                        "hl": "#C9F45A", "hon": "#FFFFFF", "en": "'Montserrat'"}},
+    "mm_forest": {"name": "포레스트 골드 (클래식·프리미엄)", "heroes": ["kv_type", "kv_split", "kv_photo"],
+                  "tk": {"k1": "#050E0A", "k2": "#0F2A1F", "k3": "#22493A", "glow": "#E2B86A", "dk": "#0B1C15", "dk2": "#14301F",
+                         "tint": "#F6F2E7", "ink": "#16201B", "sub": "#5F6A62", "acc": "#D9AE5F", "acc2": "#B8893A",
+                         "hl": "#F4E2B0", "hon": "#FFFFFF", "en": "'Playfair Display'"}},
+    "mm_bright": {"name": "화이트 브랜드 (밝은 톤)", "heroes": ["kv_split", "kv_type", "kv_photo"],
+                  "tk": {"k1": "#F3F6FF", "k2": "#E6EDFF", "k3": "#D3DFFF", "glow": "#7FA2FF", "dk": "#0E1A44", "dk2": "#18275C",
+                         "tint": "#F1F5FF", "ink": "#0F1530", "sub": "#5A6280", "acc": "#2E5BFF", "acc2": "#1D44E0",
+                         "hl": "#FFE36B", "hon": "#0F1530", "en": "'Montserrat'"}},
+}
+MM_FONT_FAMS = "family=Montserrat:ital,wght@0,600;0,800;0,900;1,700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Great+Vibes"
+MM_HERO_LABELS = {"kv_photo": "MM 키비주얼 — 강사 누끼 + 좌우 로고타입", "kv_split": "MM 키비주얼 — 프레임 로고 + 강사/교재",
+                  "kv_type": "MM 키비주얼 — 대형 타이포 (사진 없이)"}
+MM_PASTEL = ["#9DB7E6", "#F2A3A3", "#EEB58C", "#A9D69A", "#C6A8E2", "#8FD3CF"]
+
+_MM_CTX = {"label": ""}
+
+def _mm_fit(text, width_px, max_px, min_px=40):
+    """글자 폭 추정으로 한 줄에 들어가는 글자 크기 (한글 1em · 영문 0.64em)"""
+    em = sum(1.0 if "\uac00" <= ch <= "\ud7a3" else (0.32 if ch in " ,.·'" else 0.66) for ch in str(text or "")) or 1
+    return int(max(min_px, min(max_px, width_px / em)))
+
+def _mm_e(t) -> str:
+    return _ed_esc(t)
+
+def _mm_rich(t) -> str:
+    """[[핵심어]]·‘따옴표’·「키워드」 → 포인트 컬러"""
+    s = _ed_esc(str(t or ""))
+    s = re.sub(r"\[\[(.+?)\]\]", r"<em>\1</em>", s)
+    s = re.sub(r"「(.+?)」", r"<em>\1</em>", s)
+    s = re.sub(r"(&#x27;|‘|')([^'‘’<]{1,14})(&#x27;|’|')", r"<em>‘\2’</em>", s)
+    return s
+
+def _mm_title(t) -> str:
+    """쉼표·마침표에서 두 줄로 (실제 페이지처럼 2줄 제목)"""
+    raw = re.sub(r"\[\[|\]\]", "", str(t or ""))
+    s = _mm_rich(t)
+    lab = _MM_CTX.get("label") or ""
+    if len(raw) >= 14:
+        for m in re.finditer(r"([,.?!])\s+", s):
+            pos = raw.find(m.group(0))
+            if lab and lab in raw and raw.find(lab) <= pos < raw.find(lab) + len(lab):
+                continue                       # 강좌명 안의 쉼표에서는 줄을 바꾸지 않음
+            if m.start() >= 4:
+                s = s[:m.start()] + m.group(1) + "<br>" + s[m.end():]
+                break
+    return s
+
+def _mm_spaced(t) -> str:
+    return " ".join(_ed_esc(ch) if ch != " " else "&nbsp;" for ch in str(t or ""))
+
+def _mm_head(label="", title="", sub="", lead="", serif_label=False):
+    out = '<div class="mm-head">'
+    if label:
+        out += f'<p class="{"mm-lab-s" if serif_label else "mm-lab"}">{_mm_e(label)}</p>'
+    if lead:
+        out += f'<p class="mm-lead">{_mm_rich(lead)}</p>'
+    if title:
+        out += f'<h2 class="mm-h">{_mm_title(title)}</h2>'
+    if sub:
+        out += f'<p class="mm-hs">{_mm_rich(sub)}</p>'
+    return out + '</div>'
+
+def _mm_btns(x, center=False):
+    a = x.get("anchors") or {}
+    bs = []
+    tgt = a.get("course_stages") or a.get("flow") or a.get("points") or a.get("three_col") or a.get("prologue")
+    if tgt:
+        bs.append((f"#{tgt}", "강좌 자세히 보기", "line"))
+    if a.get("pass_box"):
+        bs.append((f"#{a['pass_box']}", "지금 구매하기", "fill"))
+    elif a.get("video"):
+        bs.append((f"#{a['video']}", "OT 영상 보기", "fill"))
+    if not bs:
+        return ""
+    return (f'<div class="mm-btns{" c" if center else ""}">' + "".join(
+        f'<a class="mm-btn {k}" href="{h}" data-cta="hero-{k}">{_mm_e(t)} <i>▶</i></a>' for h, t, k in bs[:2]) + '</div>')
+
+def _mm_sky(x):
+    bg = _ed_img(x, "hero_bg")
+    return ('<div class="mm-sky" aria-hidden="true"><i class="mm-stars"></i><i class="mm-glow"></i><i class="mm-horizon"></i></div>'
+            + (f'<div class="mm-kvimg" style="background-image:url(\'{bg}\')" aria-hidden="true"></div>' if bg else ""))
+
+def _mm_hero(b, x):
+    th = x.get("mm_theme")
+    v = b.get("variant") if b.get("variant") in MM_THEMES[th]["heroes"] else MM_THEMES[th]["heroes"][0]
+    wm = strip_hanja(str(b.get("wordmark") or x.get("label") or "")).strip()
+    kicker, sub = str(b.get("kicker") or ""), str(b.get("sub") or "")
+    slogan = [t.strip() for t in str(b.get("slogan") or "").split("/") if t.strip()]
+    en = str(b.get("en_line") or "")
+    if len(en.split()) > 7:
+        en = ""
+    photo = x.get("photo")
+    book = (x.get("books") or [None])[0]
+    subj, inst = x.get("subject", ""), x.get("inst", "")
+    year = str(get_season().get("year", ""))
+    if v == "kv_photo" and not photo:
+        v = "kv_split" if book else "kv_type"
+    top = kicker or " · ".join(t for t in (f"{year} 수능", subj, inst and inst + " 선생님") if t)
+
+    if v == "kv_photo":
+        parts = wm.split()
+        left, right = (" ".join(parts[:-1]), parts[-1]) if len(parts) >= 2 and len(wm) > 9 else (wm, year)
+        lfs = rfs = min(_mm_fit(left, 370, 150), _mm_fit(right, 370, 150))
+        fz = f"font-size:clamp(40px,{lfs / 14.4:.1f}vw,{lfs}px)"
+        return (f'<section class="mm-hero mm-kvp">{_mm_sky(x)}'
+                f'<p class="mm-spaced">{_mm_spaced(top)}</p>'
+                f'<div class="mm-kvp-g"><h1 class="mm-kvp-h"><span class="mm-logo a" style="{fz}">{_mm_e(left)}</span> '
+                f'<span class="mm-logo b" style="{fz}">{_mm_e(right)}</span></h1>'
+                f'<div class="mm-kvp-l">' + (f'<p class="mm-script">{_mm_e(en)}</p>' if en else "")
+                + f'<p class="mm-hero-sub">{_mm_rich(sub)}</p>{_mm_btns(x)}</div>'
+                f'<div class="mm-kvp-r">' + "".join(f'<p class="mm-kvp-sl">{_mm_e(t)}</p>' for t in slogan[:2]) + '</div>'
+                f'</div><img class="mm-ph" src="{photo}" alt="{_mm_e(inst)}"></section>')
+
+    if v == "kv_split":
+        parts = wm.split() if 2 <= len(wm.split()) <= 4 else [wm]
+        fs = min(_mm_fit(p, 470, 112) for p in parts)
+        head = "<br>".join(_mm_rich(t) for t in (slogan or [kicker]))
+        fig = (f'<img class="mm-ph s" src="{photo}" alt="{_mm_e(inst)}">' if photo
+               else f'<figure class="mm-book"><img src="{book}" alt=""></figure>' if book else "")
+        return (f'<section class="mm-hero mm-kvs{"" if fig else " solo"}">{_mm_sky(x)}<div class="mm-kvs-in"><div class="mm-kvs-l">'
+                f'<div class="mm-frame"><h1 class="mm-logo f" style="font-size:clamp(40px,7vw,{fs}px)">' + "<br>".join(_mm_e(p) for p in parts)
+                + f'</h1><span class="mm-frame-y">{_mm_e(year)}</span></div>'
+                + (f'<p class="mm-script">{_mm_e(en)}</p>' if en else "")
+                + f'<p class="mm-kvs-h">{head}</p><p class="mm-hero-sub">{_mm_rich(sub)}</p>{_mm_btns(x)}</div>'
+                + (f'<div class="mm-kvs-r">{fig}</div>' if fig else "") + '</div></section>')
+
+    # kv_type — 사진 없이 대형 타이포 (노을·밤하늘 키비주얼)
+    lines = slogan or [wm]
+    big = "<br>".join(_mm_rich(t) for t in lines[:2])
+    fs = min(_mm_fit(re.sub(r"\[\[|\]\]", "", t), 1000, 128) for t in lines[:2])
+    return (f'<section class="mm-hero mm-kvt">{_mm_sky(x)}<div class="mm-kvt-in">'
+            f'<p class="mm-kvt-top">{_mm_rich(top)}</p>'
+            + (f'<p class="mm-script big">{_mm_e(en)}</p>' if en else "")
+            + f'<h1 class="mm-kvt-h" style="font-size:clamp(40px,8.6vw,{fs}px)">{big}</h1>'
+            + (f'<p class="mm-kvt-wm">{_mm_e(wm)}</p>' if slogan else "")
+            + f'<i class="mm-spark" aria-hidden="true">✦</i><p class="mm-hero-sub">{_mm_rich(sub)}</p>{_mm_btns(x, True)}</div></section>')
+
+def mm_tabs(navs, x):
+    if not navs:
+        return ""
+    links = "".join(f'<a href="#{i}">{_mm_e(l)}</a>' for i, l in navs[:7])
+    return f'<nav class="mm-tabs"><div>{links}</div></nav>'
+
+def mm_float(x):
+    """실제 페이지 오른쪽 플로팅 배너 — 입력된 할인·오픈일·구매 링크만"""
+    p = x.get("pass") or {}
+    a = (x.get("anchors") or {}).get("pass_box")
+    if not a or x.get("sb"):
+        return ""
+    disc = str(p.get("disc") or "").strip()
+    if re.fullmatch(r"\d+(\.\d+)?", disc):
+        disc += "%"
+    top = (f"{disc} 할인" if disc else "") or str(x.get("open_date") or "")
+    return (f'<aside class="mm-float"><a href="#{a}" data-cta="float">' + (f'<small>{_mm_e(top)}</small>' if top else "")
+            + f'<b>{_mm_e(p.get("name") or x.get("label", ""))}</b><span>구매하기 ▶</span></a></aside>')
+
+def mm_prologue(b, x):
+    body = [t for t in (b.get("body") or []) if t]
+    return (f'<section class="ed-sec mm-sec mm-dk mm-pro"><div class="ed-in">'
+            f'<p class="mm-serif">{_mm_e(b.get("script") or "Prologue")}</p>'
+            f'<h2 class="mm-h">{_mm_title(b.get("title", ""))}</h2>' + (f'<p class="mm-hs">{_mm_rich(b.get("sub"))}</p>' if b.get("sub") else "")
+            + '<div class="mm-pro-b">' + "".join(f'<p>{_mm_rich(t)}</p>' for t in body) + '</div>'
+            + (f'<p class="mm-pro-c">{_mm_rich(b.get("closing"))}</p>' if b.get("closing") else "") + '</div></section>')
+
+def mm_statement(b, x):
+    line = str(b.get("line", ""))
+    parts = re.split(r"([,，.])\s*", line, 1)
+    if len(parts) == 3 and parts[2].strip():
+        html_line = f'{_mm_rich(parts[0])}{_mm_e(parts[1])}<br><mark>{_mm_rich(parts[2])}</mark>'
+    else:
+        html_line = f'<mark>{_mm_rich(line)}</mark>'
+    return (f'<section class="ed-sec mm-sec mm-lt mm-stmt"><div class="ed-in">'
+            + (f'<p class="mm-lab">{_mm_e(b.get("pre"))}</p>' if b.get("pre") else "")
+            + f'<p class="mm-stmt-l">{html_line}</p>' + (f'<p class="mm-hs">{_mm_rich(b.get("sub"))}</p>' if b.get("sub") else "") + '</div></section>')
+
+def mm_points(b, x):
+    pts = [p for p in (b.get("points") or []) if isinstance(p, dict)][:4]
+    cards = ""
+    for k, p in enumerate(pts):
+        kw = str(p.get("keyword", "")).strip("「」 ")
+        ini = (kw[:1].upper() if kw else f"{k + 1:02d}")
+        cards += (f'<div class="mm-rule"><b class="mm-ini">{_mm_e(ini)}</b><div><small>{_mm_e(kw or p.get("label", ""))}</small>'
+                  f'<h4>{_mm_rich(p.get("line", ""))}</h4><p>{_mm_rich(p.get("desc", ""))}</p></div></div>')
+    en = b.get("title_en") if b.get("title_en") and b.get("title_en") != b.get("title_ko") else ""
+    kws = [str(p.get("keyword", "")).strip("「」 ") for p in pts if p.get("keyword")]
+    summ = (f'<p class="mm-sum">' + " · ".join(f"<mark>{_mm_e(k)}</mark>" for k in kws) + '</p>') if len(kws) >= 2 else ""
+    _latin = bool(en) and not re.search(r"[가-힣]", en) and len(en) <= 28 and bool(re.search(r"[a-z]", en))
+    return (f'<section class="ed-sec mm-sec mm-dk2"><div class="ed-in">{_mm_head(en if _latin else "Point", b.get("title_ko") or "기획 의도", lead="" if _latin else en, serif_label=_latin)}'
+            f'<div class="mm-rules n{len(pts)}">{cards}</div>{summ}</div></section>')
+
+def mm_three_col(b, x):
+    items = [it for it in (b.get("items") or []) if isinstance(it, dict)][:4]
+    cards = "".join(
+        f'<div class="mm-vp">' + (f'<p class="mm-bub">{_mm_rich(it.get("small"))}</p><i class="mm-down" aria-hidden="true"></i>' if it.get("small") else "")
+        + f'<span class="mm-vp-n">{_mm_e(it.get("no") or f"{k + 1:02d}")}</span><h4>{_mm_rich(it.get("title", ""))}</h4><p>{_mm_rich(it.get("desc", ""))}</p></div>'
+        for k, it in enumerate(items))
+    return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{_mm_head(b.get("title_en") or "Features", b.get("title_ko", ""))}'
+            f'<div class="mm-vps n{len(items)}">{cards}</div></div></section>')
+
+def mm_cascade(b, x):
+    pairs = [p for p in (b.get("pairs") or []) if isinstance(p, dict)][:3]
+    cols = "".join(f'<div class="mm-qa"><p class="mm-bub">{_mm_rich(p.get("worry", ""))}</p><i class="mm-down" aria-hidden="true"></i>'
+                   f'<div class="mm-ans">' + (f'<span>{_mm_e(p.get("tag"))}</span>' if p.get("tag") else "") + f'<p>{_mm_rich(p.get("fix", ""))}</p></div></div>'
+                   for p in pairs)
+    return (f'<section class="ed-sec mm-sec mm-tint"><div class="ed-in">{_mm_head(b.get("pre") or "Q&A", b.get("title", ""))}'
+            f'<div class="mm-qas n{len(pairs)}">{cols}</div></div></section>')
+
+def _mm_curr_row(k, left, pill, name, desc, badge=""):
+    return (f'<div class="mm-cr"><div class="mm-cr-l" style="background:{MM_PASTEL[k % len(MM_PASTEL)]}">{_mm_e(left)}</div>'
+            f'<div class="mm-cr-r">' + (f'<span class="mm-tag">{_mm_e(badge)}</span>' if badge else "")
+            + (f'<span class="mm-pill">{_mm_e(pill)}</span>' if pill else "")
+            + (f'<b>{_mm_e(name)}</b>' if name else "") + (f'<p>{_mm_rich(desc)}</p>' if desc else "") + '</div></div>')
+
+def mm_flow(b, x):
+    steps = [s_ for s_ in (b.get("steps") or []) if isinstance(s_, dict)]
+    rows = "".join(_mm_curr_row(k, s_.get("label", ""), f"STEP {k + 1:02d}", "", s_.get("desc", "")) for k, s_ in enumerate(steps))
+    return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{_mm_head("Process", b.get("title", ""))}'
+            f'<div class="mm-table"><p class="mm-table-h">학습 흐름</p>{rows}</div>'
+            + (f'<p class="mm-res"><mark>{_mm_rich(b.get("result"))}</mark></p>' if b.get("result") else "") + '</div></section>')
+
+def mm_course_stages(b, x):
+    rows, k = "", 0
+    for stg in (b.get("stages") or []):
+        if not isinstance(stg, dict):
+            continue
+        for it in (stg.get("items") or []):
+            if isinstance(it, dict):
+                rows += _mm_curr_row(k, stg.get("label", ""), it.get("title", ""), it.get("name", ""), it.get("desc", ""), it.get("badge", ""))
+        k += 1
+    if not rows:
+        return ""
+    return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{_mm_head("Curriculum", b.get("title") or "MAIN 커리큘럼")}'
+            f'<div class="mm-table"><p class="mm-table-h">MAIN 커리큘럼</p>{rows}</div></div></section>')
+
+def mm_stats(b, x):
+    rows = x.get("stats") or []
+    if not rows:
+        return ""
+    bands = "".join(f'<div class="mm-band{" r" if k % 2 else ""}"><div><small>{_mm_e(r[2])}</small>'
+                    f'<p><b data-count="{_ehtml.escape(re.sub(r"[^0-9.]", "", r[0]) or r[0])}">{_mm_e(r[0])}</b>{_mm_e(r[1])}</p></div></div>'
+                    for k, r in enumerate(rows[:5]))
+    return (f'<section class="ed-sec mm-sec mm-dk"><div class="ed-in"><p class="mm-big-en">RECORD</p>'
+            f'{_mm_head("", b.get("title", ""), b.get("sub", ""))}<div class="mm-bands">{bands}</div></div></section>')
+
+def mm_reviews(b, x):
+    revs = x.get("reviews") or []
+    if not revs:
+        return ""
+    cards = "".join(f'<figure class="mm-rv"><blockquote>{_mm_e(t)}</blockquote><figcaption>{_mm_e(n)}' + (f' · {_mm_e(c)}' if c else "") + '</figcaption></figure>'
+                    for c, n, t in revs[:8])
+    return (f'<section class="ed-sec mm-sec mm-dk"><div class="ed-in">{_mm_head("Reviews", b.get("title") or "수많은 선택에는 이유가 있습니다", b.get("sub", ""))}'
+            f'<div class="mm-rvs">{cards}</div></div></section>')
+
+def mm_target(b, x):
+    cards = ""
+    for it in (b.get("checks") or []):
+        t, d = (it.get("title", ""), it.get("desc", "")) if isinstance(it, dict) else (str(it), "")
+        cards += f'<div class="mm-ck"><i aria-hidden="true">✓</i><div><b>{_mm_rich(t)}</b>' + (f'<p>{_mm_rich(d)}</p>' if d else "") + '</div></div>'
+    return (f'<section class="ed-sec mm-sec mm-tint"><div class="ed-in">{_mm_head("For you", b.get("title") or "이런 학생에게 추천합니다", b.get("sub", ""))}'
+            f'<div class="mm-cks">{cards}</div>' + (f'<p class="mm-res">{_mm_rich(b.get("closing"))}</p>' if b.get("closing") else "") + '</div></section>')
+
+def mm_quote(b, x):
+    body = "".join(f'<p>{_mm_rich(t)}</p>' for t in (b.get("body") or []))
+    return (f'<section class="ed-sec mm-sec mm-dk"><div class="ed-in mm-q"><i class="mm-qm" aria-hidden="true">“</i>'
+            f'<h2 class="mm-h">{_mm_title(b.get("title", ""))}</h2>' + (f'<p class="mm-q-lead">{_mm_rich(b.get("lead"))}</p>' if b.get("lead") else "")
+            + f'<div class="mm-pro-b">{body}</div>' + (f'<p class="mm-pro-c">{_mm_rich(b.get("closing"))}</p>' if b.get("closing") else "") + '</div></section>')
+
+def mm_video(b, x):
+    m = re.search(r"(?:youtu\.be/|v=|embed/|shorts/)([A-Za-z0-9_-]{11})", x.get("video") or "")
+    if m:
+        inner = (f'<iframe src="https://www.youtube.com/embed/{m.group(1)}" title="OT" loading="lazy" allowfullscreen '
+                 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>')
+    elif x.get("sb"):
+        inner = '<div class="ed-wire"><b>OT 영상 영역 · 16:9</b><span>유튜브 링크를 넣으면 실제 영상이 들어갑니다</span></div>'
+    else:
+        return ""
+    return (f'<section class="ed-sec mm-sec mm-dk2"><div class="ed-in"><p class="mm-serif sm">{_mm_e(b.get("label") or "Orientation")}</p>'
+            f'<h2 class="mm-h acc">{_mm_title(b.get("title", ""))}</h2><div class="mm-video">{inner}</div></div></section>')
+
+def mm_credentials(b, x):
+    items = x.get("career") or []
+    if not items:
+        return ""
+    ph = x.get("photo")
+    lis = "".join(f'<li>{_mm_e(t)}</li>' for t in items)
+    return (f'<section class="ed-sec mm-sec mm-dk mm-cred{" ph" if ph else ""}"><div class="ed-in">'
+            + (f'<div class="mm-cred-ph"><img src="{ph}" alt=""></div>' if ph else "")
+            + f'<div class="mm-cred-t"><p class="mm-lab">Instructor</p><h2 class="mm-h">{_mm_title(b.get("title") or (x.get("inst", "") + " 선생님"))}</h2>'
+            + (f'<p class="mm-hs">{_mm_rich(b.get("sub"))}</p>' if b.get("sub") else "") + f'<ul class="mm-cred-l">{lis}</ul></div></div></section>')
+
+def mm_lineup(b, x):
+    imgs = x.get("books") or []
+    books = [bk for bk in (b.get("books") or []) if isinstance(bk, dict)]
+    if not imgs and not books:
+        return ""
+    shelf = "".join(f'<figure><img src="{s}" alt="">' + (f'<figcaption>{_mm_e(books[k].get("name", ""))}</figcaption>' if k < len(books) else "") + '</figure>'
+                    for k, s in enumerate(imgs[:5]))
+    cards = "".join(f'<div class="mm-bk"><b>{_mm_e(bk.get("name", ""))}</b>' + "".join(f'<p>{_mm_e(t)}</p>' for t in (bk.get("items") or [])) + '</div>'
+                    for bk in books)
+    struct = "".join(_mm_curr_row(k, s.get("name", ""), s.get("no", ""), "", s.get("desc", "")) for k, s in enumerate(b.get("structure") or []) if isinstance(s, dict))
+    return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{_mm_head(b.get("title_en") or "Textbook", b.get("title_ko", ""))}'
+            + (f'<div class="mm-shelf">{shelf}</div>' if shelf else "") + (f'<div class="mm-bks">{cards}</div>' if cards else "")
+            + (f'<div class="mm-table"><p class="mm-table-h">교재 구성</p>{struct}</div>' if struct else "") + '</div></section>')
+
+def mm_pass(b, x):
+    p = x.get("pass") or {}
+    if not (p.get("name") or p.get("price")) and not x.get("sb"):
+        return ""
+    inc = [t.strip() for t in str(p.get("includes") or "").splitlines() if t.strip()]
+    orig, price = _ed_won(p.get("orig", "")), _ed_won(p.get("price", ""))
+    disc = str(p.get("disc", "") or "").strip()
+    if re.fullmatch(r"\d+(\.\d+)?", disc):
+        disc += "%"
+    link = _ed_safe_url(p.get("link"))
+    imgs = x.get("books") or []
+    shelf = "".join(f'<figure><img src="{s}" alt="">' + (f'<figcaption>{_mm_e(inc[k])}</figcaption>' if k < len(inc) else "") + '</figure>'
+                    for k, s in enumerate(imgs[:4]))
+    rest = inc[len(imgs[:4]):] if shelf else inc
+    btn = (f'<a class="mm-buy" href="{_ehtml.escape(link)}" data-cta="purchase">구매하기 ▶</a>' if link
+           else '<span class="mm-buy off">구매 링크 입력 필요</span>')
+    return (f'<section class="ed-sec mm-sec mm-tint mm-order"><div class="ed-in">{_mm_head("Order", b.get("title") or p.get("name") or "수강 신청")}'
+            f'<div class="mm-box"><p class="mm-box-n">{_mm_e(p.get("name") or "[상품명 입력]")}</p>'
+            + (f'<div class="mm-shelf sm">{shelf}</div>' if shelf else "")
+            + ('<ul class="mm-inc">' + "".join(f'<li>{_mm_e(t)}</li>' for t in rest) + '</ul>' if rest else "")
+            + '<div class="mm-pbar">' + (f'<span class="mm-pbar-d">{_mm_e(disc)} <small>할인</small></span>' if disc else '<span class="mm-pbar-d"><small>판매가</small></span>')
+            + '<span class="mm-pbar-p">' + (f'<s>{_mm_e(orig)}</s>' if orig else "") + f'<b>{_mm_e(price or "[가격 입력]")}</b></span></div>'
+            + btn + (f'<p class="mm-box-note">{_mm_e(p.get("note"))}</p>' if p.get("note") else "") + '</div></div></section>')
+
+def mm_benefit(b, x):
+    rows = [r for r in (b.get("rows") or []) if isinstance(r, (list, tuple)) and len(r) >= 2]
+    if not rows:
+        return ""
+    lis = "".join(f'<li><span>{_mm_e(k)}</span><p>{_mm_e(v)}</p></li>' for k, v in rows)
+    return (f'<section class="ed-sec mm-sec mm-ev"><div class="ed-in"><p class="mm-evlab">EVENT</p>'
+            f'<h2 class="mm-h">{_mm_title(b.get("title", ""))}</h2><ul class="mm-evl">{lis}</ul></div></section>')
+
+def mm_closing(b, x):
+    ph = x.get("photo")
+    wm = x.get("label", "")
+    return (f'<section class="mm-hero mm-close{" ph" if ph else ""}">{_mm_sky(x)}<div class="mm-close-in"><div class="mm-close-t">'
+            + (f'<p class="mm-script">{_mm_e(b.get("en"))}</p>' if b.get("en") else "")
+            + (f'<p class="mm-close-s">{_mm_rich(b.get("sub"))}</p>' if b.get("sub") else "")
+            + f'<h2 class="mm-close-h">{_mm_title(b.get("title", ""))}</h2><p class="mm-close-wm">{_mm_e(wm)}</p>{_mm_btns(x, not ph)}</div>'
+            + (f'<img class="mm-ph c" src="{ph}" alt="">' if ph else "") + '</div></section>')
+
+def mm_marquee(b, x):
+    words = [str(w) for w in (b.get("words") or []) if str(w).strip()] or [x.get("label", "")]
+    unit = "".join(f"<span>{_mm_e(w)}</span><i>✦</i>" for w in words)
+    return f'<div class="mm-mq" aria-hidden="true"><div>{unit * 4}</div></div>'
+
+MM_RENDERERS = {"hero": _mm_hero, "prologue": mm_prologue, "statement": mm_statement, "points": mm_points,
+                "three_col": mm_three_col, "cascade": mm_cascade, "flow": mm_flow, "course_stages": mm_course_stages,
+                "stats": mm_stats, "reviews": mm_reviews, "target": mm_target, "quote": mm_quote, "video": mm_video,
+                "credentials": mm_credentials, "lineup": mm_lineup, "pass_box": mm_pass, "benefit": mm_benefit,
+                "closing": mm_closing, "marquee": mm_marquee, "quick_nav": lambda b, x: ""}
+
+def mm_css(theme: str) -> str:
+    tk = MM_THEMES[theme]["tk"]
+    root = ("#dm-promo-wrap{" + ";".join(f"--{k}:{v}" for k, v in tk.items() if k != "en")
+            + f";--mmen:{tk['en']},var(--sans);background:var(--lt,#fff);color:var(--ink)}}")
+    return root + MM_CSS_BASE + MM_CSS_THEME.get(theme, "")
+
+MM_CSS_BASE = r"""
+#dm-promo-wrap{--lt:#FFFFFF;--script:'Great Vibes',cursive}
+.mm-sec{padding:130px 24px;position:relative;overflow:hidden}
+.mm-sec .ed-in{max-width:1100px;text-align:center}
+.mm-lt{background:var(--lt);color:var(--ink)}
+.mm-tint{background:var(--tint);color:var(--ink)}
+.mm-dk,.mm-dk2,.mm-ev{color:#fff;--ink:#fff;--sub:rgba(255,255,255,.66)}
+.mm-dk{background:var(--dk)}
+.mm-dk2{background:radial-gradient(ellipse 70% 60% at 50% 0%,color-mix(in srgb,var(--glow) 22%,transparent),transparent 70%),var(--dk2)}
+.mm-ev{background:linear-gradient(180deg,color-mix(in srgb,var(--acc2) 70%,#000),color-mix(in srgb,var(--acc2) 45%,#000))}
+.mm-head{margin:0 auto 64px;max-width:860px}
+.mm-lab{display:inline-block;font-family:'Montserrat',var(--sans);font-weight:800;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin:0 0 18px}
+.mm-lab-s{font-family:var(--script);font-size:44px;line-height:1;color:var(--acc);margin:0 0 8px}
+.mm-lead{font-size:clamp(18px,1.8vw,22px);color:var(--sub);margin:0 0 10px;letter-spacing:-.02em}
+.mm-h{font-weight:800;font-size:clamp(30px,4vw,52px);line-height:1.28;letter-spacing:-.045em;margin:0;color:var(--ink);word-break:keep-all}
+.mm-h em,.mm-kvs-h em,.mm-kvt-h em,.mm-close-h em,.mm-hero-sub em,.mm-rule h4 em,.mm-vp h4 em{font-style:normal;color:var(--acc)}
+.mm-h.acc{color:var(--acc)}
+.mm-hs{font-size:17px;line-height:1.75;color:var(--sub);margin:20px auto 0;max-width:640px}
+.mm-hs em,.mm-pro-b em,.mm-p em{font-style:normal;color:var(--acc);font-weight:700}
+mark{background:none;color:inherit;padding:0 .1em;box-shadow:inset 0 -.42em 0 color-mix(in srgb,var(--hl) 75%,transparent)}
+.mm-dk mark,.mm-dk2 mark,.mm-ev mark{box-shadow:none;color:var(--hl)}
+/* 버튼 */
+.mm-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}.mm-btns.c{justify-content:center}
+.mm-btn{display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:999px;font-weight:800;font-size:15.5px;text-decoration:none;letter-spacing:-.02em;transition:transform .2s,filter .2s}
+.mm-btn i{font-style:normal;font-size:10px}.mm-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.mm-btn.fill{background:var(--acc2);color:#fff;box-shadow:0 10px 30px color-mix(in srgb,var(--acc2) 45%,transparent)}
+.mm-btn.line{border:1.5px solid color-mix(in srgb,var(--hon) 45%,transparent);color:var(--hon)}
+/* 히어로 공통 — 키비주얼 하늘 */
+.mm-hero{position:relative;overflow:hidden;color:var(--hon);background:linear-gradient(180deg,var(--k1) 0%,var(--k2) 55%,var(--k3) 100%);isolation:isolate}
+.mm-sky{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mm-sky i{position:absolute;inset:0;display:block}
+.mm-stars{background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 28% 42%,#fff 50%,transparent 51%),
+ radial-gradient(1.4px 1.4px at 46% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 63% 30%,#fff 50%,transparent 51%),
+ radial-gradient(1.6px 1.6px at 78% 16%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff 50%,transparent 51%),
+ radial-gradient(1.2px 1.2px at 6% 52%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 36% 8%,#fff 50%,transparent 51%),
+ radial-gradient(1px 1px at 56% 48%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 94% 8%,#fff 50%,transparent 51%);
+ background-size:620px 520px;opacity:.55;mask-image:linear-gradient(180deg,#000 30%,transparent 75%);-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 75%)}
+.mm-glow{background:radial-gradient(ellipse 70% 42% at 50% 104%,color-mix(in srgb,var(--glow) 75%,transparent),transparent 70%),
+ radial-gradient(ellipse 40% 30% at 85% 10%,color-mix(in srgb,var(--glow) 18%,transparent),transparent 70%)}
+.mm-horizon{top:auto!important;height:1px;bottom:9%!important;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--glow) 80%,#fff),transparent);opacity:.55;box-shadow:0 0 24px 2px color-mix(in srgb,var(--glow) 60%,transparent)}
+.mm-kvimg{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center}
+.mm-kvimg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--k1) 78%,transparent),transparent 60%),linear-gradient(0deg,color-mix(in srgb,var(--k1) 60%,transparent),transparent 40%)}
+.mm-logo{font-family:var(--mmen);font-weight:900;line-height:.95;letter-spacing:-.03em;margin:0;text-transform:none;
+ background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--acc) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 6px 30px color-mix(in srgb,var(--glow) 55%,transparent))}
+.mm-script{font-family:var(--script);font-size:clamp(28px,3vw,40px);color:var(--acc);margin:10px 0 0;line-height:1.1}
+.mm-script.big{font-size:clamp(40px,5vw,68px);margin:0 0 -6px}
+.mm-hero-sub{font-size:17px;line-height:1.7;color:color-mix(in srgb,var(--hon) 78%,transparent);margin:22px 0 0;max-width:520px}
+.mm-spaced{position:relative;z-index:3;text-align:center;font-size:15px;font-weight:500;color:color-mix(in srgb,var(--hon) 80%,transparent);margin:0;padding-top:64px;letter-spacing:.06em}
+.mm-ph{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:88%;max-width:38%;object-fit:contain;object-position:bottom;z-index:2;
+ -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 99%);mask-image:linear-gradient(180deg,#000 72%,transparent 99%)}
+/* kv_photo */
+.mm-kvp{min-height:860px}
+.mm-kvp-g{position:relative;z-index:3;max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr 34% 1fr;grid-template-rows:auto auto;align-content:center;column-gap:0;min-height:700px;padding:0 32px}
+.mm-kvp-h{display:contents;font-weight:900}
+.mm-kvp-h .a{grid-column:1;grid-row:1;justify-self:end;text-align:right}.mm-kvp-h .b{grid-column:3;grid-row:1;justify-self:start}
+.mm-kvp-l{grid-column:1;grid-row:2}.mm-kvp-r{grid-column:3;grid-row:2;align-self:start;padding-top:18px}
+.mm-kvp-l{text-align:right;justify-self:end;min-width:0}.mm-kvp-r{min-width:0}.mm-kvp-l .mm-hero-sub{max-width:360px}.mm-kvp-l .mm-hero-sub{margin-left:auto}.mm-kvp-l .mm-btns{justify-content:flex-end}
+.mm-kvp-r{text-align:left}
+.mm-kvp-sl{font-size:13px;letter-spacing:.32em;color:color-mix(in srgb,var(--hon) 72%,transparent);margin:14px 0 0;text-transform:uppercase}
+.mm-kvp .mm-logo{white-space:nowrap;display:block}
+/* kv_split */
+.mm-kvs{min-height:820px}
+.mm-kvs-in{position:relative;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;min-height:820px;padding:90px 32px 70px}
+.mm-frame{position:relative;display:inline-block;border:5px solid var(--acc2);padding:26px 70px 26px 30px;background:color-mix(in srgb,var(--k1) 35%,transparent);backdrop-filter:blur(2px)}
+.mm-frame:before{content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);pointer-events:none}
+.mm-logo.f{line-height:.98;text-transform:uppercase}
+.mm-frame-y{position:absolute;right:18px;bottom:24px;writing-mode:vertical-rl;font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;letter-spacing:.3em;background:#fff;color:var(--k1);padding:10px 4px}
+.mm-kvs-h{font-size:clamp(24px,2.6vw,34px);font-weight:800;line-height:1.4;letter-spacing:-.04em;margin:28px 0 0}
+.mm-kvs-r{position:relative;align-self:stretch}
+.mm-kvs.solo .mm-kvs-in{grid-template-columns:1fr;text-align:center;justify-items:center}.mm-kvs.solo .mm-btns{justify-content:center}.mm-kvs.solo .mm-hero-sub{margin:20px auto 0}.mm-kvs.solo .mm-kvs-h{font-size:clamp(26px,3vw,40px)}
+.mm-kvs .mm-ph.s{left:auto;right:-4%;transform:none;height:96%;max-width:115%}
+.mm-book{position:absolute;inset:8% 6%;margin:0;display:flex;align-items:center;justify-content:center}
+.mm-book img{max-width:78%;max-height:100%;object-fit:contain;transform:rotate(-4deg);filter:drop-shadow(0 30px 50px rgba(0,0,0,.5))}
+/* kv_type */
+.mm-kvt{min-height:780px;display:flex;align-items:center;justify-content:center;text-align:center}
+.mm-kvt-in{position:relative;padding:110px 24px 150px;max-width:1100px}
+.mm-kvt-top{font-size:16px;color:color-mix(in srgb,var(--hon) 82%,transparent);margin:0 0 22px;letter-spacing:.02em}
+.mm-kvt-h{font-weight:900;line-height:1.14;letter-spacing:-.05em;margin:0;
+ background:linear-gradient(180deg,#fff 20%,var(--hl) 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 40px color-mix(in srgb,var(--glow) 50%,transparent))}
+.mm-kvt-h em{color:transparent!important}
+.mm-kvt-wm{font-family:var(--mmen);font-weight:800;font-size:15px;letter-spacing:.4em;text-transform:uppercase;color:color-mix(in srgb,var(--hon) 75%,transparent);margin:26px 0 0}
+.mm-spark{display:block;font-style:normal;color:var(--hl);font-size:18px;margin:22px 0 0;text-shadow:0 0 18px var(--hl)}
+.mm-kvt .mm-hero-sub{margin:14px auto 0}
+/* 탭 바 · 플로팅 배너 */
+.mm-tabs{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--dk) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
+.mm-tabs div{max-width:1100px;margin:0 auto;display:flex;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.mm-tabs a{flex:0 0 auto;padding:18px 22px;color:rgba(255,255,255,.62);text-decoration:none;font-size:15px;font-weight:700;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.mm-tabs a:hover{color:#fff;border-color:var(--acc)}
+.mm-float{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:120}
+.mm-float a{display:flex;flex-direction:column;align-items:center;gap:6px;width:120px;padding:18px 12px;border-radius:16px;background:var(--dk);color:#fff;text-decoration:none;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.mm-float small{background:var(--acc2);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px}
+.mm-float b{font-size:14px;line-height:1.35;word-break:keep-all}
+.mm-float span{display:block;width:100%;background:var(--hl);color:#111;font-weight:800;font-size:13px;padding:8px 0;border-radius:8px;margin-top:4px}
+@media(max-width:1480px){.mm-float{display:none}}
+/* 프롤로그 */
+.mm-serif{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(34px,4vw,54px);color:#fff;margin:0 0 26px;letter-spacing:-.01em}
+.mm-serif.sm{font-family:var(--script);font-weight:400;font-size:40px;color:var(--acc);margin:0 0 6px}
+.mm-pro .mm-h{font-size:clamp(26px,3vw,38px)}
+.mm-pro-b{max-width:720px;margin:34px auto 0}
+.mm-pro-b p{font-size:clamp(17px,1.6vw,19px);line-height:1.9;color:var(--sub);margin:0 0 14px}
+.mm-pro-c{font-size:clamp(19px,2vw,24px);font-weight:800;margin:34px 0 0;color:var(--hl);letter-spacing:-.03em}
+/* 선언 */
+.mm-stmt{padding:120px 24px}
+.mm-stmt-l{font-weight:800;font-size:clamp(28px,3.8vw,50px);line-height:1.38;letter-spacing:-.045em;margin:0}
+/* 포인트 — 교육 철학 카드 */
+.mm-rules{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;text-align:left}
+.mm-rules.n3{grid-template-columns:repeat(3,1fr)}.mm-rules.n1{grid-template-columns:1fr;max-width:640px;margin:0 auto}
+.mm-rule{display:flex;gap:22px;padding:34px 30px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
+.mm-rules.n3 .mm-rule{flex-direction:column;gap:14px}
+.mm-ini{flex:0 0 auto;font-family:var(--mmen);font-weight:900;font-size:58px;line-height:.9;color:var(--acc);text-shadow:0 0 26px color-mix(in srgb,var(--glow) 70%,transparent)}
+.mm-rule small{display:block;color:var(--acc);font-weight:800;font-size:14px;margin:0 0 8px}
+.mm-rule h4{font-size:21px;font-weight:800;letter-spacing:-.035em;margin:0 0 10px;line-height:1.4}
+.mm-rule p{font-size:15.5px;line-height:1.75;color:var(--sub);margin:0}
+.mm-sum{margin:46px 0 0;font-size:clamp(20px,2.2vw,26px);font-weight:800;letter-spacing:-.03em}
+/* 특징 — 질문 말풍선 → 답 */
+.mm-vps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.mm-vps.n2{grid-template-columns:repeat(2,1fr)}.mm-vps.n4{grid-template-columns:repeat(2,1fr)}
+.mm-vp{position:relative;background:#fff;border-radius:22px;padding:34px 28px 36px;box-shadow:0 18px 50px rgba(16,24,48,.08);border:1px solid rgba(16,24,48,.06)}
+.mm-tint .mm-vp{box-shadow:0 14px 40px rgba(16,24,48,.06)}
+.mm-bub{display:inline-block;position:relative;background:var(--tint);color:var(--sub);font-size:15px;font-weight:600;padding:12px 20px;border-radius:14px;margin:0;line-height:1.5}
+.mm-down{display:block;width:2px;height:26px;margin:12px auto;background:linear-gradient(var(--acc),transparent)}
+.mm-vp-n{display:block;font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;letter-spacing:.2em;color:var(--acc);margin:6px 0 10px}
+.mm-vp h4{font-size:24px;font-weight:800;letter-spacing:-.04em;margin:0 0 12px;color:var(--ink)}
+.mm-vp p{font-size:15.5px;line-height:1.75;color:var(--sub);margin:0}
+/* 고민 → 해결 */
+.mm-qas{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.mm-qas.n2{grid-template-columns:repeat(2,1fr)}
+.mm-qa .mm-bub{background:#fff;box-shadow:0 8px 24px rgba(16,24,48,.07);font-size:16px;color:var(--ink)}
+.mm-qa .mm-bub:after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%) rotate(45deg);width:14px;height:14px;background:#fff}
+.mm-ans{background:var(--dk);color:#fff;border-radius:20px;padding:28px 24px}
+.mm-ans span{display:inline-block;background:var(--hl);color:#111;font-weight:800;font-size:13px;padding:5px 12px;border-radius:99px;margin-bottom:12px}
+.mm-ans p{margin:0;font-size:16px;line-height:1.7;font-weight:600}
+/* 표형 커리큘럼 */
+.mm-table{text-align:left;max-width:960px;margin:0 auto}
+.mm-table-h{background:#F1F2F5;color:#222;text-align:center;font-weight:800;font-size:18px;padding:14px;border-radius:12px;margin:0 0 14px}
+.mm-cr{display:grid;grid-template-columns:220px 1fr;min-height:120px;border-radius:14px;overflow:hidden;margin:0 0 12px;background:#fff;border:1px solid #E7E8EC}
+.mm-cr-l{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:19px;color:#1d1d1f;padding:20px}
+.mm-cr-r{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 26px;gap:8px}
+.mm-pill{display:inline-block;border:1.5px solid #222;border-radius:99px;padding:4px 14px;font-size:13px;font-weight:700;color:#222}
+.mm-tag{display:inline-block;background:var(--acc2);color:#fff;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:4px}
+.mm-cr-r b{font-size:20px;font-weight:800;letter-spacing:-.03em;color:#111}
+.mm-cr-r p{margin:0;font-size:15px;line-height:1.65;color:#555}
+.mm-res{margin:44px 0 0;font-size:clamp(20px,2.2vw,26px);font-weight:800;letter-spacing:-.03em}
+/* 실적 밴드 */
+.mm-big-en{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(46px,7vw,96px);letter-spacing:-.02em;line-height:1;margin:0 0 18px;color:var(--acc);text-shadow:0 0 40px color-mix(in srgb,var(--glow) 55%,transparent)}
+.mm-bands{display:grid;gap:18px;max-width:900px;margin:0 auto}
+.mm-band{display:flex;justify-content:flex-start;padding:34px 60px;border-radius:999px;background:linear-gradient(90deg,var(--dk2),color-mix(in srgb,var(--dk2) 60%,transparent));margin-right:12%}
+.mm-band.r{justify-content:flex-end;margin:0 0 0 12%;background:linear-gradient(270deg,var(--dk2),color-mix(in srgb,var(--dk2) 60%,transparent));text-align:right}
+.mm-band small{display:block;font-size:15px;color:var(--sub);margin-bottom:6px}
+.mm-band p{margin:0;font-weight:900;font-size:clamp(30px,3.6vw,46px);letter-spacing:-.03em;color:var(--hl)}
+/* 후기 */
+.mm-rvs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:left}
+.mm-rv{margin:0;padding:26px 22px;border-radius:16px;background:var(--dk2);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.mm-rv:nth-child(3n+2){border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.mm-rv blockquote{margin:0;font-size:14.5px;line-height:1.75;color:rgba(255,255,255,.86);display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.mm-rv figcaption{font-size:12.5px;color:var(--acc)}
+/* 수강 대상 */
+.mm-cks{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;text-align:left;max-width:960px;margin:0 auto}
+.mm-ck{display:flex;gap:16px;align-items:flex-start;background:#fff;border-radius:18px;padding:26px 26px;box-shadow:0 10px 30px rgba(16,24,48,.06)}
+.mm-ck i{flex:0 0 32px;height:32px;border-radius:50%;background:var(--acc2);color:#fff;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+.mm-ck b{display:block;font-size:17.5px;letter-spacing:-.03em;margin:3px 0 6px}
+.mm-ck p{margin:0;font-size:15px;line-height:1.65;color:var(--sub)}
+/* 인용 */
+.mm-q{max-width:860px!important}.mm-qm{display:block;font-family:'Playfair Display',serif;font-style:normal;font-size:120px;line-height:.6;color:var(--acc);margin-bottom:16px}
+.mm-q-lead{font-size:20px;font-weight:700;margin:30px 0 0}
+/* 영상 */
+.mm-video{position:relative;aspect-ratio:16/9;max-width:960px;margin:44px auto 0;border-radius:18px;overflow:hidden;border:2px solid color-mix(in srgb,var(--acc) 60%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.mm-video iframe,.mm-video .ed-wire{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* 강사 */
+.mm-cred.ph .ed-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:end;text-align:left}
+.mm-cred.ph{padding-bottom:0}
+.mm-cred-ph img{display:block;width:100%;max-height:620px;object-fit:contain;object-position:bottom;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}
+.mm-cred.ph .mm-cred-t{padding-bottom:110px}
+.mm-cred-l{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:12px;text-align:left;max-width:620px}
+.mm-cred:not(.ph) .mm-cred-l{margin:34px auto 0}
+.mm-cred-l li{padding:16px 20px;border-radius:12px;background:rgba(255,255,255,.06);font-size:16px;border-left:3px solid var(--acc)}
+/* 교재 */
+.mm-shelf{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin:0 0 50px}
+.mm-shelf figure{margin:0;width:200px}.mm-shelf.sm figure{width:150px}
+.mm-shelf img{width:100%;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.22))}
+.mm-shelf figcaption{font-size:14px;font-weight:700;margin-top:12px;color:var(--ink)}
+.mm-bks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0 0 40px;text-align:left}
+.mm-bk{background:var(--tint);border-radius:16px;padding:24px}.mm-bk b{display:block;font-size:18px;margin-bottom:10px}.mm-bk p{margin:0 0 4px;font-size:14.5px;color:var(--sub)}
+/* 구매 박스 */
+.mm-box{max-width:900px;margin:0 auto;background:#fff;border-radius:26px;padding:40px 44px 44px;box-shadow:0 30px 80px rgba(16,24,48,.10)}
+.mm-box-n{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:0 0 28px;color:var(--ink)}
+.mm-inc{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.mm-inc li{background:var(--tint);border-radius:99px;padding:8px 16px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.mm-pbar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#14151A;color:#fff;border-radius:14px;padding:20px 28px;flex-wrap:wrap}
+.mm-pbar-d{font-family:'Montserrat',var(--sans);font-weight:900;font-size:30px;color:var(--hl)}
+.mm-pbar-d small{font-family:var(--sans);font-size:16px;color:#fff;font-weight:700}
+.mm-pbar-p{display:flex;align-items:baseline;gap:14px}.mm-pbar-p s{color:rgba(255,255,255,.45);font-size:17px}
+.mm-pbar-p b{font-size:34px;font-weight:900;letter-spacing:-.03em}
+.mm-buy{display:block;margin:14px 0 0;padding:20px;border-radius:14px;background:var(--acc2);color:#fff;text-align:center;text-decoration:none;font-weight:800;font-size:19px}
+.mm-buy.off{opacity:.45}
+.mm-box-note{font-size:13px;color:var(--sub);margin:14px 0 0}
+/* 이벤트 */
+.mm-evlab{display:inline-block;background:#fff;color:var(--acc2);font-family:'Montserrat',sans-serif;font-weight:800;letter-spacing:.2em;font-size:13px;padding:6px 18px;border-radius:99px;margin:0 0 20px}
+.mm-evl{list-style:none;padding:0;margin:44px auto 0;max-width:760px;display:grid;gap:12px;text-align:left}
+.mm-evl li{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.mm-evl span{background:#111;color:#fff;font-weight:800;font-size:14.5px;text-align:center;padding:10px;border-radius:8px}
+.mm-evl p{margin:0;font-size:16px;font-weight:600}
+/* 클로징 */
+.mm-close{min-height:600px;display:flex;align-items:center}
+.mm-close-in{position:relative;width:100%;max-width:1200px;margin:0 auto;padding:120px 32px;min-height:600px;display:flex;align-items:center}
+.mm-close:not(.ph) .mm-close-in{justify-content:center;text-align:center}
+.mm-close-t{position:relative;z-index:3;max-width:620px}
+.mm-close-s{font-size:18px;line-height:1.7;color:color-mix(in srgb,var(--hon) 80%,transparent);margin:0 0 14px}
+.mm-close-h{font-weight:900;font-size:clamp(32px,4.4vw,58px);line-height:1.22;letter-spacing:-.05em;margin:0;color:var(--hon)}
+.mm-close-wm{font-family:var(--mmen);font-weight:800;font-size:16px;letter-spacing:.32em;text-transform:uppercase;color:var(--acc);margin:24px 0 0}
+.mm-close .mm-ph.c{left:auto;right:4%;transform:none;height:94%;max-width:44%}
+/* 키워드 띠 */
+.mm-mq{overflow:hidden;background:var(--acc2);color:#fff;padding:20px 0;white-space:nowrap}
+.mm-mq div{display:inline-flex;gap:28px;align-items:center;animation:mmmq 30s linear infinite}
+.mm-mq span{font-family:var(--mmen);font-weight:800;font-size:26px;letter-spacing:-.01em}.mm-mq i{font-style:normal;color:var(--hl)}
+@keyframes mmmq{to{transform:translateX(-50%)}}
+/* 유의사항 · 모바일 버튼 */
+.ed-notice{background:#0A0A0B!important}
+.ed-mcta a{background:var(--acc2)!important}
+.fx-on .mm-hero .mm-logo,.fx-on .mm-kvt-h{animation:mmrise 1.1s cubic-bezier(.2,.7,.2,1) both}
+.fx-on .mm-ph{animation:mmph 1.3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mmrise{from{opacity:0;transform:translateY(30px)}}
+@keyframes mmph{from{opacity:0;transform:translateX(-50%) translateY(24px)}}
+.fx-on .mm-kvs .mm-ph,.fx-on .mm-close .mm-ph{animation:none}
+@media (prefers-reduced-motion: reduce){.mm-mq div{animation:none}.fx-on .mm-hero .mm-logo,.fx-on .mm-kvt-h,.fx-on .mm-ph{animation:none}}
+@media(max-width:900px){
+ .mm-sec{padding:90px 20px}.mm-head{margin-bottom:44px}
+ .mm-kvp{min-height:0;padding-bottom:0}.mm-kvp-g{grid-template-columns:1fr;min-height:0;padding:30px 20px 0;text-align:center}
+ .mm-kvp-l,.mm-kvp-r{text-align:center;justify-self:center}.mm-kvp-l .mm-btns{justify-content:center}.mm-kvp-l .mm-hero-sub{margin:18px auto 0}
+ .mm-kvp-h{display:block;text-align:center}.mm-kvp-h .mm-logo{display:block;text-align:center!important;white-space:normal;justify-self:auto!important}
+ .mm-kvp-r{grid-column:1;grid-row:auto;padding-top:0}.mm-kvp-l{grid-column:1;grid-row:auto}.mm-kvp-r{display:none}
+ .mm-tabs div{justify-content:flex-start}
+ .mm-kvp .mm-ph{position:relative;left:auto;transform:none;display:block;margin:30px auto 0;height:auto;width:78%;max-width:420px}
+ .mm-spaced{padding-top:40px;font-size:13px;letter-spacing:0;padding-left:20px;padding-right:20px}
+ .mm-kvs-in{grid-template-columns:1fr;min-height:0;padding:60px 20px 0;text-align:center}
+ .mm-kvs .mm-btns{justify-content:center}.mm-kvs .mm-hero-sub{margin:18px auto 0}
+ .mm-kvs-r{min-height:380px;margin-top:20px}.mm-kvs .mm-ph.s{right:50%;transform:translateX(50%);height:100%;max-width:90%}
+ .mm-frame{padding:20px 56px 20px 22px}
+ .mm-kvt{min-height:620px}.mm-kvt-in{padding:80px 20px 110px}
+ .mm-rules,.mm-rules.n3,.mm-vps,.mm-vps.n2,.mm-vps.n4,.mm-qas,.mm-qas.n2,.mm-cks{grid-template-columns:1fr}
+ .mm-rvs{grid-template-columns:1fr 1fr}
+ .mm-cr{grid-template-columns:1fr}.mm-cr-l{min-height:64px}
+ .mm-band,.mm-band.r{margin:0;padding:26px 30px;border-radius:24px;justify-content:center;text-align:center}
+ .mm-cred.ph .ed-in{grid-template-columns:1fr;text-align:center}.mm-cred.ph .mm-cred-t{padding-bottom:70px;order:-1}.mm-cred-l{margin:30px auto 0}
+ .mm-box{padding:28px 20px}.mm-pbar{justify-content:center;text-align:center}.mm-evl li{grid-template-columns:1fr;gap:8px}
+ .mm-close-in{flex-direction:column;padding:80px 20px 0;min-height:0}.mm-close.ph .mm-close-t{text-align:center}.mm-close.ph .mm-btns{justify-content:center}
+ .mm-close .mm-ph.c{position:relative;right:auto;height:auto;width:72%;max-width:380px;margin-top:30px}
+ .mm-close:not(.ph) .mm-close-in{padding-bottom:90px}
+}
+@media(max-width:520px){.mm-rvs{grid-template-columns:1fr}.mm-ini{font-size:46px}.mm-rule{padding:26px 22px}}
+"""
+
+MM_CSS_THEME = {
+    "mm_bright": """
+.mm-hero{color:var(--hon)}
+.mm-stars{display:none}
+.mm-logo{background:linear-gradient(180deg,var(--k1) 0%,var(--k1) 0%);background:linear-gradient(180deg,#0F1530 40%,var(--acc2));-webkit-background-clip:text;background-clip:text;filter:none}
+.mm-kvt-h{background:linear-gradient(180deg,#0F1530 30%,var(--acc2));-webkit-background-clip:text;background-clip:text;filter:none}
+.mm-btn.line{border-color:rgba(15,21,48,.25)}
+.mm-frame{background:rgba(255,255,255,.55)}.mm-frame-y{background:var(--acc2);color:#fff}
+.mm-spark{color:var(--acc2);text-shadow:none}
+.mm-kvimg:after{background:linear-gradient(90deg,rgba(243,246,255,.85),transparent 60%)}
+""",
+    "mm_forest": """
+.mm-logo{background:linear-gradient(180deg,#fff 20%,var(--acc));-webkit-background-clip:text;background-clip:text}
+.mm-h{letter-spacing:-.035em}
+""",
+    "mm_dusk": """
+.mm-stars{opacity:.35}
+.mm-horizon{bottom:16%!important;opacity:.35}
+""",
+}
+
+ED_HERO_VARIANTS.update(MM_HERO_LABELS)
+for _k, _t in MM_THEMES.items():
+    _tk = _t["tk"]
+    ED_PACKS[_k] = {"name": "MM · " + _t["name"], "dark": _tk["dk"], "alt": _tk["tint"], "accent": _tk["acc"], "accent2": _tk["acc2"],
+                    "en": _tk["en"], "wm": "white", "head": "sans"}
+# [v23] 테마 선택 목록: 마이맥 런칭형(◆) → NX(★) → 예전 테마 순
+ED_THEMES = {**{_k: {"name": "◆ " + _t["name"], "pack": _k, "tone": "mm", "heroes": list(_t["heroes"])} for _k, _t in MM_THEMES.items()},
+             **{_k: _v for _k, _v in ED_THEMES.items() if _k in NX_THEMES}, **{_k: _v for _k, _v in ED_THEMES.items() if _k not in NX_THEMES}}
+
 ED_WRAP_ID = "dm-promo-wrap"
 _ED_RENDER_ERRORS = []
 
@@ -6900,7 +7580,8 @@ def _ed_font_links(pk: dict) -> str:
     return ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             f'<link href="https://fonts.googleapis.com/css2?family={fam}{serif}&display=swap" rel="stylesheet">'
             '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
-            + (f'<link href="https://fonts.googleapis.com/css2?{NX_FONT_FAMS}&display=swap" rel="stylesheet">' if pk.get("nx") else ""))
+            + (f'<link href="https://fonts.googleapis.com/css2?{NX_FONT_FAMS}&display=swap" rel="stylesheet">' if pk.get("nx") else "")
+            + (f'<link href="https://fonts.googleapis.com/css2?{MM_FONT_FAMS}&display=swap" rel="stylesheet">' if pk.get("mm") else ""))
 
 def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "embed", fragment: bool = False) -> str:
     """미리보기·내보내기 공통.
@@ -6912,6 +7593,7 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     pk = dict(ED_PACKS.get(plan.get("pack"), ED_PACKS["noir_navy"]))
     _theme_on = bool(th) and plan.get("pack") == th["pack"]
     pk["nx"] = plan.get("pack") in NX_THEMES
+    pk["mm"] = plan.get("pack") in MM_THEMES
     if plan.get("head") in ("sans", "serif"):
         pk["head"] = plan["head"]
     blocks = plan.get("blocks") or []
@@ -6920,6 +7602,9 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     x["sb"] = bool(plan.get("sb")) and not fragment
     _nx = plan.get("theme") in NX_THEMES and plan.get("pack") == plan.get("theme")
     x["nx_theme"] = plan.get("theme") if _nx else None
+    _mm = plan.get("theme") in MM_THEMES and plan.get("pack") == plan.get("theme")
+    x["mm_theme"] = plan.get("theme") if _mm else None
+    _MM_CTX["label"] = strip_hanja(str(x.get("label") or "")) if _mm else ""
     _kw = []
     for _b in blocks:
         if _b.get("type") == "points" and not _b.get("hidden"):
@@ -6975,7 +7660,7 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     for i, b in enumerate(blocks):
         if not _show(b):
             continue
-        fn = (NX_RENDERERS.get(b.get("type")) if _nx else None) or ED_RENDERERS.get(b.get("type"))
+        fn = (NX_RENDERERS.get(b.get("type")) if _nx else MM_RENDERERS.get(b.get("type")) if _mm else None) or ED_RENDERERS.get(b.get("type"))
         if not fn:
             continue
         try:
@@ -6997,6 +7682,8 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
             if b.get("type") == "hero":
                 if _nx:
                     secs.insert(len(secs) - 1, nx_nav(navs, x))     # 히어로 위에 떠 있는 글래스 내비
+                elif _mm:
+                    secs.append(mm_tabs(navs, x))                   # 히어로 아래 고정 탭 바 (실제 페이지형)
                 else:
                     secs.append(ed_r_anchor_bar(navs))
     # 모바일 하단 고정 버튼 → 구매 박스로 이동 (페이지 안 이동이라 링크가 없어도 안전)
@@ -7008,6 +7695,8 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     theme_css += ".ed-eyebrow2{font-family:var(--en);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}"
     if _nx:
         theme_css += nx_css(plan["theme"])
+    if _mm:
+        theme_css += mm_css(plan["theme"])
     css = _ed_scope_css(ed_css(pk) + theme_css) + f"#{ED_WRAP_ID}{{overflow-x:clip;scroll-behavior:smooth}}"
     fx_js = ("<script>(function(){var w=document.getElementById('" + ED_WRAP_ID + "');if(!w)return;"
              "var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;"
@@ -7029,7 +7718,7 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
                 "w.querySelectorAll('[data-count]').forEach(function(el){co.observe(el)});")
              + "})();</script>")
     prog = '<div class="ed-prog"><i></i></div>'
-    inner = f'<div id="{ED_WRAP_ID}">{prog}{"".join(secs)}{ed_r_notice(x)}{mcta}</div>{fx_js}'
+    inner = f'<div id="{ED_WRAP_ID}">{prog}{"".join(secs)}{ed_r_notice(x)}{mcta}{mm_float(x) if _mm else ""}</div>{fx_js}'
     if fragment:
         out = ("<!-- ▼ 대성마이맥 PR 페이지 본문 시작 — 이 블록 전체를 에디터의 HTML(소스) 모드에 붙여넣으세요 -->\n"
                + _ed_font_links(pk) + f"\n<style>{css}</style>\n" + inner + "\n<!-- ▲ PR 페이지 본문 끝 -->")
@@ -7064,7 +7753,10 @@ ED_EXAMPLE = json.dumps({'kit': {'concept_en': 'STEP', 'verb': '오르다', 'mot
 # 실제 대성마이맥 PR 페이지들에서 뽑은 '카피 기법' — 시안마다 3개를 무작위로 골라 지시 (문장은 새로 쓴다)
 ED_COPY_TECHNIQUES = {
     "대구 슬로건": "두 구절을 대칭으로 맞춘 슬로건 (구조 예: '○○은 ~하게, △△는 ~하게'). 히어로 slogan에 사용",
-    "이름 말장난": "강좌명·강사명의 뜻이나 소리를 문장에 녹인다 (예: 'LIM IT'에 한계 limit을 겹치는 식). 억지면 쓰지 않는다",
+    "쉼표 대구": "쉼표 하나로 두 구절에 무게를 싣는다 (구조 예: 'A의 시작이자, B의 서막.'). 히어로 slogan·클로징에 사용",
+    "증명형": "주장 대신 근거를 앞세운다 (구조 예: '~는 주장하지 않습니다. ~로 보여드립니다.'). 근거가 입력 정보에 있을 때만",
+    "속말 → 답": "학생이 속으로 하는 질문을 짧게, 그 아래 답을 굵게 (구조 예: '필요한 강좌가 너무 많은데?' → 한 줄 답). 특징·고민 섹션에 사용",
+    "약속형 마무리": "담백한 다짐으로 끝낸다 (구조 예: '늘 그랬듯, 시작부터 끝까지'). 클로징에 사용",
     "영문 태그라인": "짧은 영문 한 줄로 분위기를 잡는다 (en_line). 영어는 장식, 뜻은 한글 문장이 전달",
     "짧은 단언": "6~12자 단언 한 줄 (구조 예: '한 권으로, 끝까지'). 클로징·띠 문구에 사용",
     "결론 먼저": "핵심을 맨 앞에서 선언하고 이유를 뒤에 붙인다 (구조 예: '결국은 ○○입니다')",
@@ -7145,7 +7837,7 @@ def ed_generate_plan(avoid: str = "") -> dict:
         "3. 구매 상품 정보가 있으면 pass_box를, 혜택 정보가 있으면 benefit을 뒤쪽에 둔다.\n"
         "4. 같은 type은 한 번만(combo·feature_stat만 예외). layout은 a/b/c를 섞어 밝은 섹션과 어두운 섹션이 번갈아 나오게. statement는 섹션 사이 전환용으로 1번.\n"
         "4-1. 순서: hero → prologue → (points/quote/statement/three_col 등 강좌 설명) → video → lineup → pass_box → benefit. 구매 박스는 맨 뒤.\n"
-        "5. 모든 섹션 제목은 컨셉 키트의 동사·키워드로 이어지게 쓴다.\n"
+        "5. 섹션 제목은 실제 대성마이맥 페이지처럼 학생에게 말을 거는 자연스러운 문장으로 쓴다. 핵심어 하나만 [[ ]]로 감싼다. 컨셉 동사를 억지로 변주하지 않는다.\n"
         f"6. pack은 다음 중 컨셉에 어울리는 하나: {packs}\n"
         + (f"7. 이전 구성과 다르게: {avoid}\n" if avoid else "")
         + '\nJSON 하나만 반환:\n{"kit":{"concept_en":"컨셉 영단어","verb":"컨셉 동사 (예: 설계하다)","motif":"시각 모티프",'
@@ -7218,7 +7910,7 @@ def ed_generate_full(avoid: str = "") -> dict:
     rules = ("[작성 규칙]\n"
              "- 각 섹션은 페이지에서 서로 다른 역할을 한다. 같은 문장·같은 표현을 다른 섹션에서 반복하지 않는다.\n"
              "- prologue는 '왜 이 강좌인가', points/quote는 '어떻게 가르치는가', three_col은 '무엇이 다른가', manifesto는 '강사의 목소리'.\n"
-             "- 모든 섹션 제목은 컨셉 키트의 동사·키워드로 이어지게, 설명은 평이하게.\n"
+             "- 섹션 제목은 실제 대성마이맥 페이지처럼 자연스러운 문장으로(핵심어 하나만 [[ ]]), 설명은 평이하게. 컨셉 동사를 억지로 변주하지 않는다.\n"
              "- MD가 이 중 일부만 골라 쓰므로, 어느 섹션을 빼도 페이지가 어색하지 않게 각 섹션을 독립적으로 쓴다.\n")
     st.session_state["_last_ctx"] = _ed_inputs_text()
     p1 = (f"{ed_brief()}\n\n[작성할 블록 — 아래 type을 이 순서대로 하나씩, 빠짐없이]\n{cat(g1)}\n\n{rules}"
@@ -7295,6 +7987,9 @@ def _ed_cleanup(plan: dict) -> dict:
                 b[k] = _clean(b[k])
         if b.get("type") == "hero" and label:
             b["wordmark"] = label
+        for _k in ("kicker", "title", "closing", "line"):
+            if isinstance(b.get(_k), str) and _ed_is_pun(b[_k]):
+                b[_k] = ""                    # 말장난 문구는 비워 두고 기본 문구로 (워크숍·편집에서 다시 채움)
         if b.get("type") == "points" and label and b.get("title_en") and b["title_en"] != label:
             b["title_en"] = label
     return plan
@@ -7346,7 +8041,7 @@ def _ed_recommend_visible(plan: dict) -> dict:
         b["hidden"] = t not in on
     return plan
 
-ED_PHOTO_HEROES = {"split_name", "name_slogan", "tri_split", "toggle_on", "pill_bar", "wordmark_photo", "framed_spaced", "typo_stack"}
+ED_PHOTO_HEROES = {"kv_photo", "split_name", "name_slogan", "tri_split", "toggle_on", "pill_bar", "wordmark_photo", "framed_spaced", "typo_stack"}
 
 def _ed_freshen(blocks: list) -> list:
     """[v17] 매번 새롭게 — 최근에 쓴 히어로 형태·레이아웃은 피해서 무작위로 고른다"""
@@ -7363,6 +8058,8 @@ def _ed_freshen(blocks: list) -> list:
             th_ = ED_THEMES.get(S_.get("_ed_theme_cur"))
             if S_.get("_ed_theme_cur") not in NX_THEMES:
                 allowed = [k for k in allowed if k not in NX_HERO_LABELS] or allowed
+            if S_.get("_ed_theme_cur") not in MM_THEMES:
+                allowed = [k for k in allowed if k not in MM_HERO_LABELS] or allowed
             if th_:
                 allowed = [k for k in allowed if k in th_["heroes"]] or [k for k in th_["heroes"] if k not in ED_PHOTO_HEROES] or allowed
             pool = [k for k in allowed if k not in hh[-5:]] or allowed
@@ -7387,7 +8084,7 @@ def _ed_pick_theme(plan: dict = None) -> str:
         t = fixed
     else:
         h = st.session_state.get("_ed_theme_hist", [])
-        base = list(NX_THEMES)            # [v22] 기본은 NX 디자인 시스템에서 고름 (예전 4종은 직접 선택)
+        base = list(MM_THEMES)            # [v23] 기본은 실제 마이맥 페이지 문법(MM)에서 고름 — NX·예전 테마는 직접 선택
         pool = [k for k in base if k not in h[-2:]] or base
         t = _erandom.choice(pool)
         st.session_state["_ed_theme_hist"] = (h + [t])[-6:]
@@ -7407,8 +8104,20 @@ def _ed_fresh_pack(plan: dict) -> dict:
 
 
 # ── [v14] 카피 워크숍: 핵심 문구마다 후보 3개 → 디렉터가 하나 고르기 ───────────
+_ED_PUN_RE = re.compile(r"의\s?[가-힣]{2,}(올리기|내리기|밀기|쌓기)$|(밀어|끌어|올려)\s?올리다$")
+
+def _ed_is_pun(t: str) -> bool:
+    """강좌명+조사+동사 말장난('PUSH-UP를 밀어올리다', '센스의 밀어올리기') 감지"""
+    t = str(t or "").strip().rstrip(".!")
+    lab = str(st.session_state.get("ed_label") or "").strip()
+    if lab and re.match(re.escape(lab) + r"\s*[을를이가은는]\s+\S+다$", t):
+        return True
+    return bool(_ED_PUN_RE.search(t))
+
 def _ed_cand_ok(t: str, orig: str) -> bool:
     if not isinstance(t, str) or not t.strip():
+        return False
+    if _ed_is_pun(t):
         return False
     season, facts = get_season(), _user_facts()
     if any(not _allowed_hit(m.group(0), season, facts) for m in list(_DDAY_ANY_RE.finditer(t)) + list(_FAKE_NUM_RE.finditer(t))):
@@ -8025,7 +8734,8 @@ def render_editorial_mode():
                 st.error(f"불러오기 실패: {e}")
 
     st.markdown("### ✨ 시안형 PR 페이지")
-    st.caption("컨셉 단어 하나로 히어로부터 구매 박스까지 이어지는 PR 페이지를 만듭니다. 만들 때마다 구성과 스타일이 달라집니다.")
+    st.caption("강좌 정보만 넣으면 실제 대성마이맥 강좌 페이지 문법(키비주얼 히어로 → 철학·특징 → 커리큘럼 → 후기 → 구매 박스)으로 시안을 만듭니다. "
+               "강사 누끼 사진을 올리면 히어로에 바로 들어가요.")
     L, R = st.columns([1, 1.6], gap="large")
 
     with L:
@@ -8103,7 +8813,7 @@ def render_editorial_mode():
             if kit.get("antithesis"):
                 st.caption(f"대구: {kit['antithesis']}")
             th_keys = [""] + list(ED_THEMES)
-            newth = st.selectbox("디자인 테마 (색·서체·장식·히어로를 한 세트로)", th_keys,
+            newth = st.selectbox("디자인 테마 — ◆ 마이맥 런칭형(추천) · ★ 에디토리얼 · 그 외 예전 테마", th_keys,
                                  index=th_keys.index(plan.get("theme") or "") if (plan.get("theme") or "") in th_keys else 0,
                                  format_func=lambda k: ED_THEMES[k]["name"] if k else "테마 없음 (스타일 팩 자유 선택)",
                                  help="실제 PR 페이지처럼 한 페이지를 하나의 분위기로 통일합니다. '스타일만 바꾸기'를 누르면 다른 테마로 바뀌어요.")
@@ -8118,21 +8828,22 @@ def render_editorial_mode():
                     plan["blocks"] = _ed_freshen(plan["blocks"])
                 _ed_clear_widgets("edf_")
                 st.rerun()
+            _adv = st.expander("세부 스타일 (고급 — 보통은 건드리지 않아도 돼요)", expanded=False)
             pk_keys = list(ED_PACKS)
-            newpk = st.selectbox("스타일 팩", pk_keys, index=pk_keys.index(plan.get("pack", "noir_navy")),
+            newpk = _adv.selectbox("스타일 팩", pk_keys, index=pk_keys.index(plan.get("pack", "noir_navy")),
                                  format_func=lambda k: ED_PACKS[k]["name"])
             if newpk != plan.get("pack"):
                 plan["pack"] = newpk
                 st.rerun()
             _hopts = ["팩 기본", "고딕 (Pretendard)", "명조 (Noto Serif KR)"]
             _hcur = {"sans": 1, "serif": 2}.get(plan.get("head"), 0)
-            _hsel = st.radio("한글 제목 서체", _hopts, index=_hcur, horizontal=True, key="ed_head_rd",
+            _hsel = _adv.radio("한글 제목 서체", _hopts, index=_hcur, horizontal=True, key="ed_head_rd",
                              help="본문·버튼은 항상 Pretendard입니다. 명조는 큰 제목에만 들어가요.")
             _hval = {1: "sans", 2: "serif"}.get(_hopts.index(_hsel))
             if _hval != plan.get("head"):
                 plan["head"] = _hval
                 st.rerun()
-            deco = st.checkbox("섹션 장식 (아웃라인 영문 · 컨셉 모티프 그래픽)", value=plan.get("deco", False), key="ed_deco_ck")
+            deco = _adv.checkbox("섹션 장식 (아웃라인 영문 · 컨셉 모티프 그래픽)", value=plan.get("deco", False), key="ed_deco_ck")
             if deco != plan.get("deco", False):
                 plan["deco"] = deco
                 st.rerun()
