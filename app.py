@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v25] Pro 화면 정리 — 예전 테마 작업은 마이맥 테마로 자동 전환, 'KV 이미지형' 히어로(문구 위치·초점·강사 사진 선택), 올린 이미지에 맞춘 히어로 자동 추천, 배경 위 글자 가독성·배경 있는 사진 가장자리 처리, 단계 내비·이모지 없는 화면, 실무 적용 안내 · 결과물 쓰는 법
 [v24] 🛠 PR 페이지 빌더 Pro(단계별) — 6단계 작업 화면(설정→자료→구조→디자인·문구→검수→출력), 상단 고정 바(자동 저장·실행 취소/다시 실행·PC/태블릿/모바일·SB·HTML), 자료함, 목적별 추천 구성, 드래그 순서, 히어로 썸네일 8종·실제 비교, 문구별 AI 후보·잠금, 섹션별 톤/크기/정렬/이미지, 브랜드 컬러, 자동 검수, 프로젝트 저장·버전 · API 키는 ⚙️ 설정으로 분리
 [v23] ✨ 시안형: MM 디자인 시스템 6종(실제 대성마이맥 강좌 페이지 문법 — 키비주얼 히어로·프레임 로고·누끼 사진, 가운데 2줄 제목, 표형 커리큘럼, 가격 바 구매 박스, 플로팅 배너)이 기본 · 강좌명 말장난 문구 차단 · 마이맥 카피 문법 · 고급 스타일 옵션 접기
 [v22] ✨ 시안형: NX 디자인 시스템 4종(스위스 타이포·호라이즌 글로우·페이퍼 매거진·벤토 컬러) — 상위 웹사이트 패턴(대형 활자, 글래스 내비, 벤토 그리드, 스티키 스크롤, 인덱스 리스트, 아치 프레임, 키워드 궤도)
@@ -6869,7 +6870,19 @@ _MM_CTX = {"label": ""}
 
 def _mm_fit(text, width_px, max_px, min_px=40):
     """글자 폭 추정으로 한 줄에 들어가는 글자 크기 (한글 1em · 영문 0.64em)"""
-    em = sum(1.0 if "\uac00" <= ch <= "\ud7a3" else (0.32 if ch in " ,.·'" else 0.66) for ch in str(text or "")) or 1
+    def _w(ch):
+        if "\uac00" <= ch <= "\ud7a3":
+            return 1.0
+        if ch in " ,.·'":
+            return 0.32
+        if ch in "-–":
+            return 0.42
+        if ch.isupper():
+            return 0.76
+        if ch.isdigit():
+            return 0.66
+        return 0.58
+    em = sum(_w(ch) for ch in str(text or "")) or 1
     return int(max(min_px, min(max_px, width_px / em)))
 
 def _mm_e(t) -> str:
@@ -7493,10 +7506,12 @@ MM_HERO_LABELS.update({
     "kv_book": "교재 중심 키비주얼형", "kv_type": "전면 배경 + 대형 타이포형", "kv_duo": "강사 · 교재 분리 배치형",
     "kv_stack": "상하 2단 분할형", "kv_immersive": "이미지 몰입형 (영상 버튼)",
 })
-MM_HERO_ORDER = ["kv_photo", "kv_split", "kv_logo", "kv_book", "kv_type", "kv_duo", "kv_stack", "kv_immersive"]
+MM_HERO_ORDER = ["kv_image", "kv_photo", "kv_split", "kv_logo", "kv_book", "kv_type", "kv_duo", "kv_stack", "kv_immersive"]
 # 필요한 이미지: photo=강사 누끼, book=교재 표지, bg=배경(또는 강사 사진)
 MM_HERO_NEEDS = {"kv_photo": {"photo"}, "kv_split": set(), "kv_logo": set(), "kv_book": {"book"}, "kv_type": set(),
-                 "kv_duo": {"photo", "book"}, "kv_stack": set(), "kv_immersive": {"bg"}}
+                 "kv_duo": {"photo", "book"}, "kv_stack": set(), "kv_immersive": {"bg"}, "kv_image": {"bg"}}
+MM_HERO_LABELS["kv_image"] = "KV 이미지형"
+MM_HERO_DESC_KV = "완성된 KV 이미지(일러스트·캐릭터 포함)를 그대로 살리고, 문구는 비어 있는 쪽에 — KV가 있으면 1순위"
 MM_HERO_DESC = {
     "kv_photo": "강사 누끼를 가운데 크게, 강좌명을 양옆에 — 강사 브랜딩·런칭",
     "kv_split": "왼쪽에 액자 로고와 슬로건, 오른쪽에 강사(또는 교재) — 가장 무난한 기본형",
@@ -7507,6 +7522,7 @@ MM_HERO_DESC = {
     "kv_stack": "위는 키비주얼, 아래는 정보 띠 — 정보가 많은 런칭",
     "kv_immersive": "배경 이미지를 화면 가득, OT 버튼 — 영상·이미지가 좋을 때",
 }
+MM_HERO_DESC["kv_image"] = MM_HERO_DESC_KV
 for _t in MM_THEMES.values():
     _t["heroes"] = list(dict.fromkeys(_t["heroes"] + MM_HERO_ORDER))
 MM_THEMES["mm_midnight"]["name"] = "프리미엄 나이트 — 퍼플 키비주얼"
@@ -7532,6 +7548,21 @@ def _mm_hero(b, x):
     subj, inst, tgt = x.get("subject", ""), x.get("inst", ""), x.get("target", "")
     year = str(get_season().get("year", ""))
     top = kicker or " · ".join(t for t in (f"{year} 수능", subj, inst and inst + " 선생님") if t)
+    if v == "kv_image" and not bg:
+        v = "kv_book" if books else "kv_type"
+    if v == "kv_image":
+        pos = b.get("text_pos") if b.get("text_pos") in ("left", "right", "center", "bottom") else "left"
+        focus = b.get("focus") if b.get("focus") in ("left", "center", "right") else "center"
+        with_ph = bool(b.get("with_photo")) and bool(photo)
+        fs = _mm_fit(wm, 520 if pos in ("left", "right") else 900, 112)
+        head = "<br>".join(_mm_rich(t) for t in (slogan or ([kicker] if kicker else [])))
+        return (f'<section class="mm-hero mm-kvx tp-{pos}{" wph" if with_ph else ""}"><div class="mm-kvx-img" style="background-image:url(\'{bg}\');background-position:{focus} center"></div>'
+                f'<i class="mm-kvx-scrim" aria-hidden="true"></i><div class="mm-kvx-in"><div class="mm-kvx-t">'
+                f'<p class="mm-kvx-top">{_mm_rich(top)}</p><h1 class="mm-logo" style="font-size:clamp(40px,{fs / 14.4:.1f}vw,{fs}px)">{_mm_e(wm)}</h1>'
+                + (f'<p class="mm-script">{_mm_e(en)}</p>' if en else "")
+                + (f'<p class="mm-kvx-h">{head}</p>' if head else "")
+                + f'<p class="mm-hero-sub">{_mm_rich(sub)}</p>{_mm_btns(x, pos == "center")}</div></div>'
+                + (f'<img class="mm-kvx-ph" src="{photo}" alt="{_mm_e(inst)}">' if with_ph else "") + '</section>')
     if v == "kv_logo":
         return _mm_hero_base(dict(b, variant="kv_split"), dict(x, photo="", books=[]))
     if v == "kv_book" and not books:
@@ -7685,6 +7716,39 @@ MM_CSS_EXT = r"""
 .mm-kvi-act{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .mm-play{display:inline-flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:800;margin-top:34px}
 .mm-play i{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+/* [v25] KV 이미지형 */
+.mm-kvx{min-height:780px;display:flex;align-items:stretch;color:var(--hon)}
+.mm-kvx-img{position:absolute;inset:0;z-index:-2;background-size:cover;background-repeat:no-repeat}
+.mm-kvx-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.tp-left .mm-kvx-scrim{background:linear-gradient(90deg,color-mix(in srgb,var(--k1) 90%,transparent) 0%,color-mix(in srgb,var(--k1) 62%,transparent) 34%,transparent 64%)}
+.tp-right .mm-kvx-scrim{background:linear-gradient(270deg,color-mix(in srgb,var(--k1) 90%,transparent) 0%,color-mix(in srgb,var(--k1) 62%,transparent) 34%,transparent 64%)}
+.tp-center .mm-kvx-scrim{background:radial-gradient(ellipse 52% 48% at 50% 50%,color-mix(in srgb,var(--k1) 72%,transparent),transparent 78%),color-mix(in srgb,var(--k1) 22%,transparent)}
+.tp-bottom .mm-kvx-scrim{background:linear-gradient(0deg,color-mix(in srgb,var(--k1) 94%,transparent) 0%,color-mix(in srgb,var(--k1) 60%,transparent) 34%,transparent 62%)}
+.mm-kvx-in{position:relative;z-index:2;width:100%;max-width:1200px;margin:0 auto;padding:90px 40px;display:flex}
+.tp-left .mm-kvx-in{align-items:center;justify-content:flex-start}.tp-right .mm-kvx-in{align-items:center;justify-content:flex-end}
+.tp-center .mm-kvx-in{align-items:center;justify-content:center;text-align:center}.tp-bottom .mm-kvx-in{align-items:flex-end;justify-content:flex-start}
+.mm-kvx-t{max-width:540px}.tp-center .mm-kvx-t{max-width:820px}.tp-bottom .mm-kvx-t{max-width:760px}
+.tp-center .mm-hero-sub{margin-left:auto;margin-right:auto}
+.mm-kvx-top{font-size:15px;font-weight:600;letter-spacing:.02em;margin:0 0 16px;color:color-mix(in srgb,var(--hon) 85%,transparent)}
+.mm-kvx-h{font-size:clamp(24px,2.6vw,36px);font-weight:800;line-height:1.38;letter-spacing:-.04em;margin:24px 0 0}
+.mm-kvx-h em{font-style:normal;color:var(--hl)}
+.mm-kvx-t>*{text-shadow:0 2px 22px color-mix(in srgb,var(--k1) 70%,transparent)}
+.mm-kvx-ph{position:absolute;bottom:0;right:5%;height:88%;max-width:36%;object-fit:contain;object-position:bottom;z-index:1;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent 99%);mask-image:linear-gradient(180deg,#000 75%,transparent 99%)}
+.tp-right .mm-kvx-ph{right:auto;left:5%}
+/* [v25] 배경 이미지 위 글자 가독성 · 배경 있는 강사 사진 좌우 페이드 · 워드마크 줄바꿈 금지 */
+.mm-kvimg:after{background:color-mix(in srgb,var(--k1) 46%,transparent)!important}
+.mm-kvimg~div *,.mm-kvimg~p,.mm-kvimg~div{text-shadow:0 2px 20px color-mix(in srgb,var(--k1) 65%,transparent)}
+.mm-logo{white-space:nowrap}
+#dm-promo-wrap.ph-box .mm-ph,#dm-promo-wrap.ph-box .mm-kvd-ph,#dm-promo-wrap.ph-box .mm-kvk-ph,#dm-promo-wrap.ph-box .mm-kvx-ph,#dm-promo-wrap.ph-box .mm-cred-ph img,#dm-promo-wrap.ph-box .mm-kvi.pho .mm-kvi-img{
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 99%);-webkit-mask-composite:source-in;
+ mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 99%);mask-composite:intersect}
+@media(max-width:900px){
+ .mm-kvx{flex-direction:column;min-height:0;background:var(--k1)}
+ .mm-kvx-img{position:relative;inset:auto;z-index:0;height:62vw;background-size:cover}
+ .mm-kvx-scrim{top:auto;bottom:auto;height:62vw;background:linear-gradient(0deg,var(--k1) 0%,transparent 40%)!important}
+ .mm-kvx-in{padding:10px 20px 70px;justify-content:center!important;text-align:center}.mm-kvx-t{max-width:none}.mm-kvx .mm-btns{justify-content:center}.mm-kvx .mm-hero-sub{margin:16px auto 0}
+ .mm-kvx-ph{display:none}
+}
 /* [v24] 섹션 추가 */
 .mm-faqs{max-width:860px;margin:0 auto;text-align:left;display:grid;gap:10px}
 .mm-faq{border:1px solid #E5E7EB;border-radius:14px;background:#fff;overflow:hidden}
@@ -8020,7 +8084,8 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
              + "})();</script>")
     prog = '<div class="ed-prog"><i></i></div>'
     _auto_notice = "" if any(b.get("type") == "notice" for b in blocks) else ed_r_notice(x)
-    inner = f'<div id="{ED_WRAP_ID}">{prog}{"".join(secs)}{_auto_notice}{mcta}{mm_float(x) if _mm else ""}</div>{fx_js}'
+    _phbox = ' class="ph-box"' if str(x.get("photo") or "").startswith("data:image/jpeg") else ""
+    inner = f'<div id="{ED_WRAP_ID}"{_phbox}>{prog}{"".join(secs)}{_auto_notice}{mcta}{mm_float(x) if _mm else ""}</div>{fx_js}'
     if fragment:
         out = ("<!-- ▼ 대성마이맥 PR 페이지 본문 시작 — 이 블록 전체를 에디터의 HTML(소스) 모드에 붙여넣으세요 -->\n"
                + _ed_font_links(pk) + f"\n<style>{css}</style>\n" + inner + "\n<!-- ▲ PR 페이지 본문 끝 -->")
@@ -9357,7 +9422,7 @@ except Exception:
     _sort_items = None
 
 ST_STEPS = ["01 프로젝트 설정", "02 이미지 · 자료", "03 페이지 구조", "04 디자인 · 문구", "05 검수", "06 출력"]
-ST_TABS = ["🖼 히어로 디자인", "🎨 테마", "✏️ 섹션 편집"]
+ST_TABS = ["히어로", "테마", "섹션 편집"]
 
 # 섹션 라이브러리: 키 → (이름, 블록 type, 설명)
 ST_LIBRARY = {
@@ -9415,11 +9480,11 @@ ST_PURPOSE_NEED = {   # 목적별 필수 섹션(라이브러리 키)
 
 ST_ASSET_KINDS = {
     "person": ("강사 누끼", "메인 히어로 · 강사 이력 · 마지막 CTA", True),
-    "bg": ("히어로 배경", "메인 히어로 배경 · 이미지 몰입형 히어로 · 마지막 CTA 배경", False),
+    "bg": ("KV · 배경 이미지", "완성된 KV(일러스트·캐릭터 포함)도 그대로 — 'KV 이미지형' 히어로 · 마지막 CTA 배경", False),
     "book": ("교재 표지", "교재 소개 · 구매 박스 · 교재 중심 히어로", True),
     "book_detail": ("교재 상세", "교재 구성 · 교재 소개 섹션 아래 이미지", False),
-    "lecture": ("강의 · 수업 이미지", "강좌 핵심 특징 · 커리큘럼 · 강의 철학 섹션 아래 이미지", False),
-    "etc": ("기타 참고 이미지", "원하는 섹션 아래 이미지 띠", False),
+    "lecture": ("수업 이미지", "강좌 핵심 특징 · 커리큘럼 · 강의 철학 섹션 아래 이미지", False),
+    "etc": ("기타 이미지", "원하는 섹션 아래 이미지 띠", False),
 }
 ST_ASSET_FOR_TYPE = {"hero": ("person", "bg", "book"), "credentials": ("person",), "closing": ("person", "bg"),
                      "lineup": ("book", "book_detail"), "pass_box": ("book",), "combo": ("book_detail", "book", "etc")}
@@ -9922,6 +9987,61 @@ def st_field_cands(plan: dict, i: int, k: str) -> list:
     return out[:3]
 
 # ── 검수 ──────────────────────────────────────────────────
+ST_LEGACY_THEME_MAP = {"gold_night": "mm_forest", "mono_editorial": "mm_bright", "neon_dusk": "mm_midnight", "bright_studio": "mm_bright",
+                       "nx_swiss": "mm_bright", "nx_horizon": "mm_midnight", "nx_paper": "mm_forest", "nx_bento": "mm_bright"}
+
+def st_hero_reco(x: dict) -> list:
+    """가진 이미지에 맞는 히어로 순서 (앞쪽일수록 추천)"""
+    S = st.session_state
+    bg = bool((x.get("imgs") or {}).get("hero_bg"))
+    ph = str(x.get("photo") or "")
+    cut = ph.startswith("data:image/png")
+    bk = bool(x.get("books"))
+    book_page = str(S.get("st_purpose") or "").startswith("교재")
+    order = []
+    if bg:
+        order.append("kv_image")
+    if bk and book_page:
+        order.append("kv_book")
+    if ph and bk:
+        order.append("kv_duo")
+    if ph:
+        order += ["kv_photo", "kv_split"] if cut else ["kv_split", "kv_stack"]
+    if bk:
+        order.append("kv_book")
+    order += ["kv_logo", "kv_type", "kv_stack", "kv_split", "kv_photo", "kv_duo", "kv_immersive"]
+    out = []
+    for v in order:
+        if v not in out:
+            out.append(v)
+    return out
+
+def st_hero_usable(v: str, x: dict) -> bool:
+    have = {"photo": bool(x.get("photo")), "book": bool(x.get("books")), "bg": bool((x.get("imgs") or {}).get("hero_bg"))}
+    if v == "kv_immersive":
+        have["bg"] = have["bg"] or have["photo"]
+    return all(have[r] for r in MM_HERO_NEEDS.get(v, set()))
+
+def st_normalize_plan(plan: dict, x: dict) -> bool:
+    """예전 테마(시안형·NX) 작업을 마이맥 테마로 바꾸고, 이미지가 바뀌면 히어로를 다시 추천. 바뀌었으면 True"""
+    changed = False
+    if plan.get("theme") not in MM_THEMES or plan.get("pack") != plan.get("theme"):
+        t = ST_LEGACY_THEME_MAP.get(plan.get("theme"), "mm_ocean")
+        plan["theme"] = plan["pack"] = t
+        plan["_converted"] = True
+        changed = True
+    hb = next((b for b in plan.get("blocks") or [] if b.get("type") == "hero"), None)
+    if hb is not None:
+        sig = "".join("1" if c else "0" for c in ((x.get("imgs") or {}).get("hero_bg"), x.get("photo"), x.get("books")))
+        if hb.get("variant") not in MM_HERO_ORDER or (sig != plan.get("_asset_sig") and not plan.get("_hero_manual")):
+            nv = st_hero_reco(x)[0]
+            if hb.get("variant") != nv:
+                hb["variant"] = nv
+                changed = True
+        if plan.get("_asset_sig") != sig:
+            plan["_asset_sig"] = sig
+    return changed
+
 def _st_contrast(a: str, b: str = "#FFFFFF") -> float:
     la, lb = _hex_luminance(a), _hex_luminance(b)
     hi, lo = max(la, lb), min(la, lb)
@@ -10066,7 +10186,7 @@ def st_show_preview(html: str, device: str, height: int = 880):
 def st_hero_compare_html(plan: dict, x: dict) -> str:
     """히어로 8종을 실제 렌더링으로 한 번에 비교 (같은 사진·문구)"""
     hero = next((b for b in plan["blocks"] if b.get("type") == "hero"), {"type": "hero"})
-    blocks = [dict(hero, variant=v, hidden=False) for v in MM_HERO_ORDER]
+    blocks = [dict(hero, variant=v, hidden=False) for v in MM_HERO_ORDER if st_hero_usable(v, x)]
     p2 = dict(plan, blocks=blocks, sb=False, fx=False)
     if p2.get("theme") not in MM_THEMES:
         p2["theme"] = p2["pack"] = "mm_ocean"
@@ -10076,7 +10196,7 @@ def st_hero_compare_html(plan: dict, x: dict) -> str:
         h = h.replace(ph, "about:blank#ph")
         h = h.replace("</body>", "<script>var P=" + json.dumps(ph) + ";document.querySelectorAll('img').forEach(function(i){if(i.getAttribute('src')=='about:blank#ph')i.src=P});"
                       "document.querySelectorAll('[style*=\"about:blank#ph\"]').forEach(function(e){e.style.backgroundImage='url('+P+')'});</script></body>")
-    labels = "".join(f"#dm-promo-wrap>div:nth-of-type({k + 2})::before{{content:'{MM_HERO_LABELS[v]}'}}" for k, v in enumerate(MM_HERO_ORDER))
+    labels = "".join(f"#dm-promo-wrap>div:nth-of-type({k + 2})::before{{content:'{MM_HERO_LABELS[b['variant']]}'}}" for k, b in enumerate(blocks))
     css = ("<style>#dm-promo-wrap{display:grid!important;grid-template-columns:1fr 1fr;gap:14px;padding:14px;background:#E9ECF1}"
            "#dm-promo-wrap>.ed-prog,#dm-promo-wrap>nav,.mm-tabs,.ed-notice,.ed-mcta,.mm-float{display:none!important}"
            "#dm-promo-wrap>div{zoom:.4;border-radius:30px;overflow:hidden;position:relative;background:#fff}"
@@ -10094,6 +10214,9 @@ def st_hero_svg(v: str, tk: dict) -> str:
     line = lambda x_, y_, w, h=4, c="#fff", o=.85: f'<rect x="{x_}" y="{y_}" width="{w}" height="{h}" rx="2" fill="{c}" opacity="{o}"/>'
     btn = lambda x_, y_: f'<rect x="{x_}" y="{y_}" width="22" height="7" rx="3.5" fill="none" stroke="#fff" stroke-width=".8"/><rect x="{x_ + 25}" y="{y_}" width="22" height="7" rx="3.5" fill="{acc}"/>'
     body = {
+        "kv_image": '<rect width="200" height="120" rx="10" fill="#6d86a8" opacity=".5"/><circle cx="132" cy="58" r="26" fill="#f2c94c" opacity=".9"/><path d="M96 92 Q132 70 176 88 L176 120 L96 120 Z" fill="#dfe8f3" opacity=".7"/>'
+                    + f'<rect width="110" height="120" rx="10" fill="url(#gkx)"/><defs><linearGradient id="gkx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{k1}"/><stop offset="1" stop-color="{k1}" stop-opacity="0"/></linearGradient></defs>'
+                    + line(14, 30, 64, 11) + line(14, 48, 52, 5, hl, .9) + line(14, 60, 44, 3) + btn(14, 76),
         "kv_photo": line(64, 12, 72, 2, "#fff", .6) + line(18, 48, 52, 12, "#fff", .95) + line(132, 48, 50, 12, "#fff", .95) + person(100, 1.25) + line(26, 66, 40, 3, acc, .9) + btn(20, 78),
         "kv_split": f'<rect x="16" y="20" width="62" height="40" fill="none" stroke="{acc}" stroke-width="2.5"/>' + line(22, 28, 44, 8) + line(22, 42, 34, 8) + line(16, 68, 50, 4) + line(16, 76, 40, 4) + btn(16, 90) + person(150, 1.25),
         "kv_logo": f'<rect x="66" y="16" width="68" height="46" fill="none" stroke="{acc}" stroke-width="2.5"/>' + line(74, 26, 50, 8) + line(78, 40, 42, 8) + line(76, 72, 48, 4) + line(84, 80, 32, 4) + btn(76, 94),
@@ -10149,12 +10272,12 @@ def _st_topbar(plan, x, html_export_fn, sb_fn):
     with c[0]:
         st_text("프로젝트명", "st_name", label_visibility="collapsed", placeholder="프로젝트명 (예: 2028 PUSH-UP 교재 판매)")
     if S._st_save_err:
-        c[1].markdown(f"<span style='color:#c2410c;font-size:12.5px'>⚠️ 자동 저장 실패 — 파일로 저장하세요</span>", unsafe_allow_html=True)
+        c[1].markdown("<span class='savest err'>자동 저장 실패 · 파일로 저장하세요</span>", unsafe_allow_html=True)
     else:
-        c[1].markdown(f"<span style='color:#16a34a;font-size:12.5px'>{'● 자동 저장됨 ' + S._st_saved_at if S._st_saved_at else '○ 아직 저장 전'}</span>", unsafe_allow_html=True)
-    if c[2].button("↶", help="실행 취소", use_container_width=True, disabled=S._st_hi <= 0, key="st_undo_b"):
+        c[1].markdown(f"<span class='savest'>{'저장됨 ' + S._st_saved_at if S._st_saved_at else '저장 전'}</span>", unsafe_allow_html=True)
+    if c[2].button(" ", help="실행 취소", use_container_width=True, disabled=S._st_hi <= 0, key="st_undo_b", icon=":material/undo:"):
         st_undo(); st.rerun()
-    if c[3].button("↷", help="다시 실행", use_container_width=True, disabled=S._st_hi >= len(S._st_hist) - 1, key="st_redo_b"):
+    if c[3].button(" ", help="다시 실행", use_container_width=True, disabled=S._st_hi >= len(S._st_hist) - 1, key="st_redo_b", icon=":material/redo:"):
         st_redo(); st.rerun()
     dv = c[4].segmented_control("화면", ["PC", "태블릿", "모바일"], default=S.st_device, key=_wk("device"), label_visibility="collapsed") if hasattr(st, "segmented_control") \
         else c[4].radio("화면", ["PC", "태블릿", "모바일"], index=["PC", "태블릿", "모바일"].index(S.st_device), horizontal=True, key=_wk("device"), label_visibility="collapsed")
@@ -10169,15 +10292,15 @@ def _st_topbar(plan, x, html_export_fn, sb_fn):
     else:
         c[5].button("SB 출력", disabled=True, use_container_width=True, key="st_top_sb_d")
         c[6].button("HTML 내보내기", disabled=True, use_container_width=True, key="st_top_html_d")
-    with c[7].popover("📁 프로젝트", use_container_width=True):
+    with c[7].popover("프로젝트", use_container_width=True, icon=":material/folder_open:"):
         _st_project_menu()
 
 def _st_project_menu():
     S = st.session_state
     st.markdown("**프로젝트**")
-    if st.button("＋ 새 프로젝트", use_container_width=True, key="st_newp"):
+    if st.button("새 프로젝트", use_container_width=True, key="st_newp"):
         st_new_project(); st.rerun()
-    st.download_button("⬇️ 프로젝트 파일 저장 (.json · 이미지 포함)", json.dumps(st_project_dict(), ensure_ascii=False).encode("utf-8"),
+    st.download_button("프로젝트 파일로 저장 (.json · 이미지 포함)", json.dumps(st_project_dict(), ensure_ascii=False).encode("utf-8"),
                        file_name=f"{S.st_name or S.ed_label or '프로젝트'}.json", mime="application/json", use_container_width=True, key="st_dlp")
     up = st.file_uploader("프로젝트 파일 불러오기 (예전 시안형 .json도 가능)", type=["json"], key=_wk("projup"))
     if up is not None and S.get("_st_loaded_sig") != up.name + str(up.size):
@@ -10204,7 +10327,7 @@ def _st_project_menu():
                     st.error(f"열기 실패: {e}")
     st.markdown("**버전**")
     vn = st.text_input("버전 이름", key=_wk("vname"), placeholder="예: 1차 시안 (팀장 검토 전)", label_visibility="collapsed")
-    if st.button("📌 지금 상태를 버전으로 저장", use_container_width=True, key="st_savever"):
+    if st.button("지금 상태를 버전으로 저장", use_container_width=True, key="st_savever"):
         st_save_version(vn); st.toast("버전을 저장했어요"); st.rerun()
     for k in range(len(S.st_versions) - 1, -1, -1):
         v = S.st_versions[k]
@@ -10213,29 +10336,38 @@ def _st_project_menu():
         if cB.button("복원", key=f"st_rv_{k}", use_container_width=True):
             st_restore_version(k); st.rerun()
 
+def st_step_done(plan) -> list:
+    S = st.session_state
+    req = all(str(S.get(k) or "").strip() for k in ("ed_inst", "ed_label", "ed_subject"))
+    blob = json.dumps((plan or {}).get("blocks") or [], ensure_ascii=False)
+    return [req, bool(S.st_assets), bool(plan), bool(plan) and not ST_PH_RE.search(blob), bool(plan) and S.get("_st_err_n", 1) == 0, False]
+
 def _st_left(plan):
     S = st.session_state
-    st.markdown("##### 작업 단계")
     cur = ST_STEPS.index(S.st_step) if S.st_step in ST_STEPS else 0
-    stp = st.radio("작업 단계", ST_STEPS, index=cur, key=_wk("step"), label_visibility="collapsed")
-    if stp != S.st_step:
-        S.st_step = stp
-        st.rerun()
+    done = st_step_done(plan)
+    st.markdown("<div class='navhd'>작업 단계</div>", unsafe_allow_html=True)
+    for n, nm in enumerate(ST_STEPS):
+        no, title = nm.split(" ", 1)
+        mark = "  ✓" if done[n] and n != cur else ""
+        if st.button(f"{no}   {title}{mark}", key=f"st_nav_{n}", use_container_width=True, type="primary" if n == cur else "secondary",
+                     disabled=(n > 0 and not plan)):
+            _st_goto(step=n); st.rerun()
     if not plan:
         return
-    st.markdown("##### 섹션")
-    st.caption("이름을 누르면 편집 · 👁 표시/숨김")
+    st.markdown("<div class='navhd' style='margin-top:18px'>섹션</div>", unsafe_allow_html=True)
     for i, b in enumerate(plan["blocks"]):
         hid = bool(b.get("hidden"))
         nm = st_block_name(b)
         draft = any(_st_is_placeholder(v) for v in b.values()) or b.get("_draft")
         c1, c2 = st.columns([4.2, 1])
-        lab = f"{i + 1:02d} {nm}" + (" ·임시" if draft and not hid else "")
+        lab = f"{i + 1:02d}  {nm}" + ("  · 작성 전" if draft and not hid else "")
         if c1.button(lab, key=f"st_selb_{i}", use_container_width=True, type="primary" if i == S.st_sel else "secondary",
                      help="숨김 상태" if hid else None):
             _st_goto(step=3, tab=0 if b.get("type") == "hero" else 2, sel=i); st.rerun()
         if b.get("type") != "hero":
-            if c2.button("🙈" if hid else "👁", key=f"st_hid_{i}", use_container_width=True, help="페이지에 넣기" if hid else "페이지에서 빼기"):
+            if c2.button(" ", key=f"st_hid_{i}", use_container_width=True, help="페이지에 넣기" if hid else "페이지에서 빼기",
+                         icon=":material/visibility_off:" if hid else ":material/visibility:"):
                 b["hidden"] = not hid; st.rerun()
     _st_sorter(plan, compact=True)
 
@@ -10252,7 +10384,7 @@ def _st_sorter(plan, compact=False):
     rest = list(range(1, len(blocks)))
     labels = [f"{i + 1:02d}  {st_block_name(blocks[i])}{'  (숨김)' if blocks[i].get('hidden') else ''}" for i in rest]
     if _sort_items is not None:
-        with st.expander("↕ 드래그로 순서 바꾸기", expanded=not compact):
+        with st.expander("순서 바꾸기 (드래그)", expanded=not compact):
             sig = _hashlib.md5("|".join(labels).encode()).hexdigest()[:8]
             new = _sort_items(labels, direction="vertical", key=f"st_sort_{'L' if compact else 'M'}_{sig}_{S._st_rev}",
                               custom_style=".sortable-item{font-size:13px;padding:6px 10px;margin:3px 0;border-radius:8px;background:#fff;border:1px solid #e3e6ec;color:#111}"
@@ -10266,7 +10398,7 @@ def _st_sorter(plan, compact=False):
                 S._st_rev += 1
                 st.rerun()
     else:
-        with st.expander("↕ 순서 바꾸기", expanded=not compact):
+        with st.expander("순서 바꾸기", expanded=not compact):
             st.caption("드래그 기능은 requirements.txt에 streamlit-sortables를 추가하면 켜져요. 지금은 선택한 섹션을 위·아래로 옮깁니다.")
             i = S.st_sel
             cA, cB = st.columns(2)
@@ -10275,10 +10407,22 @@ def _st_sorter(plan, compact=False):
             if cB.button("▼ 아래로", key=f"st_mvdn_{compact}", use_container_width=True, disabled=i == 0 or i >= len(blocks) - 1):
                 blocks[i + 1], blocks[i] = blocks[i], blocks[i + 1]; S.st_sel += 1; st.rerun()
 
+ST_GUIDE_MD = """
+1. **강좌 정보** — 강사명·과목·강좌명·목적을 넣고 *이 정보로 페이지 구성 만들기*
+2. **이미지** — 강사 누끼(PNG), KV 이미지, 교재 표지를 올리면 어울리는 히어로가 자동으로 골라져요. KV가 있으면 *KV 이미지형*이 1순위예요.
+3. **문구** — *AI로 빈 섹션 채우기* 후, 섹션 편집에서 직접 고치거나 후보 3개 중 고르고, 확정한 문구는 잠가 두세요. (API 키가 없으면 직접 입력)
+4. **검수** — 오류 0개가 될 때까지 *수정*을 눌러 고쳐요.
+5. **출력** — *SB 시트*는 기획 SB 초안, *CMS 코드*는 퍼블리셔 전달용, *미리보기 HTML*은 카톡·메일 공유용이에요.
+"""
+
+def _st_head(eyebrow: str, title: str, desc: str = ""):
+    st.markdown(f"<div class='stphd'><div class='stp-eb'>{eyebrow}</div><div class='stp-t'>{title}</div>" + (f"<div class='stp-d'>{desc}</div>" if desc else "") + "</div>", unsafe_allow_html=True)
+
 def _st_step1(plan):
     S = st.session_state
-    st.markdown("#### STEP 01 · 프로젝트 기본 설정")
-    st.caption("필수 정보만 넣으면 목적에 맞는 섹션 구성이 바로 만들어져요. 가운데에 미리보기가 나타납니다.")
+    _st_head("STEP 01", "프로젝트 설정", "필수 정보를 넣으면 목적에 맞는 섹션 구성이 만들어지고, 가운데에 미리보기가 나타나요.")
+    with st.expander("처음 쓰신다면 — 실무 적용 순서", expanded=not plan):
+        st.markdown(ST_GUIDE_MD)
     c1, c2 = st.columns(2)
     with c1:
         st_text("강사명 *", "ed_inst", placeholder="예: 고연승")
@@ -10336,20 +10480,19 @@ def _st_step1(plan):
         st_text("유의사항 (한 줄에 하나)", "ed_notice", area=True, height=80)
     if not plan:
         ok = all(str(S.get(k) or "").strip() for k in ("ed_inst", "ed_label", "ed_subject"))
-        if st.button("➡️ 이 정보로 페이지 구성 만들기", type="primary", use_container_width=True, disabled=not ok, key="st_mk"):
+        if st.button("이 정보로 페이지 구성 만들기", type="primary", use_container_width=True, disabled=not ok, key="st_mk"):
             p = st_skeleton(S.st_purpose); p["_purpose"] = S.st_purpose
             S.ed_plan = p; S.st_sel = 0
             _st_goto(step=1); st.rerun()
         if not ok:
             st.caption("강사명 · 과목 · 강좌명을 넣으면 눌러져요.")
     else:
-        if st.button("다음: 이미지 · 자료 →", use_container_width=True, key="st_n1"):
+        if st.button("다음 단계: 이미지 · 자료", use_container_width=True, key="st_n1"):
             _st_goto(step=1); st.rerun()
 
 def _st_step2(plan):
     S = st.session_state
-    st.markdown("#### STEP 02 · 이미지 · 자료")
-    st.caption("파일을 끌어다 놓으면 올라가요. 강사 사진은 원본 그대로 쓰고, AI가 얼굴·교재 표지를 바꾸지 않아요.")
+    _st_head("STEP 02", "이미지 · 자료", "끌어다 놓으면 올라가요. 강사 사진·교재 표지는 원본 그대로 쓰고, 이미지 위에 글자를 만들지 않아요.")
     kinds = list(ST_ASSET_KINDS)
     kd = st.radio("올릴 자료 종류", kinds, horizontal=True, format_func=lambda k: ST_ASSET_KINDS[k][0], key=_wk("akind"))
     st.caption(f"쓰이는 곳: {ST_ASSET_KINDS[kd][1]}" + (" · 배경을 지운 누끼 PNG 권장" if kd == "person" else " · 16:9 가로 이미지 권장" if kd == "bg" else ""))
@@ -10409,17 +10552,17 @@ def _st_step2(plan):
     st.markdown("**영상 · 후기 자료**")
     st_text("OT 영상 링크 (유튜브)", "ed_video", placeholder="https://youtu.be/...")
     st_text("실제 수강후기 ('강좌 | 이름 | 후기' 한 줄씩 · 원문 그대로 표시)", "ed_reviews", area=True, height=90)
-    with st.expander("🎨 AI로 배경 이미지 만들기 (사람·글자 없는 배경만)", expanded=False):
+    with st.expander("AI로 배경 이미지 만들기 (사람·글자 없는 배경만)", expanded=False):
         prov = {"gemini": "Gemini", "openai": "OpenAI", "manual": "프롬프트만 복사"}
         S.ed_img_provider = st.radio("생성 방식", list(prov), index=list(prov).index(S.ed_img_provider) if S.ed_img_provider in prov else 0,
                                      horizontal=True, format_func=lambda k: prov[k], key=_wk("prov"))
         if not S.ed_img_prompts and plan:
             S.ed_img_prompts = img_prompts_template(plan)
         S.ed_img_prompts["hero_bg"] = st.text_area("히어로 배경 프롬프트", (S.ed_img_prompts or {}).get("hero_bg", ""), height=90, key=_wk("ip_bg"))
-        if plan and st_has_ai() and st.button("✍️ 컨셉으로 프롬프트 자동 작성", key="st_ipauto"):
+        if plan and st_has_ai() and st.button("컨셉으로 프롬프트 자동 작성", key="st_ipauto"):
             with st.spinner("작성 중..."):
                 S.ed_img_prompts = img_prompts_auto(plan); S._st_rev += 1; st.rerun()
-        if S.ed_img_provider != "manual" and st.button("⚡ 배경 생성 → 자료함에 추가", key="st_igen", type="primary"):
+        if S.ed_img_provider != "manual" and st.button("배경 생성해서 자료함에 추가", key="st_igen", type="primary"):
             with st.spinner("생성 중... (20~60초)"):
                 try:
                     uri = img_generate(S.ed_img_provider, S.ed_img_prompts["hero_bg"], "hero_bg")
@@ -10430,7 +10573,7 @@ def _st_step2(plan):
                 except Exception as e:
                     st.error(f"생성 실패: {e}")
         st.caption("API 키는 왼쪽 사이드바 ⚙️ 설정에서 넣어요. 키가 없으면 프롬프트를 복사해 Gemini·ChatGPT 앱에서 만든 뒤 위에서 '히어로 배경'으로 올리세요.")
-    if plan and st.button("다음: 페이지 구조 →", use_container_width=True, key="st_n2"):
+    if plan and st.button("다음 단계: 페이지 구조", use_container_width=True, key="st_n2"):
         _st_goto(step=2); st.rerun()
 
 def _st_section_actions(plan, i, where="s3"):
@@ -10439,14 +10582,14 @@ def _st_section_actions(plan, i, where="s3"):
     is_hero = b.get("type") == "hero"
     r1, r2 = st.columns(2), st.columns(2)
     c = [r1[0], r1[1], r2[0], r2[1]]
-    if c[0].button("🙈 숨김" if not b.get("hidden") else "👁 표시", key=f"{where}_h_{i}", use_container_width=True, disabled=is_hero):
+    if c[0].button("숨기기" if not b.get("hidden") else "다시 표시", key=f"{where}_h_{i}", use_container_width=True, disabled=is_hero):
         b["hidden"] = not b.get("hidden"); st.rerun()
-    if c[1].button("⧉ 복제", key=f"{where}_c_{i}", use_container_width=True, disabled=is_hero):
+    if c[1].button("복제", key=f"{where}_c_{i}", use_container_width=True, disabled=is_hero):
         nb = _copy.deepcopy(b); nb.pop("_alts", None)
         plan["blocks"].insert(i + 1, nb); S.st_sel = i + 1; S._st_rev += 1; st.rerun()
-    if c[2].button("🗑 삭제", key=f"{where}_d_{i}", use_container_width=True, disabled=is_hero):
+    if c[2].button("삭제", key=f"{where}_d_{i}", use_container_width=True, disabled=is_hero):
         plan["blocks"].pop(i); S.st_sel = max(0, min(i, len(plan["blocks"]) - 1)); S._st_rev += 1; st.rerun()
-    if c[3].button("↻ 이 섹션 다시 생성", key=f"{where}_r_{i}", use_container_width=True, disabled=not st_has_ai() or b.get("type") in ED_AUTO_BLOCKS,
+    if c[3].button("이 섹션 다시 생성", key=f"{where}_r_{i}", use_container_width=True, disabled=not st_has_ai() or b.get("type") in ED_AUTO_BLOCKS,
                    help="이 섹션만 AI로 다시 씁니다 (🔒 잠근 문구는 유지)" if st_has_ai() else "⚙️ 설정에서 API 키를 넣으면 사용할 수 있어요"):
         with st.spinner("이 섹션을 다시 쓰는 중..."):
             try:
@@ -10456,17 +10599,16 @@ def _st_section_actions(plan, i, where="s3"):
 
 def _st_step3(plan):
     S = st.session_state
-    st.markdown("#### STEP 03 · 페이지 콘텐츠 구조")
-    st.caption(f"목적: **{S.st_purpose}** — 추천 구성을 바탕으로 섹션을 더하고 빼고, 순서를 바꾸세요.")
+    _st_head("STEP 03", "페이지 구조", f"{S.st_purpose} 추천 구성에서 섹션을 더하고 빼고, 순서를 바꾸세요.")
     c1, c2 = st.columns(2)
-    if c1.button("✨ AI로 빈 섹션 채우기", type="primary", use_container_width=True, disabled=not st_has_ai(), key="st_fill",
+    if c1.button("AI로 빈 섹션 채우기", type="primary", use_container_width=True, disabled=not st_has_ai(), key="st_fill",
                  help="[ ] 자리표시가 있는 섹션만 씁니다" if st_has_ai() else "⚙️ 설정에서 Groq API 키를 넣으면 사용할 수 있어요"):
         with st.spinner("목적과 기획 정보에 맞춰 섹션 문구를 쓰는 중... (1~2분)"):
             try:
                 S.ed_plan = st_ai_fill(plan, only_draft=True); S._st_rev += 1; st.rerun()
             except Exception as e:
                 st.error(f"생성 실패: {e}")
-    if c2.button("↻ 전체 다시 쓰기", use_container_width=True, disabled=not st_has_ai(), key="st_fill_all",
+    if c2.button("전체 다시 쓰기", use_container_width=True, disabled=not st_has_ai(), key="st_fill_all",
                  help="모든 섹션을 다시 씁니다. 🔒 잠근 문구·고른 히어로·테마·이미지는 그대로예요."):
         with st.spinner("전체 문구를 다시 쓰는 중... (1~3분)"):
             try:
@@ -10485,7 +10627,7 @@ def _st_step3(plan):
         sel = st.selectbox("섹션 라이브러리", libk, key=_wk("lib"), label_visibility="collapsed",
                            format_func=lambda k: f"{ST_LIBRARY[k][0]} — {ST_LIBRARY[k][2]}")
     miss = needs.get(ST_LIBRARY[sel][1], "")
-    if cB.button("＋ 추가", use_container_width=True, key="st_add"):
+    if cB.button("추가", use_container_width=True, key="st_add"):
         nb = st_block_template(sel)
         pos = next((n for n, b in enumerate(plan["blocks"]) if b.get("type") in ("closing", "notice")), len(plan["blocks"]))
         plan["blocks"].insert(pos, nb); S.st_sel = pos; S._st_rev += 1; st.rerun()
@@ -10497,7 +10639,7 @@ def _st_step3(plan):
         b = plan["blocks"][S.st_sel]
         st.markdown(f"**선택한 섹션 · {S.st_sel + 1:02d} {st_block_name(b)}**")
         _st_section_actions(plan, S.st_sel, "s3")
-        if st.button("✏️ 이 섹션 문구 편집하러 가기", use_container_width=True, key="st_goedit"):
+        if st.button("이 섹션 편집하기", use_container_width=True, key="st_goedit"):
             _st_goto(step=3, tab=0 if b.get("type") == "hero" else 2); st.rerun()
 
 def _st_hero_tab(plan, x):
@@ -10506,32 +10648,45 @@ def _st_hero_tab(plan, x):
     if hero_i is None:
         st.warning("히어로 섹션이 없어요."); return
     hb = plan["blocks"][hero_i]
-    if plan.get("theme") not in MM_THEMES:
-        st.info("지금 테마는 예전 테마라 히어로를 아래 목록에서 골라요. 썸네일 8종은 ◆ 마이맥 테마에서 쓸 수 있어요.")
-        opts = ED_THEMES.get(plan.get("theme"), {}).get("heroes") or list(ED_HERO_VARIANTS)
-        v = st.selectbox("히어로 레이아웃", opts, index=opts.index(hb.get("variant")) if hb.get("variant") in opts else 0,
-                         format_func=lambda o: ED_HERO_VARIANTS.get(o, o), key=_wk("hv_legacy"))
-        if v != hb.get("variant"):
-            hb["variant"] = v; st.rerun()
-        return
-    tk = MM_THEMES[plan["theme"]]["tk"]
-    have = {"photo": bool(x.get("photo")), "book": bool(x.get("books")), "bg": bool((x.get("imgs") or {}).get("hero_bg") or x.get("photo"))}
-    st.caption("카드를 고르면 미리보기에 바로 반영돼요. 필요한 이미지가 없으면 비슷한 형태로 대신 보여줘요.")
+    tk = MM_THEMES[plan.get("theme") if plan.get("theme") in MM_THEMES else "mm_ocean"]["tk"]
+    reco = st_hero_reco(x)
+    usable = [v for v in reco if st_hero_usable(v, x)]
+    locked = [v for v in MM_HERO_ORDER if v not in usable]
+    st.caption("올린 이미지에 맞는 형태부터 보여줘요. 고르면 바로 반영되고, 이미지를 바꿔도 직접 고른 형태는 유지돼요.")
     cols = st.columns(2)
-    for n, v in enumerate(MM_HERO_ORDER):
+    for n, v in enumerate(usable + locked):
+        ok = v in usable
         with cols[n % 2]:
             cur = hb.get("variant") == v
-            st.markdown(f"<div style='border-radius:12px;padding:4px;{'outline:3px solid #2E6BFF' if cur else 'outline:1px solid #E3E6EC'}'>{st_hero_svg(v, tk)}</div>", unsafe_allow_html=True)
-            lack = [{"photo": "강사 누끼", "book": "교재 표지", "bg": "배경 이미지"}[r] for r in MM_HERO_NEEDS[v] if not have[r]]
-            st.markdown(f"<div style='font-size:13px;margin-top:6px'><b>{MM_HERO_LABELS[v]}</b></div>"
-                        f"<div style='font-size:11.5px;color:#6b7280;line-height:1.45;min-height:34px'>{MM_HERO_DESC[v]}"
-                        + (f"<br><span style='color:#c2410c'>필요: {', '.join(lack)}</span>" if lack else "") + "</div>", unsafe_allow_html=True)
-            if st.button("✓ 적용됨" if cur else "적용", key=f"st_hero_{v}", use_container_width=True, type="primary" if cur else "secondary", disabled=cur):
-                hb["variant"] = v; S.st_sel = hero_i; st.rerun()
-    if st.button("🔍 실제 모습으로 8종 비교 (가운데 화면)", use_container_width=True, key="st_cmp"):
+            badge = "추천" if ok and v in usable[:2] else ""
+            st.markdown(f"<div class='hcard{' on' if cur else ''}{' off' if not ok else ''}'>{st_hero_svg(v, tk)}"
+                        f"<div class='hcard-t'><b>{MM_HERO_LABELS[v]}</b>{f'<span>{badge}</span>' if badge else ''}</div>"
+                        f"<p>{MM_HERO_DESC[v]}</p>"
+                        + ("" if ok else "<p class='need'>필요: " + ", ".join({"photo": "강사 누끼", "book": "교재 표지", "bg": "KV·배경 이미지"}[r] for r in MM_HERO_NEEDS[v]) + "</p>")
+                        + "</div>", unsafe_allow_html=True)
+            if st.button("적용됨" if cur else "적용", key=f"st_hero_{v}", use_container_width=True, type="primary" if cur else "secondary", disabled=cur or not ok):
+                hb["variant"] = v; plan["_hero_manual"] = True; S.st_sel = hero_i; st.rerun()
+    if st.button("실제 모습으로 비교하기", key="st_cmp", use_container_width=True, icon=":material/compare:"):
         S._st_compare = True; st.rerun()
-    st.markdown("---")
-    st.markdown("**히어로 문구**")
+    v = hb.get("variant")
+    if v in ("kv_image", "kv_immersive"):
+        st.markdown("<div class='subhd'>KV 배치</div>", unsafe_allow_html=True)
+        if v == "kv_image":
+            pos_opts = {"left": "왼쪽", "center": "가운데", "right": "오른쪽", "bottom": "아래"}
+            pv = st.segmented_control("문구 위치", list(pos_opts), default=hb.get("text_pos") or "left", format_func=lambda o: pos_opts[o], key=_wk("kv_pos"))
+            if pv and pv != (hb.get("text_pos") or "left"):
+                hb["text_pos"] = pv; st.rerun()
+            st.caption("KV의 주인공(캐릭터·사물)과 겹치지 않는 쪽을 고르세요. 모바일에서는 이미지 아래로 문구가 내려가요.")
+        fo = {"left": "왼쪽", "center": "가운데", "right": "오른쪽"}
+        fv = st.segmented_control("이미지 초점", list(fo), default=hb.get("focus") or "center", format_func=lambda o: fo[o], key=_wk("kv_focus"))
+        if fv and fv != (hb.get("focus") or "center"):
+            hb["focus"] = fv; st.rerun()
+        if v == "kv_image" and x.get("photo"):
+            wp = st.toggle("강사 사진도 함께 넣기", value=bool(hb.get("with_photo")), key=_wk("kv_wph"),
+                           help="KV에 이미 인물·캐릭터가 크게 있으면 끄는 걸 권해요")
+            if wp != bool(hb.get("with_photo")):
+                hb["with_photo"] = wp; st.rerun()
+    st.markdown("<div class='subhd'>히어로 문구</div>", unsafe_allow_html=True)
     _st_block_editor(plan, hero_i)
 
 def _st_theme_tab(plan):
@@ -10550,7 +10705,7 @@ def _st_theme_tab(plan):
                     if b.get("type") == "hero" and hv not in MM_THEMES[k]["heroes"]:
                         b["variant"] = ST_PURPOSE_HERO.get(S.st_purpose, "kv_split")
                 st.rerun()
-    st.markdown("**브랜드 컬러 중심**")
+    st.markdown("<div class='subhd'>브랜드 컬러</div>", unsafe_allow_html=True)
     on = st.checkbox("포인트 색을 브랜드 컬러로 바꾸기 (버튼·강조·빛 번짐)", value=bool(plan.get("brand")), key=_wk("brand_on"))
     if on:
         col = st.color_picker("브랜드 컬러", plan.get("brand") or "#2E5BFF", key=_wk("brand"))
@@ -10560,16 +10715,7 @@ def _st_theme_tab(plan):
             st.caption(f"⚠️ 이 색 위의 흰 글자 대비가 {_st_contrast(col):.1f}:1로 낮아요. 버튼에는 더 진한 톤이 자동으로 쓰여요.")
     elif plan.get("brand"):
         plan.pop("brand", None); st.rerun()
-    with st.expander("고급 디자인 설정", expanded=False):
-        th_keys = [k for k in ED_THEMES if k not in MM_THEMES]
-        o = st.selectbox("다른 테마 (★ 에디토리얼 · 예전 테마)", [""] + th_keys, key=_wk("legacy_th"),
-                         format_func=lambda k: ED_THEMES[k]["name"] if k else "— 선택 안 함 —")
-        if o:
-            plan["theme"] = o; plan["pack"] = ED_THEMES[o]["pack"]; S["_ed_theme_cur"] = o
-            for b in plan["blocks"]:
-                if b.get("type") == "hero":
-                    b["variant"] = None
-            plan["blocks"] = _ed_freshen(plan["blocks"]); S._st_rev += 1; st.rerun()
+    with st.expander("고급 설정", expanded=False):
         fx = st.toggle("스크롤 효과 (떠오르기 · 숫자 카운트)", value=plan.get("fx", True), key=_wk("fx"))
         if fx != plan.get("fx", True):
             plan["fx"] = fx; st.rerun()
@@ -10633,10 +10779,10 @@ def _st_block_editor(plan, i):
             nv = (st.text_area(lab, v, key=_wk(f"f_{i}_{k}_{fv}"), height=80) if len(v) > 38 or k in ("body",)
                   else st.text_input(lab, v, key=_wk(f"f_{i}_{k}_{fv}")))
             h2, h3, _h4 = st.columns([1.1, 1.5, 1.4], vertical_alignment="center")
-            lk = h2.toggle("🔒 잠금", value=k in locks, key=_wk(f"lk_{i}_{k}_{fv}"), help="잠그면 AI 다시 쓰기에서 이 문구를 바꾸지 않아요")
+            lk = h2.toggle("잠금", value=k in locks, key=_wk(f"lk_{i}_{k}_{fv}"), help="잠그면 AI 다시 쓰기에서 이 문구를 바꾸지 않아요")
             if lk != (k in locks):
                 (locks.append(k) if lk else locks.remove(k)); st.rerun()
-            if k != "nav" and h3.button("✨ AI 후보 3개", key=_wk(f"cd_{i}_{k}_{fv}"), use_container_width=True, disabled=not st_has_ai(),
+            if k != "nav" and h3.button("AI 후보 3개", key=_wk(f"cd_{i}_{k}_{fv}"), use_container_width=True, disabled=not st_has_ai(),
                                         help=None if st_has_ai() else "⚙️ 설정에서 API 키를 넣으면 사용할 수 있어요"):
                 with st.spinner("후보를 쓰는 중..."):
                     try:
@@ -10722,9 +10868,9 @@ def _st_design_box(plan, i):
 
 def _st_step4(plan, x):
     S = st.session_state
-    st.markdown("#### STEP 04 · 디자인 · 문구 편집")
+    _st_head("STEP 04", "디자인 · 문구")
     cur = ST_TABS.index(S.st_tab) if S.st_tab in ST_TABS else 0
-    tab = st.radio("편집 메뉴", ST_TABS, index=cur, horizontal=True, key=_wk("tab"), label_visibility="collapsed")
+    tab = st.segmented_control("편집 메뉴", ST_TABS, default=ST_TABS[cur], key=_wk("tab"), label_visibility="collapsed") or ST_TABS[cur]
     if tab != S.st_tab:
         S.st_tab = tab; st.rerun()
     if tab == ST_TABS[0]:
@@ -10744,9 +10890,10 @@ def _st_step4(plan, x):
 
 def _st_step5(plan, x):
     S = st.session_state
-    st.markdown("#### STEP 05 · 검수")
+    _st_head("STEP 05", "검수", "출력 전에 빈 문구, 자리표시, 이미지, 링크, 근거 없는 숫자를 확인해요.")
     items = st_check(plan, x)
     n_e = sum(1 for r in items if r["lvl"] == "❌"); n_w = sum(1 for r in items if r["lvl"] == "⚠️"); n_i = len(items) - n_e - n_w
+    S["_st_err_n"] = n_e
     c = st.columns(3)
     c[0].metric("오류", n_e); c[1].metric("확인 필요", n_w); c[2].metric("참고", n_i)
     if not items:
@@ -10765,31 +10912,43 @@ def _st_step5(plan, x):
                 tab = 0
             _st_goto(step=r["step"], tab=tab, sel=sel); st.rerun()
 
+ST_OUTPUT_MD = """
+| 파일 | 이렇게 써요 |
+|---|---|
+| **SB 시트** | 섹션 번호(S01…)와 레이아웃 이름이 붙은 시안 — 기획 SB 초안, 디자이너에게 구성 설명 |
+| **문구 원고** | 섹션별 확정 문구 — 가격·날짜·수치 최종 확인, 강사 검토 |
+| **미리보기 HTML** | 이미지까지 한 파일 — 카톡·메일로 시안 공유 |
+| **CMS 삽입용 코드** | 사이트 에디터 HTML 모드에 붙여넣는 본문 — 퍼블리셔 전달 (이미지는 자리표시 → 실제 주소로 교체) |
+| **전달 패키지** | 위 파일 + 이미지 원본 + 적용 안내를 한 번에 |
+| **프로젝트 파일** | 다음에 불러와서 이어서 편집 |
+"""
+
 def _st_step6(plan, x):
     S = st.session_state
-    st.markdown("#### STEP 06 · 출력")
+    _st_head("STEP 06", "출력")
     items = st_check(plan, x)
     n_e = sum(1 for r in items if r["lvl"] == "❌")
     if n_e:
         st.warning(f"검수 오류가 {n_e}개 남아 있어요. 그래도 출력할 수 있지만, STEP 05에서 먼저 확인하는 걸 권해요.")
+    st.markdown(ST_OUTPUT_MD)
     fn = re.sub(r"[\\/:*?\"<>|]", "_", S.st_name or S.ed_label or "PR")
     sbp = dict(plan, sb=True)
-    st.download_button("🧩 SB 시트 (섹션 번호 · 레이아웃 이름 · 빈 자리 표시)", ed_build_html(sbp, x, export=True).encode("utf-8"),
+    st.download_button("SB 시트 (.html)", ed_build_html(sbp, x, export=True).encode("utf-8"),
                        file_name=f"{fn}_SB.html", mime="text/html", use_container_width=True, type="primary", key="st_o_sb")
-    st.download_button("📝 문구 원고 (.md · 섹션별 문구 전체)", ed_copy_md(plan, x).encode("utf-8"), file_name=f"{fn}_문구원고.md",
+    st.download_button("문구 원고 (.md)", ed_copy_md(plan, x).encode("utf-8"), file_name=f"{fn}_문구원고.md",
                        mime="text/markdown", use_container_width=True, key="st_o_md")
-    st.download_button("⬇️ 미리보기 HTML (이미지 포함 · 공유용)", ed_build_html(plan, x, export=True).encode("utf-8"),
+    st.download_button("미리보기 HTML", ed_build_html(plan, x, export=True).encode("utf-8"),
                        file_name=f"{fn}_미리보기.html", mime="text/html", use_container_width=True, key="st_o_html")
-    st.download_button("📋 CMS 삽입용 코드 (본문만 · 이미지 자리표시)", ed_build_html(plan, x, export=True, img_mode="placeholder", fragment=True).encode("utf-8"),
+    st.download_button("CMS 삽입용 코드 (.txt)", ed_build_html(plan, x, export=True, img_mode="placeholder", fragment=True).encode("utf-8"),
                        file_name=f"{fn}_CMS삽입용.txt", mime="text/plain", use_container_width=True, key="st_o_cms")
-    st.download_button("📦 전체 작업 전달 패키지 (.zip)", ed_package_zip(plan, x), file_name=f"{fn}_전달패키지.zip",
+    st.download_button("전달 패키지 (.zip)", ed_package_zip(plan, x), file_name=f"{fn}_전달패키지.zip",
                        mime="application/zip", use_container_width=True, key="st_o_zip")
-    st.download_button("💾 프로젝트 파일 (.json · 다시 불러와 이어서 편집)", json.dumps(st_project_dict(), ensure_ascii=False).encode("utf-8"),
+    st.download_button("프로젝트 파일 (.json)", json.dumps(st_project_dict(), ensure_ascii=False).encode("utf-8"),
                        file_name=f"{fn}_프로젝트.json", mime="application/json", use_container_width=True, key="st_o_proj")
 
 def _st_settings_sidebar():
     S = st.session_state
-    with st.sidebar.expander("⚙️ 설정 (API 키 · 관리자)", expanded=False):
+    with st.sidebar.expander("설정 · API 키", expanded=False):
         k = st.text_input("Groq API 키", S.get("api_key", ""), type="password", key="st_api_in", placeholder="gsk_...",
                           help="AI 문구 생성에만 필요해요. 없어도 편집·미리보기·출력은 됩니다.")
         if k != S.get("api_key", ""):
@@ -10810,6 +10969,30 @@ def render_studio():
     st_sync_assets()
     st.markdown("""<style>
     .block-container{padding-top:1.4rem;padding-bottom:1rem;padding-left:1.6rem;padding-right:1.6rem;max-width:100%}
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+    .stApp p,.stApp label,.stApp input,.stApp textarea,.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5,.stApp li,.stApp td,.stApp th,.stApp button p,.stApp [data-baseweb="select"] div{font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif!important;letter-spacing:-.01em}
+    .stApp .stButton>button,.stApp [data-testid="stDownloadButton"]>button{font-size:14px!important;font-weight:600!important;transition:none!important}
+    div[data-baseweb="popover"],div[data-baseweb="popover"]>div,div[data-baseweb="popover"] ul{background-color:#fff!important;border-color:#e3e6ec!important}
+    div[data-baseweb="popover"] li{color:#1f2430!important;font-size:14px!important}
+    div[data-baseweb="popover"] li:hover,div[data-baseweb="popover"] li[aria-selected="true"]{background-color:#EEF2FF!important;color:#1D44E0!important}
+    .stphd{margin:2px 0 14px}.stphd .stp-eb{font:700 11.5px/1 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:.14em;color:#2E5BFF}
+    .stphd .stp-t{font:800 23px/1.3 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.035em;margin:6px 0 4px;color:#111827}
+    .stphd .stp-d{font:400 13.5px/1.55 'Pretendard Variable',Pretendard,sans-serif;color:#6b7280}
+    .navhd{font:700 11.5px Pretendard,sans-serif;letter-spacing:.12em;color:#9aa1ad;margin:4px 0 8px;text-transform:uppercase}
+    .subhd{font:700 14px Pretendard,sans-serif;color:#111827;margin:18px 0 8px}
+    .savest{font-size:12.5px;color:#16a34a}.savest.err{color:#c2410c}
+    .stApp [class*="st-key-st_nav_"] button{min-height:38px!important;justify-content:flex-start!important;padding:4px 12px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+    .stApp [class*="st-key-st_nav_"] button>div{justify-content:flex-start!important;width:100%}
+    .stApp [class*="st-key-st_nav_"] button p{font-size:14px!important;font-weight:600!important;white-space:pre;text-align:left}
+    .stApp [class*="st-key-st_nav_"] button[data-testid="stBaseButton-primary"]{background:#EEF2FF!important;color:#1D44E0!important;border:0!important}
+    .stApp [class*="st-key-st_nav_"] button[data-testid="stBaseButton-secondary"]{color:#4b5563!important;border:0!important}
+    .stApp [class*="st-key-st_nav_"] button[data-testid="stBaseButton-secondary"]:hover{background:#F4F5F8!important;color:#111827!important}
+    .stApp [class*="st-key-st_selb_"] button>div{justify-content:flex-start!important;width:100%}
+    .hcard{border:1px solid #E3E6EC;border-radius:14px;padding:6px 6px 8px;background:#fff}
+    .hcard.on{border:2px solid #2E5BFF;padding:5px 5px 7px}.hcard.off{opacity:.45}
+    .hcard-t{display:flex;align-items:center;gap:6px;margin:8px 4px 2px}.hcard-t b{font-size:13.5px;color:#111827}
+    .hcard-t span{font-size:11px;font-weight:700;color:#1D44E0;background:#EEF2FF;border-radius:99px;padding:2px 8px}
+    .hcard p{font-size:11.5px;color:#6b7280;line-height:1.45;margin:0 4px;min-height:34px}.hcard p.need{color:#c2410c;min-height:0}
     .stApp button{border-radius:10px!important}
     .stApp button[data-testid="stBaseButton-primary"]{background:#2E5BFF!important;border:1px solid #2E5BFF!important;color:#fff!important;box-shadow:none!important}
     .stApp button[data-testid="stBaseButton-secondary"],.stApp [data-testid="stDownloadButton"] button[data-testid="stBaseButton-secondary"]{background:#fff!important;color:#1f2430!important;border:1px solid #d9dde5!important;box-shadow:none!important}
@@ -10827,6 +11010,8 @@ def render_studio():
     if plan and S.st_sel >= len(plan["blocks"]):
         S.st_sel = 0
     x = _ed_ctx()
+    if plan and st_normalize_plan(plan, x) and plan.pop("_converted", False):
+        st.toast("예전 테마로 만든 작업이라 마이맥 테마로 바꿨어요. 히어로는 올린 이미지에 맞춰 다시 골랐어요.")
     # 상단 고정 바 — 내보내기는 누를 때 쓰일 데이터를 미리 만들어 둠
     _top_html = lambda: ed_build_html(S.ed_plan, _ed_ctx(), export=True).encode("utf-8")
     _top_sb = lambda: ed_build_html(dict(S.ed_plan, sb=True), _ed_ctx(), export=True).encode("utf-8")
@@ -10847,13 +11032,13 @@ def render_studio():
     with cols[ci]:
         if not plan:
             st.markdown("<div style='border:1px dashed #cfd5df;border-radius:16px;padding:60px 30px;text-align:center;color:#5b6474;margin-top:10px'>"
-                        "<div style='font-size:34px'>🎓</div><b style='font-size:18px;color:#111'>강사 PR 페이지 빌더</b><br><br>"
+                        "<b style='font-size:18px;color:#111'>강사 PR 페이지 빌더</b><br><br>"
                         "① 프로젝트 설정 → ② 이미지 → ③ 구조 → ④ 디자인·문구 → ⑤ 검수 → ⑥ 출력<br><br>"
                         "오른쪽에 강사명 · 과목 · 강좌명을 넣고<br><b>'이 정보로 페이지 구성 만들기'</b>를 누르면 여기에 미리보기가 나타나요.</div>", unsafe_allow_html=True)
         elif S._st_compare:
             cA, cB = st.columns([3, 1])
             cA.markdown("**히어로 8종 실제 비교** — 같은 사진·문구로 렌더링했어요. 마음에 드는 형태를 오른쪽 카드에서 '적용'하세요.")
-            if cB.button("✕ 비교 닫기", use_container_width=True, key="st_cmp_close"):
+            if cB.button("비교 닫기", use_container_width=True, key="st_cmp_close"):
                 S._st_compare = False; st.rerun()
             _st_iframe(st_hero_compare_html(plan, x), 900)
         else:
