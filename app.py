@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v26] 원클릭 전체 페이지 제작(목적 분석→섹션 선정·순서→테마→히어로→섹션별 레이아웃→문구→검수), 섹션별 레이아웃 변형 13종×2~3개 자동 배치(같은 모양·3단 카드 반복 방지, 밝음/어둠 리듬), 대비 자동 보정(테마 안전색 + 브라우저에서 글자별 실제 배경 검사·보정), 검수에 가독성·레이아웃 반복 항목
 [v25] Pro 화면 정리 — 예전 테마 작업은 마이맥 테마로 자동 전환, 'KV 이미지형' 히어로(문구 위치·초점·강사 사진 선택), 올린 이미지에 맞춘 히어로 자동 추천, 배경 위 글자 가독성·배경 있는 사진 가장자리 처리, 단계 내비·이모지 없는 화면, 실무 적용 안내 · 결과물 쓰는 법
 [v24] 🛠 PR 페이지 빌더 Pro(단계별) — 6단계 작업 화면(설정→자료→구조→디자인·문구→검수→출력), 상단 고정 바(자동 저장·실행 취소/다시 실행·PC/태블릿/모바일·SB·HTML), 자료함, 목적별 추천 구성, 드래그 순서, 히어로 썸네일 8종·실제 비교, 문구별 AI 후보·잠금, 섹션별 톤/크기/정렬/이미지, 브랜드 컬러, 자동 검수, 프로젝트 저장·버전 · API 키는 ⚙️ 설정으로 분리
 [v23] ✨ 시안형: MM 디자인 시스템 6종(실제 대성마이맥 강좌 페이지 문법 — 키비주얼 히어로·프레임 로고·누끼 사진, 가운데 2줄 제목, 표형 커리큘럼, 가격 바 구매 박스, 플로팅 배너)이 기본 · 강좌명 말장난 문구 차단 · 마이맥 카피 문법 · 고급 스타일 옵션 접기
@@ -7322,7 +7323,7 @@ mark{background:none;color:inherit;padding:0 .1em;box-shadow:inset 0 -.42em 0 co
 .mm-float span{display:block;width:100%;background:var(--hl);color:#111;font-weight:800;font-size:13px;padding:8px 0;border-radius:8px;margin-top:4px}
 @media(max-width:1480px){.mm-float{display:none}}
 /* 프롤로그 */
-.mm-serif{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(34px,4vw,54px);color:#fff;margin:0 0 26px;letter-spacing:-.01em}
+.mm-serif{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(34px,4vw,54px);color:var(--ink);margin:0 0 26px;letter-spacing:-.01em}
 .mm-serif.sm{font-family:var(--script);font-weight:400;font-size:40px;color:var(--acc);margin:0 0 6px}
 .mm-pro .mm-h{font-size:clamp(26px,3vw,38px)}
 .mm-pro-b{max-width:720px;margin:34px auto 0}
@@ -7374,7 +7375,7 @@ mark{background:none;color:inherit;padding:0 .1em;box-shadow:inset 0 -.42em 0 co
 .mm-bands{display:grid;gap:18px;max-width:900px;margin:0 auto}
 .mm-band{display:flex;justify-content:flex-start;padding:34px 60px;border-radius:999px;background:linear-gradient(90deg,var(--dk2),color-mix(in srgb,var(--dk2) 60%,transparent));margin-right:12%}
 .mm-band.r{justify-content:flex-end;margin:0 0 0 12%;background:linear-gradient(270deg,var(--dk2),color-mix(in srgb,var(--dk2) 60%,transparent));text-align:right}
-.mm-band small{display:block;font-size:15px;color:var(--sub);margin-bottom:6px}
+.mm-band small{display:block;font-size:15px;color:rgba(255,255,255,.86);margin-bottom:6px}
 .mm-band p{margin:0;font-weight:900;font-size:clamp(30px,3.6vw,46px);letter-spacing:-.03em;color:var(--hl)}
 /* 후기 */
 .mm-rvs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:left}
@@ -7429,7 +7430,7 @@ mark{background:none;color:inherit;padding:0 .1em;box-shadow:inset 0 -.42em 0 co
 .mm-evl span{background:#111;color:#fff;font-weight:800;font-size:14.5px;text-align:center;padding:10px;border-radius:8px}
 .mm-evl p{margin:0;font-size:16px;font-weight:600}
 /* 클로징 */
-.mm-close{min-height:600px;display:flex;align-items:center}
+.mm-close{min-height:600px;display:flex;align-items:center;background:linear-gradient(180deg,var(--k1),var(--k2))}
 .mm-close-in{position:relative;width:100%;max-width:1200px;margin:0 auto;padding:120px 32px;min-height:600px;display:flex;align-items:center}
 .mm-close:not(.ph) .mm-close-in{justify-content:center;text-align:center}
 .mm-close-t{position:relative;z-index:3;max-width:620px}
@@ -7789,6 +7790,523 @@ MM_CSS_EXT = r"""
 }
 """
 
+
+# ── [v26] 섹션별 레이아웃 변형 · 자동 배치 · 대비 자동 보정 ─────────────────────
+# 같은 카드가 반복되지 않게, 섹션 성격에 맞는 레이아웃을 여러 개 두고 페이지 흐름에 맞춰 자동으로 고른다.
+MM_LAYOUTS = {   # type → [(키, 이름, 모양)]  모양이 같은 섹션이 연달아 오지 않게 배치
+    "points": [("zigzag", "지그재그 (번호 · 키워드 강조)", "rows"), ("split", "2단 분할 (제목 고정 + 목록)", "split"), ("cards", "카드 (교육 철학형)", "card3")],
+    "three_col": [("rows", "번호 리스트 (큰 번호 · 가로 줄)", "rows"), ("feature", "대표 특징 강조 (1 + 나머지)", "bento"), ("bubble", "질문 → 답 카드", "card3")],
+    "cascade": [("versus", "대비형 (고민 ↔ 해결)", "split"), ("chat", "대화형 (말풍선)", "chat"), ("qa", "고민 카드 → 해결 카드", "card3")],
+    "flow": [("steps", "3단계 프로세스 (큰 번호 · 화살표)", "process"), ("timeline", "세로 타임라인", "timeline"), ("table", "표형 (단계 블록)", "table")],
+    "course_stages": [("roadmap", "로드맵 (단계 노드)", "roadmap"), ("table", "표형 커리큘럼", "table"), ("timeline", "세로 타임라인", "timeline")],
+    "target": [("checks", "체크 카드 2열", "grid2"), ("persona", "페르소나 (학생 상황 인용)", "persona"), ("list", "체크리스트 (한 줄씩 크게)", "list")],
+    "reviews": [("featured", "대표 후기 인용 + 목록", "quote"), ("carousel", "가로로 넘기는 후기", "carousel"), ("grid", "후기 그리드", "grid")],
+    "credentials": [("timeline", "경력 타임라인", "timeline"), ("profile", "프로필 + 이력 목록", "split")],
+    "lineup": [("feature", "대형 교재 이미지 + 상세 구성", "split"), ("shelf", "교재 진열", "shelf")],
+    "stats": [("grid", "숫자 강조 그리드", "grid"), ("bands", "가로 띠", "bands")],
+    "statement": [("mark", "형광펜 강조", "center"), ("big", "대형 문장 + 세로 바", "big")],
+    "prologue": [("center", "가운데 정렬 (서체 타이틀)", "center"), ("split", "2단 (제목 + 본문)", "split")],
+    "quote": [("center", "큰 따옴표 인용", "center"), ("split", "2단 인용", "split")],
+}
+MM_LAYOUT_NAME = {t: {k: n for k, n, _ in v} for t, v in MM_LAYOUTS.items()}
+MM_LAYOUT_SHAPE = {t: {k: s for k, _, s in v} for t, v in MM_LAYOUTS.items()}
+
+MM_TONE_TYPE = {"hero": "d", "statement": "l", "prologue": "d", "cascade": "t", "points": "d", "three_col": "l", "flow": "l", "course_stages": "l",
+                "target": "t", "reviews": "d", "credentials": "d", "stats": "d", "lineup": "l", "faq": "l", "pass_box": "t", "closing": "d", "notice": "d",
+                "video": "d", "index_tiles": "d", "manifesto": "d", "benefit": "d", "combo": "l", "letter": "t", "feature_stat": "t", "quote": "d", "marquee": "x"}
+MM_TONE_LAY = {("points", "zigzag"): "l", ("three_col", "rows"): "t", ("cascade", "versus"): "l", ("flow", "steps"): "d", ("course_stages", "roadmap"): "t",
+               ("target", "persona"): "d", ("target", "list"): "l", ("statement", "big"): "d", ("prologue", "split"): "l", ("quote", "split"): "t"}
+
+def mm_block_tone(b) -> str:
+    s_ = b.get("_style") or {}
+    if s_.get("tone") in ("light", "tint", "dark"):
+        return {"light": "l", "tint": "t", "dark": "d"}[s_["tone"]]
+    return MM_TONE_LAY.get((b.get("type"), b.get("mm_layout")), MM_TONE_TYPE.get(b.get("type"), "l"))
+
+def mm_balance_tones(blocks: list) -> list:
+    """어두운 섹션이 3번 연달아 나오거나 같은 밝은 배경이 붙지 않게, 자동으로 고른 섹션만 배경 톤을 조정"""
+    for b in blocks:
+        s_ = b.get("_style") or {}
+        if s_.get("auto"):
+            s_.pop("tone", None); s_.pop("auto", None)
+    hist = []
+    for b in blocks:
+        if b.get("hidden") or b.get("type") in ("marquee",):
+            continue
+        t = mm_block_tone(b)
+        s_ = b.get("_style") or {}
+        user = s_.get("tone") and not s_.get("auto")
+        if not user and b.get("type") not in ("hero", "closing", "notice", "pass_box"):
+            if t == "d" and hist[-2:] == ["d", "d"]:
+                b.setdefault("_style", {}).update(tone="tint" if (hist and hist[-1] != "t") else "light", auto=1); t = mm_block_tone(b)
+            elif t in ("l", "t") and hist and hist[-1] == t:
+                b.setdefault("_style", {}).update(tone="tint" if t == "l" else "light", auto=1); t = mm_block_tone(b)
+        hist.append(t)
+    return blocks
+
+def mm_assign_layouts(blocks: list, seed: int = None, keep_manual: bool = True, only_missing: bool = False) -> list:
+    """섹션 목적에 맞는 레이아웃을 고르되, 바로 앞 섹션과 같은 모양·3단 카드 반복을 피한다"""
+    rnd = random.Random(seed)
+    prev, card3, used = "hero", 0, set()
+    for b in blocks:
+        if b.get("hidden"):
+            continue
+        t = b.get("type")
+        opts = MM_LAYOUTS.get(t)
+        if not opts:
+            prev = t
+            continue
+        if ((keep_manual and b.get("_lay_manual")) or only_missing) and b.get("mm_layout") in MM_LAYOUT_NAME[t]:
+            prev = MM_LAYOUT_SHAPE[t][b["mm_layout"]]
+            card3 += prev == "card3"
+            continue
+        order = list(opts)
+        if len(order) > 2 and rnd.random() < .35:          # 매번 똑같지 않게 1·2순위를 가끔 바꿈
+            order[0], order[1] = order[1], order[0]
+        pick = None
+        for k, _, shp in order:
+            if shp == prev or (shp == "card3" and card3 >= 1) or (t, k) in used:
+                continue
+            pick = (k, shp); break
+        if not pick:
+            pick = next(((k, s) for k, _, s in order if s != prev), (order[0][0], order[0][2]))
+        b["mm_layout"] = pick[0]
+        used.add((t, pick[0]))
+        card3 += pick[1] == "card3"
+        prev = pick[1]
+    return mm_balance_tones(blocks)
+
+def _mm_lay(b, t, default):
+    v = b.get("mm_layout")
+    return v if v in MM_LAYOUT_NAME.get(t, {}) else default
+
+# ── 변형 렌더러 ──
+_mm_points_cards, _mm_three_bubble, _mm_cascade_qa = mm_points, mm_three_col, mm_cascade
+_mm_flow_table, _mm_course_table, _mm_target_checks = mm_flow, mm_course_stages, mm_target
+_mm_reviews_grid, _mm_cred_profile, _mm_lineup_shelf = mm_reviews, mm_credentials, mm_lineup
+_mm_stats_bands, _mm_stmt_mark, _mm_pro_center, _mm_quote_center = mm_stats, mm_statement, mm_prologue, mm_quote
+
+def _mm_kw(p):
+    return str(p.get("keyword", "")).strip("「」 ")
+
+def mm_points_v(b, x):
+    lay = _mm_lay(b, "points", "cards")
+    pts = [p for p in (b.get("points") or []) if isinstance(p, dict)][:5]
+    en = b.get("title_en") if b.get("title_en") and b.get("title_en") != b.get("title_ko") else ""
+    if lay == "cards" or not pts:
+        return _mm_points_cards(b, x)
+    if lay == "zigzag":
+        rows = "".join(f'<div class="mz-row{" r" if k % 2 else ""}"><div class="mz-n"><span>{k + 1:02d}</span><b>{_mm_e(_mm_kw(p) or p.get("label", ""))}</b></div>'
+                       f'<div class="mz-t"><h4>{_mm_rich(p.get("line", ""))}</h4><p>{_mm_rich(p.get("desc", ""))}</p></div></div>' for k, p in enumerate(pts))
+        return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{_mm_head(en or "Point", b.get("title_ko") or "기획 의도")}'
+                f'<div class="mz">{rows}</div></div></section>')
+    items = "".join(f'<li><span class="ms-no">{k + 1:02d}</span><div><em class="ms-kw">{_mm_e(_mm_kw(p))}</em><h4>{_mm_rich(p.get("line", ""))}</h4><p>{_mm_rich(p.get("desc", ""))}</p></div></li>'
+                    for k, p in enumerate(pts))
+    return (f'<section class="ed-sec mm-sec mm-dk2"><div class="ed-in ms"><div class="ms-l"><p class="mm-lab">{_mm_e(en or "Point")}</p>'
+            f'<h2 class="mm-h">{_mm_title(b.get("title_ko") or "기획 의도")}</h2></div><ol class="ms-r">{items}</ol></div></section>')
+
+def mm_three_col_v(b, x):
+    lay = _mm_lay(b, "three_col", "bubble")
+    items = [it for it in (b.get("items") or []) if isinstance(it, dict)][:5]
+    if lay == "bubble" or not items:
+        return _mm_three_bubble(b, x)
+    head = _mm_head(b.get("title_en") or "Features", b.get("title_ko", ""))
+    if lay == "rows":
+        rows = "".join(f'<div class="mr-row"><span class="mr-n">{_mm_e(it.get("no") or f"{k + 1:02d}")}</span><div class="mr-t"><h4>{_mm_rich(it.get("title", ""))}</h4>'
+                       f'<p>{_mm_rich(it.get("desc", ""))}</p></div>' + (f'<span class="mr-tag">{_mm_e(it.get("small"))}</span>' if it.get("small") else "") + '</div>'
+                       for k, it in enumerate(items))
+        return f'<section class="ed-sec mm-sec mm-tint"><div class="ed-in">{head}<div class="mr">{rows}</div></div></section>'
+    first, rest = items[0], items[1:]
+    side = "".join(f'<div class="mf-s"><span>{_mm_e(it.get("no") or f"{k + 2:02d}")}</span><div><h4>{_mm_rich(it.get("title", ""))}</h4><p>{_mm_rich(it.get("desc", ""))}</p></div></div>'
+                   for k, it in enumerate(rest))
+    return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{head}<div class="mf"><div class="mf-main">'
+            + (f'<small>{_mm_e(first.get("small"))}</small>' if first.get("small") else "")
+            + f'<span class="mf-no">{_mm_e(first.get("no") or "01")}</span><h3>{_mm_rich(first.get("title", ""))}</h3><p>{_mm_rich(first.get("desc", ""))}</p></div>'
+            f'<div class="mf-side">{side}</div></div></div></section>')
+
+def mm_cascade_v(b, x):
+    lay = _mm_lay(b, "cascade", "qa")
+    pairs = [p for p in (b.get("pairs") or []) if isinstance(p, dict)][:4]
+    if lay == "qa" or not pairs:
+        return _mm_cascade_qa(b, x)
+    head = _mm_head(b.get("pre") or "Q&A", b.get("title", ""))
+    if lay == "versus":
+        L = "".join(f'<li><i aria-hidden="true">?</i>{_mm_rich(p.get("worry", ""))}</li>' for p in pairs)
+        R = "".join(f'<li><i aria-hidden="true">✓</i><div>' + (f'<b>{_mm_e(p.get("tag"))}</b>' if p.get("tag") else "") + f'{_mm_rich(p.get("fix", ""))}</div></li>' for p in pairs)
+        return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{head}<div class="mv"><div class="mv-l"><p class="mv-h">이런 고민이라면</p><ul>{L}</ul></div>'
+                f'<i class="mv-ar" aria-hidden="true">→</i><div class="mv-r"><p class="mv-h">이렇게 해결합니다</p><ul>{R}</ul></div></div></div></section>')
+    rows = "".join(f'<div class="mc-q"><span>{_mm_rich(p.get("worry", ""))}</span></div><div class="mc-a"><span>'
+                   + (f'<b>{_mm_e(p.get("tag"))}</b>' if p.get("tag") else "") + f'{_mm_rich(p.get("fix", ""))}</span></div>' for p in pairs)
+    return f'<section class="ed-sec mm-sec mm-tint"><div class="ed-in">{head}<div class="mc">{rows}</div></div></section>'
+
+def mm_flow_v(b, x):
+    lay = _mm_lay(b, "flow", "table")
+    steps = [s_ for s_ in (b.get("steps") or []) if isinstance(s_, dict)][:5]
+    if lay == "table" or not steps:
+        return _mm_flow_table(b, x)
+    res = f'<p class="mm-res"><mark>{_mm_rich(b.get("result"))}</mark></p>' if b.get("result") else ""
+    if lay == "steps":
+        cells = "".join(f'<div class="mp-s"><span class="mp-n">{k + 1:02d}</span><h4>{_mm_rich(s_.get("label", ""))}</h4><p>{_mm_rich(s_.get("desc", ""))}</p></div>'
+                        + ('<i class="mp-ar" aria-hidden="true"></i>' if k < len(steps) - 1 else "") for k, s_ in enumerate(steps))
+        return (f'<section class="ed-sec mm-sec mm-dk"><div class="ed-in">{_mm_head("Process", b.get("title", ""))}'
+                f'<div class="mp n{len(steps)}">{cells}</div>{res}</div></section>')
+    nodes = "".join(f'<div class="mt-i{" r" if k % 2 else ""}"><span class="mt-dot">{k + 1}</span><div class="mt-c"><small>STEP {k + 1:02d}</small>'
+                    f'<h4>{_mm_rich(s_.get("label", ""))}</h4><p>{_mm_rich(s_.get("desc", ""))}</p></div></div>' for k, s_ in enumerate(steps))
+    return f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{_mm_head("Process", b.get("title", ""))}<div class="mt">{nodes}</div>{res}</div></section>'
+
+def mm_course_v(b, x):
+    lay = _mm_lay(b, "course_stages", "table")
+    stages = [s_ for s_ in (b.get("stages") or []) if isinstance(s_, dict)]
+    if lay == "table" or not stages:
+        return _mm_course_table(b, x)
+    head = _mm_head("Curriculum", b.get("title") or "MAIN 커리큘럼")
+    def items_html(stg):
+        return "".join(f'<div class="mrm-it">' + (f'<span class="mm-tag">{_mm_e(it.get("badge"))}</span>' if it.get("badge") else "")
+                       + f'<b>{_mm_e(it.get("name", ""))}</b>' + (f'<em>{_mm_rich(it.get("title"))}</em>' if it.get("title") else "")
+                       + (f'<p>{_mm_rich(it.get("desc"))}</p>' if it.get("desc") else "") + '</div>' for it in (stg.get("items") or []) if isinstance(it, dict))
+    if lay == "roadmap":
+        cols = "".join(f'<div class="mrm-c"><div class="mrm-node"><span>{k + 1:02d}</span></div><p class="mrm-l">{_mm_e(stg.get("label", ""))}</p>{items_html(stg)}</div>'
+                       for k, stg in enumerate(stages))
+        return f'<section class="ed-sec mm-sec mm-tint"><div class="ed-in">{head}<div class="mrm n{min(len(stages), 4)}">{cols}</div></div></section>'
+    nodes = "".join(f'<div class="mt-i"><span class="mt-dot">{k + 1}</span><div class="mt-c"><small>{_mm_e(stg.get("label", ""))}</small>{items_html(stg)}</div></div>'
+                    for k, stg in enumerate(stages))
+    return f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{head}<div class="mt left">{nodes}</div></div></section>'
+
+def mm_target_v(b, x):
+    lay = _mm_lay(b, "target", "checks")
+    checks = [(it.get("title", ""), it.get("desc", "")) if isinstance(it, dict) else (str(it), "") for it in (b.get("checks") or [])]
+    if lay == "checks" or not checks:
+        return _mm_target_checks(b, x)
+    head = _mm_head("For you", b.get("title") or "이런 학생에게 추천합니다", b.get("sub", ""))
+    if lay == "persona":
+        cards = "".join(f'<div class="mpe"><span class="mpe-av">{"ABCDEF"[k]}</span><p class="mpe-q">“{_mm_rich(t)}”</p>'
+                        + (f'<p class="mpe-a">{_mm_rich(d)}</p>' if d else "") + '</div>' for k, (t, d) in enumerate(checks[:6]))
+        return f'<section class="ed-sec mm-sec mm-dk2"><div class="ed-in">{head}<div class="mpes">{cards}</div></div></section>'
+    lis = "".join(f'<li><i aria-hidden="true">✓</i><div><b>{_mm_rich(t)}</b>' + (f'<span>{_mm_rich(d)}</span>' if d else "") + '</div></li>' for t, d in checks)
+    return f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{head}<ul class="mli">{lis}</ul></div></section>'
+
+def mm_reviews_v(b, x):
+    lay = _mm_lay(b, "reviews", "grid")
+    revs = x.get("reviews") or []
+    if lay == "grid" or not revs:
+        return _mm_reviews_grid(b, x)
+    head = _mm_head("Reviews", b.get("title") or "수많은 선택에는 이유가 있습니다", b.get("sub", ""))
+    card = lambda c, n, t: f'<figure class="mm-rv"><blockquote>{_mm_e(t)}</blockquote><figcaption>{_mm_e(n)}' + (f' · {_mm_e(c)}' if c else "") + '</figcaption></figure>'
+    if lay == "featured":
+        c0, n0, t0 = revs[0]
+        rest = "".join(card(*r) for r in revs[1:5])
+        return (f'<section class="ed-sec mm-sec mm-dk"><div class="ed-in">{head}<figure class="mq-big"><i aria-hidden="true">“</i><blockquote>{_mm_e(t0)}</blockquote>'
+                f'<figcaption>{_mm_e(n0)}' + (f' · {_mm_e(c0)}' if c0 else "") + f'</figcaption></figure>' + (f'<div class="mm-rvs n{min(len(revs) - 1, 4)}">{rest}</div>' if rest else "") + '</div></section>')
+    cards = "".join(card(*r) for r in revs[:10])
+    return (f'<section class="ed-sec mm-sec mm-dk"><div class="ed-in">{head}<div class="mca">{cards}</div>'
+            '<p class="mca-hint">옆으로 넘겨 보세요 →</p></div></section>')
+
+def mm_credentials_v(b, x):
+    lay = _mm_lay(b, "credentials", "profile")
+    items = x.get("career") or []
+    if lay == "profile" or not items:
+        return _mm_cred_profile(b, x)
+    ph = x.get("photo")
+    nodes = "".join(f'<li><span class="mct-dot"></span>{_mm_e(t)}</li>' for t in items)
+    return (f'<section class="ed-sec mm-sec mm-dk mm-cred{" ph" if ph else ""}"><div class="ed-in">'
+            + (f'<div class="mm-cred-ph"><img src="{ph}" alt=""></div>' if ph else "")
+            + f'<div class="mm-cred-t"><p class="mm-lab">Instructor</p><h2 class="mm-h">{_mm_title(b.get("title") or (x.get("inst", "") + " 선생님"))}</h2>'
+            + (f'<p class="mm-hs">{_mm_rich(b.get("sub"))}</p>' if b.get("sub") else "") + f'<ul class="mct">{nodes}</ul></div></div></section>')
+
+def mm_lineup_v(b, x):
+    lay = _mm_lay(b, "lineup", "shelf")
+    imgs = x.get("books") or []
+    books = [bk for bk in (b.get("books") or []) if isinstance(bk, dict)]
+    if lay == "shelf" or not imgs:
+        return _mm_lineup_shelf(b, x)
+    det = "".join(f'<div class="mlf-b"><b>{_mm_e(bk.get("name", ""))}</b><ul>' + "".join(f'<li>{_mm_e(t)}</li>' for t in (bk.get("items") or [])) + '</ul></div>' for bk in books)
+    st_ = "".join(f'<li><span>{_mm_e(s.get("no") or f"{k + 1:02d}")}</span><div><b>{_mm_e(s.get("name", ""))}</b><p>{_mm_rich(s.get("desc", ""))}</p></div></li>'
+                  for k, s in enumerate(b.get("structure") or []) if isinstance(s, dict))
+    thumbs = "".join(f'<img src="{s}" alt="">' for s in imgs[1:4])
+    return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{_mm_head(b.get("title_en") or "Textbook", b.get("title_ko", ""))}'
+            f'<div class="mlf"><div class="mlf-img"><img class="mlf-main" src="{imgs[0]}" alt="">' + (f'<div class="mlf-th">{thumbs}</div>' if thumbs else "") + '</div>'
+            f'<div class="mlf-t">{det}' + (f'<ol class="mlf-s">{st_}</ol>' if st_ else "") + '</div></div></div></section>')
+
+def mm_stats_v(b, x):
+    lay = _mm_lay(b, "stats", "bands")
+    rows = x.get("stats") or []
+    if lay == "bands" or not rows:
+        return _mm_stats_bands(b, x)
+    cells = "".join(f'<div class="msg-c"><p><b data-count="{_ehtml.escape(re.sub(r"[^0-9.]", "", r[0]) or r[0])}">{_mm_e(r[0])}</b><span>{_mm_e(r[1])}</span></p><small>{_mm_e(r[2])}</small></div>'
+                    for r in rows[:4])
+    return (f'<section class="ed-sec mm-sec mm-dk2"><div class="ed-in">{_mm_head("Record", b.get("title", ""), b.get("sub", ""))}'
+            f'<div class="msg n{min(len(rows), 4)}">{cells}</div></div></section>')
+
+def mm_statement_v(b, x):
+    if _mm_lay(b, "statement", "mark") == "mark":
+        return _mm_stmt_mark(b, x)
+    return (f'<section class="ed-sec mm-sec mm-dk mm-big"><div class="ed-in"><p class="mm-big-l">{_mm_rich(b.get("line", ""))}</p>'
+            + (f'<p class="mm-hs">{_mm_rich(b.get("sub"))}</p>' if b.get("sub") else "") + '</div></section>')
+
+def mm_prologue_v(b, x):
+    if _mm_lay(b, "prologue", "center") == "center":
+        return _mm_pro_center(b, x)
+    body = "".join(f'<p>{_mm_rich(t)}</p>' for t in (b.get("body") or []) if t)
+    return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in m2"><div class="m2-l"><p class="mm-lab">{_mm_e(b.get("script") or "Prologue")}</p>'
+            f'<h2 class="mm-h">{_mm_title(b.get("title", ""))}</h2>' + (f'<p class="mm-hs">{_mm_rich(b.get("sub"))}</p>' if b.get("sub") else "")
+            + f'</div><div class="m2-r">{body}' + (f'<p class="m2-c">{_mm_rich(b.get("closing"))}</p>' if b.get("closing") else "") + '</div></div></section>')
+
+def mm_quote_v(b, x):
+    if _mm_lay(b, "quote", "center") == "center":
+        return _mm_quote_center(b, x)
+    body = "".join(f'<p>{_mm_rich(t)}</p>' for t in (b.get("body") or []))
+    return (f'<section class="ed-sec mm-sec mm-tint"><div class="ed-in m2"><div class="m2-l"><i class="mm-qm" aria-hidden="true">“</i>'
+            f'<h2 class="mm-h">{_mm_title(b.get("title", ""))}</h2></div><div class="m2-r">'
+            + (f'<p class="m2-lead">{_mm_rich(b.get("lead"))}</p>' if b.get("lead") else "") + body
+            + (f'<p class="m2-c">{_mm_rich(b.get("closing"))}</p>' if b.get("closing") else "") + '</div></div></section>')
+
+MM_RENDERERS.update({"points": mm_points_v, "three_col": mm_three_col_v, "cascade": mm_cascade_v, "flow": mm_flow_v,
+                     "course_stages": mm_course_v, "target": mm_target_v, "reviews": mm_reviews_v, "credentials": mm_credentials_v,
+                     "lineup": mm_lineup_v, "stats": mm_stats_v, "statement": mm_statement_v, "prologue": mm_prologue_v, "quote": mm_quote_v})
+
+# ── 대비(가독성) 자동 보정: 테마 색을 실제 쓰이는 배경마다 계산해 4.5:1 이상으로 맞춘 '안전 색'을 만든다 ──
+def _cg_rgb(h):
+    h = str(h).lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    return tuple(int(h[k:k + 2], 16) for k in (0, 2, 4))
+
+def _cg_hex(c):
+    return "#" + "".join(f"{max(0, min(255, round(v))):02X}" for v in c)
+
+def _cg_mix(a, b, t):
+    a, b = _cg_rgb(a), _cg_rgb(b)
+    return _cg_hex(tuple(a[k] * (1 - t) + b[k] * t for k in range(3)))
+
+def cg_ratio(fg, bg) -> float:
+    la, lb = _hex_luminance(fg), _hex_luminance(bg)
+    return (max(la, lb) + .05) / (min(la, lb) + .05)
+
+def cg_fit(fg, bgs, target=4.5):
+    """fg를 bgs 모두에서 target 이상이 될 때까지 진하게(밝은 배경) 또는 밝게(어두운 배경) 조정"""
+    avg = sum(_hex_luminance(b) for b in bgs) / len(bgs)
+    toward = "#000000" if avg > .3 else "#FFFFFF"
+    c = fg
+    for k in range(21):
+        if min(cg_ratio(c, b) for b in bgs) >= target:
+            return c, k > 0
+        c = _cg_mix(fg, toward, (k + 1) * .05)
+    return toward, True
+
+def mm_safe_tokens(theme: str, brand: str = ""):
+    """(CSS 변수 문자열, 보고서 목록[(역할, 보정 전 대비, 보정 후 대비, 보정 여부)])"""
+    tk = dict(MM_THEMES[theme]["tk"])
+    if brand and re.fullmatch(r"#[0-9A-Fa-f]{6}", brand):
+        tk["acc"] = brand
+        tk["acc2"] = _feat_mix(brand, .78, "#000000") if _hex_luminance(brand) > .35 else brand
+        tk["glow"] = brand
+    light = ["#FFFFFF", tk["tint"]]
+    dark = [tk["dk"], tk["dk2"]]
+    hero = [tk["k1"], tk["k2"]]
+    rep, out = [], {}
+    def fit(name, role, fg, bgs, target=4.5):
+        new, ch = cg_fit(fg, bgs, target)
+        rep.append((role, round(min(cg_ratio(fg, b) for b in bgs), 2), round(min(cg_ratio(new, b) for b in bgs), 2), ch))
+        out[name] = new
+    fit("acc-l", "밝은 섹션의 포인트 색 글자 (라벨·강조어·번호)", tk["acc"], light)
+    fit("acc-d", "어두운 섹션의 포인트 색 글자", tk["acc"], dark)
+    fit("acc-h", "히어로의 포인트 색 글자", tk["acc"], hero)
+    fit("acc2", "버튼·배지 배경 위 흰 글자 · 밝은 배경의 진한 포인트 글자", tk["acc2"], ["#FFFFFF", tk["tint"]])
+    fit("hl-d", "어두운 섹션의 노란 강조 글자", tk["hl"], dark)
+    fit("ink0", "밝은 섹션 제목 글자", tk["ink"], light)
+    fit("sub0", "밝은 섹션 본문·설명 글자", tk["sub"], light)
+    fit("hon", "히어로 기본 글자", tk["hon"], hero, 3.0)
+    a = .66                                               # 어두운 섹션 설명 글자(반투명 흰색)
+    while a < 1 and min(cg_ratio(_cg_mix(d, "#FFFFFF", a), d) for d in dark) < 4.5:
+        a += .04
+    rep.append(("어두운 섹션 본문·설명 글자", round(min(cg_ratio(_cg_mix(d, "#FFFFFF", .66), d) for d in dark), 2),
+                round(min(cg_ratio(_cg_mix(d, "#FFFFFF", min(a, 1)), d) for d in dark), 2), a > .66))
+    out["subd"] = f"rgba(255,255,255,{min(a, 1):.2f})"
+    css = "#dm-promo-wrap{" + ";".join(f"--{k}:{v}" for k, v in out.items()) + "}"
+    return css, rep
+
+MM_CSS_CG = r"""
+/* [v26] 배경별 안전 글자색 — 섹션이 놓인 배경에 맞는 색으로 자동 전환 */
+.mm-lt,.mm-tint,.tone-light .mm-sec,.tone-tint .mm-sec,.mm-kvk-bot{--acc:var(--acc-l);--hl-t:var(--acc2)}
+.mm-dk,.mm-dk2,.mm-ev,.tone-dark .mm-sec{--acc:var(--acc-d);--hl-t:var(--hl-d);--sub:var(--subd)}
+.mm-hero{--acc:var(--acc-h);--hl-t:var(--hl)}
+.tone-light .mm-sec,.tone-tint .mm-sec{--ink:var(--ink0);--sub:var(--sub0)}
+/* 섹션 톤과 상관없이 배경이 고정된 카드는 카드 배경 기준으로 */
+.mm-vp,.mm-ck,.mm-box,.mm-faq,.mm-letter,.mm-cr,.mm-bk,.mm-cb,.mm-chips span,.mm-tags span,.mm-inc li,.mm-qa .mm-bub,.mf-s,.mv-l,.mc-q span,.mrm-it,.mt-c,.mli li,.mr-row,.mlf-b,.mz-row
+ {--ink:var(--ink0);--sub:var(--sub0);--acc:var(--acc-l);color:var(--ink0)}
+.mm-ans,.mm-rv,.mm-band,.mm-pbar,.mf-main,.mv-r,.mc-a span
+ {--ink:#fff;--sub:var(--subd);--acc:var(--acc-d);--hl-t:var(--hl-d);color:#fff}
+.mm-pro-c,.mm-box-q,.mm-band p{color:var(--hl-t)!important}
+.tone-light .mm-sec mark,.tone-tint .mm-sec mark{color:inherit!important;box-shadow:inset 0 -.42em 0 color-mix(in srgb,var(--hl) 75%,transparent)!important}
+.tone-dark .mm-sec mark{box-shadow:none!important;color:var(--hl-d)!important}
+.mm-btn.fill,.mm-buy,.mm-tag,.mm-cb-t,.mm-ck i,.mm-float small{background:var(--acc2)!important;color:#fff!important}
+.mm-mq{background:var(--acc2)}
+/* [v26] 레이아웃 변형 */
+.mz{max-width:1000px;margin:0 auto;display:grid;gap:14px}
+.mz-row{display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:center;text-align:left;padding:34px 40px;border-radius:22px;background:var(--tint)}
+.mz-row.r{grid-template-columns:1fr 260px;background:#fff;border:1px solid #E6E8EE}.mz-row.r .mz-n{order:2;text-align:right}
+.mz-n span{display:block;font-family:'Montserrat',sans-serif;font-weight:900;font-size:56px;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--acc)}
+.mz-n b{display:block;font-size:30px;font-weight:900;letter-spacing:-.04em;margin-top:8px;color:var(--acc)}
+.mz-t h4{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:0 0 8px}.mz-t p{margin:0;font-size:16px;line-height:1.75;color:var(--sub)}
+.ms{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;text-align:left!important;align-items:start}
+.ms-l{position:sticky;top:90px}.ms-l .mm-h{font-size:clamp(28px,3.4vw,44px)}
+.ms-r{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ms-r li{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:28px 0;border-top:1px solid rgba(255,255,255,.14)}.ms-r li:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+.ms-no{font-family:'Montserrat',sans-serif;font-weight:800;font-size:22px;color:var(--acc)}
+.ms-kw{display:inline-block;font-style:normal;font-size:13px;font-weight:800;color:#111;background:var(--hl);border-radius:6px;padding:3px 10px;margin-bottom:10px}
+.ms-r h4{font-size:21px;font-weight:800;letter-spacing:-.03em;margin:0 0 8px}.ms-r p{margin:0;color:var(--sub);font-size:15.5px;line-height:1.75}
+.mr{max-width:1000px;margin:0 auto}
+.mr-row{display:grid;grid-template-columns:120px 1fr auto;gap:30px;align-items:center;text-align:left;background:#fff;border-radius:18px;padding:30px 36px;margin-bottom:12px}
+.mr-n{font-family:'Montserrat',sans-serif;font-weight:900;font-size:58px;line-height:1;color:var(--acc)}
+.mr-t h4{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:0 0 6px}.mr-t p{margin:0;font-size:15.5px;line-height:1.7;color:var(--sub)}
+.mr-tag{font-size:13px;font-weight:700;color:var(--sub0);border:1px solid #DADDE4;border-radius:99px;padding:6px 14px;white-space:nowrap}
+.mf{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;text-align:left}
+.mf-main{position:relative;background:var(--dk);border-radius:24px;padding:46px 42px;display:flex;flex-direction:column;justify-content:flex-end;min-height:380px;overflow:hidden}
+.mf-main:before{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 60%,transparent),transparent 70%)}
+.mf-main small{position:relative;color:var(--hl-t);font-weight:800;font-size:14px}.mf-no{position:relative;font-family:'Montserrat',sans-serif;font-weight:900;font-size:72px;line-height:1;color:var(--acc);margin:6px 0 10px}
+.mf-main h3{position:relative;font-size:30px;font-weight:900;letter-spacing:-.04em;margin:0 0 12px;color:#fff}.mf-main p{position:relative;margin:0;color:var(--subd);font-size:16px;line-height:1.75}
+.mf-side{display:grid;gap:16px}
+.mf-s{display:grid;grid-template-columns:56px 1fr;gap:14px;background:var(--tint);border-radius:20px;padding:28px 26px;align-items:start}
+.mf-s span{font-family:'Montserrat',sans-serif;font-weight:800;font-size:22px;color:var(--acc)}.mf-s h4{font-size:19px;font-weight:800;margin:0 0 6px;letter-spacing:-.03em}.mf-s p{margin:0;font-size:15px;line-height:1.7;color:var(--sub)}
+.mv{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:stretch;text-align:left;max-width:1060px;margin:0 auto}
+.mv-l,.mv-r{border-radius:24px;padding:36px 34px}.mv-l{background:#F1F2F5}.mv-r{background:var(--dk)}
+.mv-h{font-weight:900;font-size:20px;letter-spacing:-.03em;margin:0 0 18px}.mv-l .mv-h{color:#4B5563}
+.mv ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}.mv li{display:flex;gap:12px;font-size:16.5px;line-height:1.6;font-weight:600}
+.mv li i{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900}
+.mv-l li i{background:#D7DAE1;color:#374151}.mv-r li i{background:var(--acc2);color:#fff}
+.mv-r li b{display:block;color:var(--hl-d);font-size:13.5px;margin-bottom:2px}
+.mv-ar{align-self:center;font-style:normal;font-size:30px;color:var(--acc);font-weight:300}
+.mc{max-width:760px;margin:0 auto;display:grid;gap:14px}
+.mc-q{display:flex;justify-content:flex-start}.mc-a{display:flex;justify-content:flex-end}
+.mc-q span,.mc-a span{max-width:78%;text-align:left;padding:18px 24px;border-radius:22px;font-size:16.5px;line-height:1.6}
+.mc-q span{background:#fff;border-bottom-left-radius:6px;box-shadow:0 6px 18px rgba(16,24,48,.06);font-weight:600}
+.mc-a span{background:var(--dk);border-bottom-right-radius:6px}.mc-a b{display:block;color:var(--hl-d);font-size:13px;margin-bottom:4px}
+.mp{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:start;text-align:left;gap:0}
+.mp.n2{grid-template-columns:1fr 40px 1fr}.mp.n4{grid-template-columns:1fr 30px 1fr 30px 1fr 30px 1fr}.mp.n5{grid-template-columns:repeat(4,1fr 24px) 1fr}
+.mp-n{display:block;font-family:'Montserrat',sans-serif;font-weight:900;font-size:64px;line-height:1;color:var(--acc);margin-bottom:16px}
+.mp-s h4{font-size:24px;font-weight:900;letter-spacing:-.04em;margin:0 0 10px}.mp-s p{margin:0;color:var(--sub);font-size:15.5px;line-height:1.75}
+.mp-ar{display:block;height:2px;margin-top:34px;background:linear-gradient(90deg,var(--acc),transparent);position:relative}
+.mp-ar:after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;border-left:7px solid var(--acc)}
+.mt{position:relative;max-width:900px;margin:0 auto;text-align:left}
+.mt:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 20%,transparent));transform:translateX(-1px)}
+.mt-i{position:relative;display:flex;justify-content:flex-start;padding:0 0 34px;width:50%;padding-right:48px}
+.mt-i.r{margin-left:50%;padding-right:0;padding-left:48px}
+.mt-dot{position:absolute;right:-17px;top:4px;width:34px;height:34px;border-radius:50%;background:var(--acc2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;z-index:1}
+.mt-i.r .mt-dot{right:auto;left:-17px}
+.mt-c{background:#fff;border:1px solid #E6E8EE;border-radius:18px;padding:22px 26px;width:100%}
+.mt-c small{color:var(--acc);font-weight:800;font-size:12.5px;letter-spacing:.08em}.mt-c h4{font-size:20px;font-weight:800;margin:6px 0 6px;letter-spacing:-.03em}.mt-c p{margin:0;font-size:15px;line-height:1.7;color:var(--sub)}
+.mt.left:before{left:17px}.mt.left .mt-i{width:100%;padding:0 0 26px 60px;margin:0}.mt.left .mt-dot{left:0;right:auto}
+.mt.left .mt-c small{display:block;margin-bottom:10px}
+.mrm{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:18px;text-align:left}
+.mrm.n2{--n:2}.mrm.n3{--n:3}.mrm.n4{--n:4}.mrm.n1{--n:1}
+.mrm:before{content:"";position:absolute;left:4%;right:4%;top:23px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.mrm-node{position:relative;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid var(--acc2);display:flex;align-items:center;justify-content:center}
+.mrm-node span{font-family:'Montserrat',sans-serif;font-weight:900;color:var(--acc2);font-size:15px}
+.mrm-l{font-weight:900;font-size:20px;letter-spacing:-.03em;margin:16px 0 12px}
+.mrm-it{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:10px}
+.mrm-it b{display:block;font-size:17px;font-weight:800;margin:4px 0 2px}.mrm-it em{display:block;font-style:normal;font-size:14px;font-weight:600;color:var(--acc)}.mrm-it p{margin:6px 0 0;font-size:14px;line-height:1.65;color:var(--sub)}
+.mpes{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;text-align:left}
+.mpe{border-radius:22px;padding:30px 30px 28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.mpe-av{display:inline-flex;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;background:var(--acc2);font-family:'Montserrat',sans-serif;font-weight:900;color:#fff}
+.mpe-q{font-size:19px;font-weight:800;line-height:1.5;letter-spacing:-.03em;margin:16px 0 10px}.mpe-a{margin:0;color:var(--sub);font-size:15.5px;line-height:1.7}
+.mli{list-style:none;margin:0 auto;padding:0;max-width:820px;text-align:left}
+.mli li{display:flex;gap:20px;align-items:flex-start;padding:24px 28px;border-radius:16px;margin-bottom:10px;background:var(--tint)}
+.mli li i{flex:0 0 36px;height:36px;border-radius:10px;background:var(--acc2);color:#fff;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center}
+.mli b{display:block;font-size:19px;letter-spacing:-.03em}.mli span{display:block;margin-top:4px;color:var(--sub);font-size:15.5px;line-height:1.65}
+.mq-big{max-width:880px;margin:0 auto 34px;padding:44px 50px;border-radius:26px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);text-align:left;position:relative}
+.mq-big i{position:absolute;top:10px;left:26px;font-style:normal;font-family:'Playfair Display',serif;font-size:110px;line-height:1;color:var(--acc);opacity:.6}
+.mq-big blockquote{position:relative;margin:0;font-size:clamp(19px,2vw,24px);font-weight:700;line-height:1.7;letter-spacing:-.03em}
+.mq-big figcaption{margin-top:18px;color:var(--acc);font-size:14px;font-weight:700}
+.mm-rvs.n1{grid-template-columns:1fr;max-width:600px;margin:0 auto}.mm-rvs.n2{grid-template-columns:1fr 1fr}.mm-rvs.n3{grid-template-columns:repeat(3,1fr)}
+.mca{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;text-align:left;scrollbar-width:thin}
+.mca .mm-rv{flex:0 0 320px;scroll-snap-align:start}
+.mca-hint{font-size:13px;color:var(--sub);margin:4px 0 0;text-align:right}
+.mct{list-style:none;margin:30px 0 0;padding:0 0 0 6px;border-left:2px solid color-mix(in srgb,var(--acc) 50%,transparent);text-align:left}
+.mct li{position:relative;padding:0 0 22px 26px;font-size:16.5px;line-height:1.6}
+.mct-dot{position:absolute;left:-13px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--acc);border:4px solid var(--dk)}
+.mlf{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center;text-align:left}
+.mlf-img{text-align:center}.mlf-main{width:78%;max-width:380px;transform:rotate(-3deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))}
+.mlf-th{display:flex;justify-content:center;gap:12px;margin-top:22px}.mlf-th img{width:70px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.18))}
+.mlf-b{background:var(--tint);border-radius:18px;padding:22px 26px;margin-bottom:12px}.mlf-b b{display:block;font-size:19px;margin-bottom:8px}
+.mlf-b ul{margin:0;padding-left:18px}.mlf-b li{font-size:15px;line-height:1.85;color:var(--sub)}
+.mlf-s{list-style:none;margin:18px 0 0;padding:0}.mlf-s li{display:grid;grid-template-columns:48px 1fr;gap:12px;padding:14px 0;border-top:1px solid #E6E8EE}
+.mlf-s span{font-family:'Montserrat',sans-serif;font-weight:800;color:var(--acc)}.mlf-s b{font-size:16.5px}.mlf-s p{margin:4px 0 0;font-size:14.5px;color:var(--sub);line-height:1.6}
+.msg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:14px}.msg.n1{--n:1}.msg.n2{--n:2}.msg.n3{--n:3}.msg.n4{--n:4}
+.msg-c{border-radius:22px;padding:40px 24px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.msg-c p{margin:0;font-family:'Montserrat',var(--sans);font-weight:900;font-size:clamp(40px,5vw,64px);line-height:1;color:var(--hl-t)}.msg-c p span{font-size:.45em;margin-left:4px}
+.msg-c small{display:block;margin-top:14px;font-size:15px;color:var(--sub)}
+.mm-big .ed-in{text-align:left!important;max-width:1000px}
+.mm-big-l{font-weight:900;font-size:clamp(32px,4.6vw,62px);line-height:1.3;letter-spacing:-.05em;margin:0;padding-left:32px;border-left:8px solid var(--acc)}
+.mm-big .mm-hs{margin:24px 0 0 40px}
+.m2{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;text-align:left!important;align-items:start}
+.m2-l .mm-h{font-size:clamp(28px,3.4vw,44px)}.m2-l .mm-qm{display:block;margin:0 0 8px}
+.m2-r p{font-size:17px;line-height:1.9;color:var(--sub);margin:0 0 16px}.m2-lead{font-weight:800;color:var(--ink)!important;font-size:19px!important}
+.m2-c{font-weight:900;color:var(--acc)!important;font-size:19px!important;margin-top:26px!important}
+@media(max-width:900px){
+ .mz-row,.mz-row.r{grid-template-columns:1fr;gap:14px;padding:28px 24px}.mz-row.r .mz-n{order:0;text-align:left}
+ .ms,.m2{grid-template-columns:1fr;gap:30px}.ms-l{position:static}
+ .mr-row{grid-template-columns:60px 1fr;padding:24px 20px;gap:16px}.mr-n{font-size:40px}.mr-tag{display:none}
+ .mf{grid-template-columns:1fr}.mf-main{min-height:300px;padding:34px 28px}
+ .mv{grid-template-columns:1fr}.mv-ar{transform:rotate(90deg);text-align:center}
+ .mc-q span,.mc-a span{max-width:90%}
+ .mp,.mp.n2,.mp.n4,.mp.n5{grid-template-columns:1fr;gap:26px}.mp-ar{display:none}.mp-n{font-size:48px}
+ .mt:before{left:17px}.mt-i,.mt-i.r{width:100%;margin:0;padding:0 0 24px 60px}.mt-dot,.mt-i.r .mt-dot{left:0;right:auto}
+ .mrm{grid-template-columns:1fr}.mrm:before{display:none}
+ .mpes{grid-template-columns:1fr}.mlf{grid-template-columns:1fr;gap:30px}
+ .msg{grid-template-columns:1fr 1fr}.mm-rvs.n2,.mm-rvs.n3{grid-template-columns:1fr}
+ .mm-big-l{padding-left:20px;border-left-width:6px}.mm-big .mm-hs{margin-left:26px}
+}
+"""
+
+_mm_css_v25 = mm_css
+
+def mm_css(theme: str, brand: str = "") -> str:
+    return _mm_css_v25(theme, brand) + mm_safe_tokens(theme, brand)[0] + MM_CSS_CG
+
+# ── 브라우저에서 실제 글자마다 놓인 배경을 계산해 대비를 다시 확인 · 보정하는 스크립트 ──
+#   (반투명·상속·투명 배경까지 합성해서 계산 / 이미지 위 글자는 그림자로 보강)
+MM_GUARD_JS = r"""<script>(function(){var w=document.getElementById('dm-promo-wrap');if(!w||w.getAttribute('data-cg')==='off')return;
+function P(c){c=c||'';var m=/color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.]+))?\)/.exec(c);if(m)return [m[1]*255,m[2]*255,m[3]*255,m[4]!==undefined?parseFloat(m[4]):1];m=/rgba?\(([^)]+)\)/.exec(c);if(!m)return null;var p=m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);if(p.length<3)return null;return [p[0],p[1],p[2],p.length>3?p[3]:1]}
+function L(c){var a=[c[0],c[1],c[2]].map(function(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]}
+function O(f,b){var a=f[3];return [f[0]*a+b[0]*(1-a),f[1]*a+b[1]*(1-a),f[2]*a+b[2]*(1-a),1]}
+function R(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function G(bi,el,e){var out=[];bi.split(/,\s*(?=(?:linear|radial|conic|repeating-\w+)-gradient\()/).forEach(function(g){var cols=[],re=/(color\(srgb[^)]*\)|rgba?\([^)]*\))\s*([\d.]+%)?/g,m;while((m=re.exec(g)))cols.push([P(m[1]),m[2]?parseFloat(m[2])/100:null]);if(!cols.length)return;
+ if(g.indexOf('linear-gradient(')===0){var hz=/linear-gradient\((90deg|270deg|to right|to left)/.test(g),er=e.getBoundingClientRect(),r=el.getBoundingClientRect();
+  var f=hz?((r.left+r.width/2-er.left)/Math.max(er.width,1)):((r.top+r.height/2-er.top)/Math.max(er.height,1));if(/270deg|to left/.test(g))f=1-f;f=Math.max(0,Math.min(1,f));
+  cols.forEach(function(c,i){if(c[1]===null)c[1]=cols.length>1?i/(cols.length-1):0});var a=cols[0],b=cols[cols.length-1];
+  for(var i=0;i<cols.length-1;i++){if(f>=cols[i][1]&&f<=cols[i+1][1]){a=cols[i];b=cols[i+1];break}}if(!a[0]||!b[0])return;
+  var t=(b[1]-a[1])?(f-a[1])/(b[1]-a[1]):0,c=[0,1,2,3].map(function(k){return a[0][k]*(1-t)+b[0][k]*t});if(c[3]>.35)out.push(c)}
+ else cols.forEach(function(c){if(c[0]&&c[0][3]>.35)out.push(c[0])})});return out}
+function BG(el,w){var lay=[],img=false,grads=[],e=el;while(e&&e.nodeType===1){var s=getComputedStyle(e),bi=s.backgroundImage;
+ if(bi&&bi!=='none'){if(bi.indexOf('url(')>-1)img=true;else grads.push(G(bi,el,e))}
+ var c=P(s.backgroundColor);if(c&&c[3]>0){lay.push(c);if(c[3]>=.99)break}
+ if(e.classList&&e.classList.contains('mm-hero')&&e.querySelector('.mm-kvimg,.mm-kvx-img,.mm-kvi-img'))img=true;
+ if(e===w)break;e=e.parentElement}
+ var base=[255,255,255,1];for(var i=lay.length-1;i>=0;i--)base=O(lay[i],base);
+ var cands=[base];grads.forEach(function(g){g.forEach(function(c){cands.push(O(c,base))})});if(cands.length>1)cands.shift();return {list:cands,img:img}}
+function OP(el,w){var o=1,e=el;while(e&&e!==w.parentElement){if(!(e.classList&&e.classList.contains('ed-rv')))o*=parseFloat(getComputedStyle(e).opacity||1);e=e.parentElement}return o}
+function TC(s){var fill=s.webkitTextFillColor||'';var c=P(fill&&fill!==s.color&&!/^rgba\(0, 0, 0, 0\)$/.test(fill)?fill:s.color);if(!c)return null;
+ if(c[3]===0&&(s.webkitBackgroundClip==='text'||s.backgroundClip==='text'))return 'grad';if(c[3]===0&&parseFloat(s.webkitTextStrokeWidth)>0)c=P(s.webkitTextStrokeColor)||c;return c}
+function TEXTS(w){var r=[];w.querySelectorAll('*').forEach(function(el){if(el.closest('svg,script,style,.mm-mq,[aria-hidden=true],#dm-cg-badge'))return;var own=false;for(var t=el.firstChild;t;t=t.nextSibling){if(t.nodeType===3&&t.nodeValue.trim()){own=true;break}}
+ if(!own||!el.getClientRects().length)return;var s=getComputedStyle(el);if(s.visibility==='hidden')return;r.push(el)});return r}
+function CHECK(el,w){var s=getComputedStyle(el),c=TC(s);if(!c||c==='grad')return null;var b=BG(el,w),fs=parseFloat(s.fontSize),big=fs>=24||(fs>=18.6&&parseInt(s.fontWeight)>=700),need=big?3:4.5;
+ var a=c[3]*OP(el,w),worst=99;b.list.forEach(function(bg){worst=Math.min(worst,R(O([c[0],c[1],c[2],a],bg),bg))});return {r:worst,need:need,img:b.img,bgs:b.list,shadow:s.textShadow}}
+
+var fixed=[],checked=0,imgN=0;
+function run(){fixed=[];checked=0;imgN=0;TEXTS(w).forEach(function(el){var r=CHECK(el,w);if(!r)return;checked++;
+ if(r.img){imgN++;if(!r.shadow||r.shadow==='none')el.style.setProperty('text-shadow','0 2px 14px rgba(0,0,0,.55)','important');return}
+ if(r.r>=r.need)return;var avg=r.bgs.reduce(function(t,bg){return t+L(bg)},0)/r.bgs.length,nc=avg>.4?'#111827':'#FFFFFF';
+ el.style.setProperty('color',nc,'important');el.style.setProperty('-webkit-text-fill-color',nc,'important');if(OP(el,w)<.95)el.style.setProperty('opacity','1','important');
+ fixed.push({el:el,before:r.r.toFixed(2),need:r.need})});
+ window.__dmContrast={checked:checked,fixed:fixed.map(function(f){return {text:f.el.textContent.trim().slice(0,30),before:f.before,need:f.need}}),onImage:imgN};
+ var bd=document.getElementById('dm-cg-badge');if(bd){bd.textContent=fixed.length?('가독성 자동 보정 '+fixed.length+'곳 · 검사 '+checked+'개'):('가독성 검사 통과 · 글자 '+checked+'개');bd.style.background=fixed.length?'#B45309':'#15803D'}}
+setTimeout(run,700);window.addEventListener('load',function(){setTimeout(run,300)});
+var bd=document.getElementById('dm-cg-badge');if(bd)bd.addEventListener('click',function(){fixed.forEach(function(f){f.el.style.outline=f.el.style.outline?'':'2px dashed #F59E0B'})});
+})();</script>"""
+MM_GUARD_BADGE = ('<div id="dm-cg-badge" title="눌러서 보정된 글자 표시" style="position:fixed;left:12px;bottom:12px;z-index:9999;'
+                  'font:600 12px Pretendard,sans-serif;color:#fff;background:#374151;padding:7px 12px;border-radius:99px;cursor:pointer;'
+                  'box-shadow:0 4px 14px rgba(0,0,0,.2)">가독성 검사 중…</div>')
+
 ED_HERO_VARIANTS.update(MM_HERO_LABELS)
 for _k, _t in MM_THEMES.items():
     _tk = _t["tk"]
@@ -8085,7 +8603,11 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     prog = '<div class="ed-prog"><i></i></div>'
     _auto_notice = "" if any(b.get("type") == "notice" for b in blocks) else ed_r_notice(x)
     _phbox = ' class="ph-box"' if str(x.get("photo") or "").startswith("data:image/jpeg") else ""
-    inner = f'<div id="{ED_WRAP_ID}"{_phbox}>{prog}{"".join(secs)}{_auto_notice}{mcta}{mm_float(x) if _mm else ""}</div>{fx_js}'
+    _cg_on = _mm and plan.get("cg", True)
+    _cgattr = "" if _cg_on else ' data-cg="off"'
+    _badge = MM_GUARD_BADGE if (_cg_on and not export and not fragment) else ""
+    inner = (f'<div id="{ED_WRAP_ID}"{_phbox}{_cgattr}>{prog}{"".join(secs)}{_auto_notice}{mcta}{mm_float(x) if _mm else ""}{_badge}</div>{fx_js}'
+             + (MM_GUARD_JS if _cg_on else ""))
     if fragment:
         out = ("<!-- ▼ 대성마이맥 PR 페이지 본문 시작 — 이 블록 전체를 에디터의 HTML(소스) 모드에 붙여넣으세요 -->\n"
                + _ed_font_links(pk) + f"\n<style>{css}</style>\n" + inner + "\n<!-- ▲ PR 페이지 본문 끝 -->")
@@ -9421,7 +9943,7 @@ try:
 except Exception:
     _sort_items = None
 
-ST_STEPS = ["01 프로젝트 설정", "02 이미지 · 자료", "03 페이지 구조", "04 디자인 · 문구", "05 검수", "06 출력"]
+ST_STEPS = ["01 강좌 정보 · 한 번에 만들기", "02 이미지 · 자료", "03 페이지 구조", "04 디자인 · 문구", "05 검수", "06 출력"]
 ST_TABS = ["히어로", "테마", "섹션 편집"]
 
 # 섹션 라이브러리: 키 → (이름, 블록 type, 설명)
@@ -9822,11 +10344,11 @@ def st_list_projects() -> list:
 def st_load_project(d: dict):
     """새 형식(.json 프로젝트) 또는 예전 시안형 작업 파일 불러오기"""
     S = st.session_state
-    keep = {k: S.get(k) for k in ("api_key", "groq_tier", "gemini_key", "openai_key", "app_mode")}
-    for k in list(S.keys()):
-        if str(k).startswith(("ed_", "st_", "_st_", "stf_", "stw_", "edf_", "edalt_")):
+    old_rev = int(S.get("_st_rev") or 0)
+    data_keys = set(ST_TEXT_KEYS) | set(_ED_DEFAULTS) | set(ST_DEFAULTS) | {"_st_migrated", "_ed_theme_cur"}
+    for k in list(S.keys()):                 # 데이터만 지우고, 이미 화면에 있는 위젯 상태(API 키·요금제 등)는 건드리지 않음
+        if k in data_keys or (str(k).startswith("_st_") and k != "_st_loaded_sig"):
             del S[k]
-    S.update({k: v for k, v in keep.items() if v is not None})
     if d.get("format") == "mimac-pr-builder":
         for k, v in (d.get("inputs") or {}).items():
             S[k] = v
@@ -9847,6 +10369,7 @@ def st_load_project(d: dict):
     st_init()
     st_sync_assets()
     S._st_hist, S._st_hi = [], -1
+    S._st_rev = old_rev + 1                  # 입력칸 위젯을 새로 만들어 불러온 값이 보이게
 
 def st_new_project():
     S = st.session_state
@@ -9902,7 +10425,9 @@ def st_ai_fill(plan: dict, only_draft: bool = True) -> dict:
         p = (f"{ed_brief()}\n\n" + (f"[이 페이지의 컨셉 키트]\n{json.dumps(kit, ensure_ascii=False)}\n" if kit.get("verb") else "")
              + (f"[이미 쓴 섹션 — 겹치지 않게]\n{json.dumps(done, ensure_ascii=False)}\n" if done else "")
              + f"\n[작성할 블록 — 아래 type을 이 순서대로 하나씩, 빠짐없이]\n{cat(g)}\n\n{rules}"
-             + ('\nJSON 하나만 반환:\n{"kit":{"concept_en":"컨셉 영단어","verb":"컨셉 동사","motif":"시각 모티프","keywords":["「키워드」1","2","3"],"antithesis":"대구 한 줄"},"blocks":['
+             + (ST_THEME_PROMPT if n == 0 and plan.get("_want_theme") else "")
+             + ('\nJSON 하나만 반환:\n{' + ('"theme":"테마 키",' if n == 0 and plan.get("_want_theme") else "")
+                + '"kit":{"concept_en":"컨셉 영단어","verb":"컨셉 동사","motif":"시각 모티프","keywords":["「키워드」1","2","3"],"antithesis":"대구 한 줄"},"blocks":['
                 if n == 0 and not kit.get("verb") else '\nJSON 하나만 반환:\n{"blocks":[') + ", ".join(g) + ']}')
         try:
             res = safe_json(call_ai(p, max_tokens=6500, temperature=0.85))
@@ -9912,6 +10437,8 @@ def st_ai_fill(plan: dict, only_draft: bool = True) -> dict:
             continue
         if res.get("kit") and not kit.get("verb"):
             kit = res["kit"]
+        if res.get("theme") in MM_THEMES:
+            plan["_ai_theme"] = res["theme"]
         for nb in res.get("blocks") or []:
             if isinstance(nb, dict) and nb.get("type") in targets:
                 got.setdefault(nb["type"], nb)
@@ -9922,7 +10449,7 @@ def st_ai_fill(plan: dict, only_draft: bool = True) -> dict:
             continue
         merged = dict(nb)
         merged["type"] = b["type"]
-        for k in ("_lib", "_img", "_style", "_kw", "_locks", "hidden", "nav", "layout"):
+        for k in ("_lib", "_img", "_style", "_kw", "_locks", "hidden", "nav", "layout", "mm_layout", "_lay_manual", "text_pos", "focus", "with_photo"):
             if k in b:
                 merged[k] = b[k]
         if b["type"] == "hero":
@@ -9950,10 +10477,98 @@ def st_ai_fill(plan: dict, only_draft: bool = True) -> dict:
     _ed_remember_copy(plan)
     return plan
 
+ST_THEME_PROMPT = ("\n[디자인 테마 — 아래 6개 중 이 강좌의 컨셉·과목·목적에 가장 맞는 하나의 키를 theme에 적는다]\n"
+                   "- mm_midnight: 퍼플 밤하늘, 프리미엄·진지함 / - mm_ember: 차콜+레드, 강렬함·임팩트 / - mm_dusk: 노을 그라데이션, 감성·따뜻함\n"
+                   "- mm_ocean: 딥 블루, 신뢰·체계 / - mm_forest: 포레스트+골드, 클래식·고급 / - mm_bright: 화이트+블루, 깔끔·입문·밝음\n")
+ST_THEME_BY_PURPOSE = {"신규 커리큘럼": "mm_midnight", "신규 강좌 런칭": "mm_ember", "교재 및 교재패스 판매": "mm_ocean",
+                       "이벤트 및 프로모션": "mm_dusk", "강사 브랜딩": "mm_forest", "자유 기획": "mm_bright"}
+
+def st_auto_sections(purpose: str):
+    """목적 추천 구성 → 자료가 없는 섹션은 빼고, 자료가 있는 섹션은 더한다. (섹션 키 목록, 뺀 섹션 이름 목록)"""
+    S = st.session_state
+    g = lambda k: str(S.get(k) or "").strip()
+    courses = [t for t in g("ed_courses").splitlines() if t.strip()]
+    has = {
+        "reviews": bool(g("ed_reviews")), "stats": bool(g("ed_stats")), "career": bool(g("ed_career")),
+        "faq": "|" in g("ed_faq"), "video": bool(re.search(r"(?:youtu\.be/|v=|embed/|shorts/)[A-Za-z0-9_-]{11}", g("ed_video"))),
+        "purchase": bool(g("ed_pass_name") or g("ed_pass_price")), "benefit": bool(g("ed_benefit")),
+        "books": bool(g("ed_books") or S.get("ed_books_img")), "book_detail": bool(g("ed_books")),
+        "curriculum": bool(courses), "lineup": len(courses) >= 3, "letter": False,
+    }
+    libs, skipped = [], []
+    for k in ST_PURPOSES[purpose][1]:
+        if k in has and not has[k]:
+            if k == "curriculum" and "roadmap" not in ST_PURPOSES[purpose][1]:
+                libs.append("roadmap")
+            skipped.append(ST_LIBRARY[k][0])
+            continue
+        libs.append(k)
+    def ins(k, before):
+        if k in libs or not has.get(k):
+            return
+        pos = next((libs.index(b) for b in before if b in libs), len(libs))
+        libs.insert(pos, k)
+    ins("career", ["features", "solution", "roadmap", "video", "target", "reviews", "purchase", "cta"])
+    ins("stats", ["video", "target", "reviews", "purchase", "cta"])
+    ins("video", ["target", "books", "reviews", "purchase", "cta"])
+    ins("reviews", ["purchase", "benefit", "faq", "cta"])
+    ins("purchase", ["benefit", "faq", "cta"])
+    ins("benefit", ["faq", "cta"])
+    ins("faq", ["cta"])
+    for need in ("hero", "cta", "notice"):
+        if need not in libs:
+            libs.insert(0, need) if need == "hero" else libs.append(need)
+    if libs.index("notice") < libs.index("cta"):
+        libs.remove("notice"); libs.append("notice")
+    return libs, skipped
+
+def st_build_full(progress=None) -> dict:
+    """'한 번에 전체 페이지 만들기' — 목적 분석 → 섹션 선정·순서 → 테마 → 히어로 → 섹션별 레이아웃 → 문구 → 다듬기"""
+    S = st.session_state
+    say = progress or (lambda t: None)
+    say("목적을 분석하고 섹션을 고르는 중")
+    libs, skipped = st_auto_sections(S.st_purpose)
+    old = {b.get("_lib"): b for b in ((S.get("ed_plan") or {}).get("blocks") or []) if b.get("_lib")}
+    plan = {"kit": {"concept_en": S.get("ed_concept", ""), "keywords": []}, "fx": True, "studio": True, "_purpose": S.st_purpose,
+            "blocks": [st_block_template(k) for k in libs], "_want_theme": True}
+    prev_theme = (S.get("ed_plan") or {}).get("theme")
+    plan["theme"] = plan["pack"] = ST_THEME_BY_PURPOSE.get(S.st_purpose, "mm_ocean")
+    say("이미지에 맞는 히어로와 섹션별 레이아웃을 고르는 중")
+    x = _ed_ctx()
+    hb = plan["blocks"][0]
+    hb["variant"] = st_hero_reco(x)[0]
+    plan["_hero_manual"] = False
+    mm_assign_layouts(plan["blocks"], seed=random.randint(0, 99999))
+    for b in plan["blocks"]:                       # 잠근 문구는 그대로 옮겨 오기
+        ob = old.get(b.get("_lib"))
+        if ob and ob.get("_locks"):
+            b["_locks"] = list(ob["_locks"])
+            for k in ob["_locks"]:
+                if k in ob:
+                    b[k] = ob[k]
+    if st_has_ai():
+        say("섹션 문구를 쓰는 중 (1~2분)")
+        plan = st_ai_fill(plan, only_draft=False)
+        if plan.get("_ai_theme") in MM_THEMES:
+            plan["theme"] = plan["pack"] = plan["_ai_theme"]
+    plan.pop("_want_theme", None)
+    if plan.get("theme") == prev_theme and not plan.get("_ai_theme"):
+        pool = [t for t in MM_THEMES if t != prev_theme]
+        plan["theme"] = plan["pack"] = random.choice(pool)
+    for b in plan["blocks"]:
+        if b.get("type") in ("faq", "reviews", "credentials", "stats", "notice", "marquee"):
+            b.pop("_draft", None)                  # 입력 자료가 그대로 들어가는 섹션은 '작성 전'이 아님
+    say("레이아웃 반복과 가독성을 점검하는 중")
+    mm_assign_layouts(plan["blocks"], only_missing=True)
+    plan["_skipped"] = skipped
+    plan["_built_at"] = _st_now()
+    plan["_asset_sig"] = "".join("1" if c else "0" for c in ((x.get("imgs") or {}).get("hero_bg"), x.get("photo"), x.get("books")))
+    return plan
+
 def st_regen_section(plan: dict, i: int, request: str = "") -> dict:
     old = plan["blocks"][i]
     nb = ed_regen_block(plan, i, request or ("이 블록을 새로 작성" if (old.get("_draft") or _ed_is_empty(old)) else ""))
-    for k in ("_lib", "_img", "_style", "_kw", "_locks", "hidden", "nav"):
+    for k in ("_lib", "_img", "_style", "_kw", "_locks", "hidden", "nav", "mm_layout", "_lay_manual", "text_pos", "focus", "with_photo"):
         if k in old:
             nb[k] = old[k]
     if old.get("type") == "hero":
@@ -10040,6 +10655,9 @@ def st_normalize_plan(plan: dict, x: dict) -> bool:
                 changed = True
         if plan.get("_asset_sig") != sig:
             plan["_asset_sig"] = sig
+    if any(b.get("type") in MM_LAYOUTS and b.get("mm_layout") not in MM_LAYOUT_NAME.get(b.get("type"), {}) for b in plan.get("blocks") or []):
+        mm_assign_layouts(plan["blocks"], seed=len(plan["blocks"]), only_missing=True)
+        changed = True
     return changed
 
 def _st_contrast(a: str, b: str = "#FFFFFF") -> float:
@@ -10121,7 +10739,7 @@ def st_check(plan: dict, x: dict) -> list:
                     add("❌", i, "구매 박스 · 판매가가 정가보다 높아요", 0, 0)
             except Exception:
                 pass
-        if t == "faq" and not x.get("faq"):
+        if t == "faq" and "|" not in str(S.get("ed_faq") or ""):
             add("⚠️", i, "FAQ 섹션이 켜져 있지만 질문·답이 없어요 ('질문 | 답' 형식)", 0, 0)
         if t == "reviews" and not S.get("ed_reviews"):
             add("⚠️", i, "수강 후기 섹션이 켜져 있지만 실제 후기가 없어요 (후기는 지어내지 않아요)", 1, 0)
@@ -10155,6 +10773,23 @@ def st_check(plan: dict, x: dict) -> list:
         acc2 = plan.get("brand") or MM_THEMES[th]["tk"]["acc2"]
         if re.fullmatch(r"#[0-9A-Fa-f]{6}", acc2) and _st_contrast(acc2) < 3:
             add("⚠️", None, f"포인트 색({acc2}) 위 흰 글자 명도 대비가 {_st_contrast(acc2):.1f}:1로 낮아요 (3:1 이상 권장)", 3, 1)
+    if th in MM_THEMES:
+        _css, crep = mm_safe_tokens(th, plan.get("brand", ""))
+        for role, before, after, ch in crep:
+            need = 3.0 if role.startswith("히어로 기본") else 4.5
+            if after < need:
+                add("❌", None, f"가독성: {role} 대비 {after}:1 — 기준 {need}:1 미달 (테마·브랜드 컬러를 바꿔 주세요)", 3, 1)
+            elif ch:
+                add("ℹ️", None, f"가독성 자동 보정: {role} {before}:1 → {after}:1", 3, 1)
+        prev_shape = None
+        for i, b in vis:
+            shp = MM_LAYOUT_SHAPE.get(b.get("type"), {}).get(b.get("mm_layout"))
+            if shp and shp == prev_shape:
+                add("ℹ️", i, f"{st_block_name(b)} · 바로 앞 섹션과 같은 모양의 레이아웃이에요 — 섹션 편집에서 레이아웃을 바꿔 보세요")
+            prev_shape = shp or b.get("type")
+        hb = next((b for _, b in vis if b.get("type") == "hero"), None)
+        if hb and (x.get("imgs") or {}).get("hero_bg"):
+            add("ℹ️", 0, "이미지 위 문구: 어두운 오버레이·글자 그림자를 적용했어요. 실제 대비는 미리보기 왼쪽 아래 배지에서 확인돼요", 3, 0)
     for i, t, err in _ED_RENDER_ERRORS:
         add("❌", i, f"{i + 1:02d}번 섹션 표시 오류: {err}")
     for i_, hit in ed_subject_report(plan):
@@ -10308,9 +10943,10 @@ def _st_project_menu():
             d = json.loads(up.getvalue().decode("utf-8"))
             S["_st_loaded_sig"] = up.name + str(up.size)
             st_load_project(d); S["_st_loaded_sig"] = up.name + str(up.size)
-            st.rerun()
         except Exception as e:
             st.error(f"불러오기 실패: {e}")
+        else:
+            st.rerun()
     lst = st_list_projects()
     if lst:
         st.markdown("**이 서버에 자동 저장된 프로젝트**")
@@ -10322,9 +10958,10 @@ def _st_project_menu():
                 try:
                     st_save_project()
                     st_load_project(json.loads((_st_dir() / f"{pid}.json").read_text(encoding="utf-8")))
-                    st.rerun()
                 except Exception as e:
                     st.error(f"열기 실패: {e}")
+                else:
+                    st.rerun()
     st.markdown("**버전**")
     vn = st.text_input("버전 이름", key=_wk("vname"), placeholder="예: 1차 시안 (팀장 검토 전)", label_visibility="collapsed")
     if st.button("지금 상태를 버전으로 저장", use_container_width=True, key="st_savever"):
@@ -10348,6 +10985,8 @@ def _st_left(plan):
     done = st_step_done(plan)
     st.markdown("<div class='navhd'>작업 단계</div>", unsafe_allow_html=True)
     for n, nm in enumerate(ST_STEPS):
+        if n == 1:
+            st.markdown("<div class='navhd' style='margin-top:10px'>세부 편집 (필요할 때만)</div>", unsafe_allow_html=True)
         no, title = nm.split(" ", 1)
         mark = "  ✓" if done[n] and n != cur else ""
         if st.button(f"{no}   {title}{mark}", key=f"st_nav_{n}", use_container_width=True, type="primary" if n == cur else "secondary",
@@ -10408,65 +11047,98 @@ def _st_sorter(plan, compact=False):
                 blocks[i + 1], blocks[i] = blocks[i], blocks[i + 1]; S.st_sel += 1; st.rerun()
 
 ST_GUIDE_MD = """
-1. **강좌 정보** — 강사명·과목·강좌명·목적을 넣고 *이 정보로 페이지 구성 만들기*
-2. **이미지** — 강사 누끼(PNG), KV 이미지, 교재 표지를 올리면 어울리는 히어로가 자동으로 골라져요. KV가 있으면 *KV 이미지형*이 1순위예요.
-3. **문구** — *AI로 빈 섹션 채우기* 후, 섹션 편집에서 직접 고치거나 후보 3개 중 고르고, 확정한 문구는 잠가 두세요. (API 키가 없으면 직접 입력)
-4. **검수** — 오류 0개가 될 때까지 *수정*을 눌러 고쳐요.
+1. **입력** — 강사명·과목·강좌명·목적·대상·기획 의도, 원고와 이미지(선택)
+2. **한 번에 만들기** — 섹션 선정·순서, 테마, 히어로, 섹션별 레이아웃, 문구까지 자동으로. 자료가 없는 후기·실적·가격 섹션은 만들지 않아요.
+3. **고치기** — 왼쪽 섹션 목록에서 고칠 곳만 눌러 수정하고, 확정한 문구는 잠가요. 레이아웃·히어로·테마도 바꿀 수 있어요.
+4. **검수** — 오류가 0개가 될 때까지 *수정*을 눌러 고쳐요. 미리보기 왼쪽 아래 배지는 글자마다 실제 배경 대비를 검사한 결과예요.
 5. **출력** — *SB 시트*는 기획 SB 초안, *CMS 코드*는 퍼블리셔 전달용, *미리보기 HTML*은 카톡·메일 공유용이에요.
 """
 
 def _st_head(eyebrow: str, title: str, desc: str = ""):
     st.markdown(f"<div class='stphd'><div class='stp-eb'>{eyebrow}</div><div class='stp-t'>{title}</div>" + (f"<div class='stp-d'>{desc}</div>" if desc else "") + "</div>", unsafe_allow_html=True)
 
+def _st_quick_assets():
+    """STEP 01 안에서 바로 올리는 강사 사진 · 교재 표지 · KV"""
+    S = st.session_state
+    cols = st.columns(3)
+    for col, (kind, lab, multi) in zip(cols, (("person", "강사 사진 (누끼 PNG 권장)", False), ("book", "교재 표지", True), ("bg", "KV · 배경 이미지", False))):
+        with col:
+            have = [a_ for a_ in S.st_assets if a_["kind"] == kind]
+            up = st.file_uploader(lab, type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=multi, key=_wk(f"q_{kind}"))
+            files = (up or []) if multi else ([up] if up else [])
+            if files:
+                sig = kind + "|".join(f.name + str(f.size) for f in files)
+                if S.get(f"_st_q_{kind}") != sig:
+                    S[f"_st_q_{kind}"] = sig
+                    for f in files:
+                        na = st_asset_add(f.getvalue(), f.name, kind)
+                        if kind in ("person", "bg"):
+                            for o in S.st_assets:
+                                if o["kind"] == kind:
+                                    o["main"] = o["id"] == na["id"]
+                    st_sync_assets(); S._st_rev += 1; st.rerun()
+            if have:
+                st.image([a_["data"] for a_ in have[:3]], width=70)
+                st.caption(f"{len(have)}개 · 자세한 관리는 STEP 02")
+
 def _st_step1(plan):
     S = st.session_state
-    _st_head("STEP 01", "프로젝트 설정", "필수 정보를 넣으면 목적에 맞는 섹션 구성이 만들어지고, 가운데에 미리보기가 나타나요.")
-    with st.expander("처음 쓰신다면 — 실무 적용 순서", expanded=not plan):
-        st.markdown(ST_GUIDE_MD)
-    c1, c2 = st.columns(2)
+    built = bool(plan and plan.get("_built_at"))
+    _st_head("STEP 01", "강좌 정보 입력", "필수 정보와 원고·이미지만 넣으면 AI가 섹션 구성부터 문구·디자인·레이아웃까지 한 번에 만들어요.")
+    if built:
+        sk = plan.get("_skipped") or []
+        n_on = sum(1 for b in plan["blocks"] if not b.get("hidden"))
+        st.markdown(f"<div class='donecard'><b>페이지를 만들었어요</b><span>{plan['_built_at'][5:16]} · 섹션 {n_on}개 · {MM_THEMES.get(plan.get('theme'), {}).get('name', '')}"
+                    f" · 히어로: {MM_HERO_LABELS.get(next((b.get('variant') for b in plan['blocks'] if b.get('type') == 'hero'), ''), '')}</span>"
+                    + (f"<span>자료가 없어 뺀 섹션: {', '.join(sk)} — 자료를 넣고 다시 만들거나 STEP 03에서 추가</span>" if sk else "")
+                    + ("<span class='warn'>아직 [자리표시] 문구가 남아 있어요" + (" — API 키가 없어 문구를 쓰지 못했어요. 왼쪽 위 ≫ › 설정에서 키를 넣고 다시 누르면 문구까지 써요." if not st_has_ai() else ". 검수에서 확인하세요.") + "</span>"
+                       if ST_PH_RE.search(json.dumps(plan.get("blocks"), ensure_ascii=False)) else "")
+                    + "</div>", unsafe_allow_html=True)
+        cA, cB = st.columns(2)
+        if cA.button("검수 결과 보기", key="st_go5", use_container_width=True):
+            _st_goto(step=4); st.rerun()
+        if cB.button("섹션 직접 고치기", key="st_go4", use_container_width=True):
+            _st_goto(step=3, tab=2, sel=1 if len(plan["blocks"]) > 1 else 0); st.rerun()
+    c1, c2, c3 = st.columns([1, 1, 1])
     with c1:
         st_text("강사명 *", "ed_inst", placeholder="예: 고연승")
     with c2:
         st_text("과목 *", "ed_subject", placeholder="예: 영어")
-    c3, c4 = st.columns(2)
     with c3:
-        st_text("강좌명 (워드마크) *", "ed_label", placeholder="예: PUSH-UP 3000")
-    with c4:
         yrs = [default_target_year() + d for d in (-1, 0, 1, 2)]
         cur = S.get("target_year") or default_target_year()
         y = st.selectbox("학년도 *", yrs, index=yrs.index(cur) if cur in yrs else 1, key=_wk("year"), format_func=lambda v: f"{v}학년도")
         if y != S.get("target_year"):
             S.target_year = y
+    c4, c5 = st.columns(2)
+    with c4:
+        st_text("강좌명 (워드마크) *", "ed_label", placeholder="예: PUSH-UP 3000")
+    with c5:
+        st_text("수강 대상 *", "ed_target", placeholder="예: 고3·N수 / 영어 3~5등급")
     pp = list(ST_PURPOSES)
-    pur = st.radio("페이지 목적 *", pp, index=pp.index(S.st_purpose) if S.st_purpose in pp else 1, horizontal=True, key=_wk("purpose"))
-    if pur != S.st_purpose:
+    pur = st.segmented_control("페이지 목적 *", pp, default=S.st_purpose if S.st_purpose in pp else pp[1], key=_wk("purpose"))
+    if pur and pur != S.st_purpose:
         S.st_purpose = pur
-    st.caption(f"→ {ST_PURPOSES[S.st_purpose][0]} · 추천 구성: " + " → ".join(ST_LIBRARY[k][0] for k in ST_PURPOSES[S.st_purpose][1]))
-    if plan and plan.get("_purpose") != S.st_purpose:
-        cA, cB = st.columns([2.2, 1])
-        cA.info(f"목적이 '{S.st_purpose}'(으)로 바뀌었어요. 섹션 구성을 추천 구성으로 바꿀까요? (같은 섹션의 문구는 그대로 둡니다)")
-        if cB.button("추천 구성 적용", key="st_purp_apply", use_container_width=True, type="primary"):
-            plan = st_apply_purpose(plan, S.st_purpose); plan["_purpose"] = S.st_purpose; S.ed_plan = plan; S._st_rev += 1; st.rerun()
-        if cB.button("지금 구성 유지", key="st_purp_keep", use_container_width=True):
-            plan["_purpose"] = S.st_purpose; st.rerun()
-    st_text("수강 대상 *", "ed_target", placeholder="예: 고3·N수 / 영어 3~5등급")
-    st_text("핵심 컨셉", "ed_concept", placeholder="예: 기본기, 밀도, 속도 — 강좌를 한 단어로")
-    st_text("페이지 기획 의도 *", "ed_intent", area=True, height=80, placeholder="이 페이지로 학생에게 전하고 싶은 것. 히어로 설명과 프롤로그의 출발점이 돼요.")
-    tones = list(ED_TONES)
-    tn = st.selectbox("카피 톤", tones, index=tones.index(S.ed_tone) if S.ed_tone in tones else 0, key=_wk("tone"))
-    if tn != S.ed_tone:
-        S.ed_tone = tn
-    with st.expander("강좌 상세 · 원고 (많이 넣을수록 문구가 정확해져요)", expanded=False):
-        st_text("기획 메모 · 원고", "ed_memo", area=True, height=120, placeholder="차별점·수업 방식 등. 회차·비율 같은 숫자는 여기 적은 것만 페이지에 들어가요.")
-        st_text("강좌 라인업 (한 줄에 하나, 괄호에 단계)", "ed_courses", area=True, height=80, placeholder="KEY STEP (기초)\nSURFING (실전)")
-        st_text("교재 정보 (한 줄에 하나 · '교재명: 구성, 구성')", "ed_books", area=True, height=70, placeholder="PUSH-UP 3000: DAY 01~60, 평가원 빈출 어휘")
-        st_text("강사 이력 (한 줄에 하나 · 입력한 그대로만)", "ed_career", area=True, height=70)
+    st_text("핵심 기획 의도 *", "ed_intent", area=True, height=76, placeholder="이 페이지로 학생에게 전하고 싶은 한두 문장. 히어로 설명과 프롤로그의 출발점이 돼요.")
+    st_text("강좌 특징 · 원고", "ed_memo", area=True, height=130, placeholder="차별점, 수업 방식, 교재 구성, 강사가 하고 싶은 말을 자유롭게. 많이 넣을수록 문구가 정확해져요.\n회차·비율·가격 같은 숫자는 여기 적은 것만 페이지에 들어가요.")
+    st.markdown("<div class='subhd'>이미지 (선택)</div>", unsafe_allow_html=True)
+    _st_quick_assets()
+    with st.expander("자료가 있으면 섹션이 추가돼요 — 후기 · 이력 · 실적 · FAQ · 라인업 · 영상", expanded=False):
+        st_text("실제 수강후기 ('강좌 | 이름 | 후기' 한 줄씩 · 원문 그대로)", "ed_reviews", area=True, height=80)
+        st_text("강사 이력 (한 줄에 하나)", "ed_career", area=True, height=70)
         st_text("숫자 실적 ('숫자 | 단위 | 설명 (출처)')", "ed_stats", area=True, height=60, placeholder="98 | % | 강의 만족도 (2027 수강생 설문)")
-        st_text("자주 묻는 질문 ('질문 | 답' 한 줄씩)", "ed_faq", area=True, height=70, placeholder="교재는 따로 사야 하나요? | 교재패스로 함께 구매할 수 있어요.")
-        st_text("오픈일 (선택)", "ed_open_date", placeholder="예: 12.07 (월) OPEN")
-    with st.expander("구매 · 혜택 (입력값 그대로 표시)", expanded=S.st_purpose in ("교재 및 교재패스 판매", "이벤트 및 프로모션")):
+        st_text("자주 묻는 질문 ('질문 | 답' 한 줄씩)", "ed_faq", area=True, height=60)
+        st_text("강좌 라인업 (한 줄에 하나, 괄호에 단계)", "ed_courses", area=True, height=70, placeholder="KEY STEP (기초)\nSURFING (실전)")
+        st_text("교재 정보 ('교재명: 구성, 구성')", "ed_books", area=True, height=60)
+        st_text("OT 영상 링크 (유튜브)", "ed_video")
+        st_text("핵심 컨셉 (선택)", "ed_concept", placeholder="예: 기본기, 밀도, 속도")
+        tones = list(ED_TONES)
+        tn = st.selectbox("카피 톤", tones, index=tones.index(S.ed_tone) if S.ed_tone in tones else 0, key=_wk("tone"))
+        if tn != S.ed_tone:
+            S.ed_tone = tn
+    with st.expander("구매 · 혜택 (입력하면 구매 박스가 들어가요)", expanded=False):
         st_text("상품명", "ed_pass_name", placeholder="예: PUSH-UP 3000 교재패스 (총 2권)")
-        st_text("구성 (한 줄에 하나)", "ed_pass_inc", area=True, height=70)
+        st_text("구성 (한 줄에 하나)", "ed_pass_inc", area=True, height=60)
         c5, c6, c7 = st.columns(3)
         with c5:
             st_text("정가", "ed_pass_orig", placeholder="169,000원")
@@ -10475,20 +11147,28 @@ def _st_step1(plan):
         with c7:
             st_text("할인 표시", "ed_pass_disc", placeholder="10%")
         st_text("구매 링크 (https://)", "ed_pass_link")
-        st_text("구매 안내 문구", "ed_pass_note", placeholder="※ 교재패스 구매 후 교재 신청까지 완료해야 배송됩니다.")
-        st_text("혜택 · 이벤트 ('항목: 내용' 한 줄씩)", "ed_benefit", area=True, height=70, placeholder="혜택 기간: 12월 7일(월)까지\n혜택 내용: 교재 15% 할인")
-        st_text("유의사항 (한 줄에 하나)", "ed_notice", area=True, height=80)
-    if not plan:
-        ok = all(str(S.get(k) or "").strip() for k in ("ed_inst", "ed_label", "ed_subject"))
-        if st.button("이 정보로 페이지 구성 만들기", type="primary", use_container_width=True, disabled=not ok, key="st_mk"):
-            p = st_skeleton(S.st_purpose); p["_purpose"] = S.st_purpose
-            S.ed_plan = p; S.st_sel = 0
-            _st_goto(step=1); st.rerun()
-        if not ok:
-            st.caption("강사명 · 과목 · 강좌명을 넣으면 눌러져요.")
-    else:
-        if st.button("다음 단계: 이미지 · 자료", use_container_width=True, key="st_n1"):
-            _st_goto(step=1); st.rerun()
+        st_text("구매 안내 문구", "ed_pass_note")
+        st_text("혜택 · 이벤트 ('항목: 내용' 한 줄씩)", "ed_benefit", area=True, height=60)
+        st_text("유의사항 (한 줄에 하나)", "ed_notice", area=True, height=70)
+    ok = all(str(S.get(k) or "").strip() for k in ("ed_inst", "ed_label", "ed_subject"))
+    lab = "✨ 한 번에 전체 페이지 다시 만들기" if plan else "✨ 한 번에 전체 페이지 만들기"
+    if st.button(lab, type="primary", use_container_width=True, disabled=not ok, key="st_build"):
+        with st.status("페이지를 만드는 중…", expanded=True) as stt:
+            try:
+                S.ed_plan = st_build_full(lambda t: stt.write(t))
+                S.st_sel, S._st_compare = 0, False
+                stt.update(label="완성했어요", state="complete")
+                S._st_rev += 1
+                st.rerun()
+            except Exception as e:
+                stt.update(label="만들지 못했어요", state="error")
+                st.error(f"생성 실패: {e}")
+    if not ok:
+        st.caption("강사명 · 과목 · 강좌명을 넣으면 눌러져요.")
+    elif plan:
+        st.caption("다시 만들면 구성·문구·디자인을 새로 짜요. 잠근 문구는 그대로 유지돼요.")
+    with st.expander("처음 쓰신다면 — 실무 적용 순서", expanded=False):
+        st.markdown(ST_GUIDE_MD)
 
 def _st_step2(plan):
     S = st.session_state
@@ -10617,6 +11297,9 @@ def _st_step3(plan):
                 st.error(f"생성 실패: {e}")
     if not st_has_ai():
         st.caption("API 키가 없어도 섹션 구성·직접 입력·미리보기·출력은 모두 쓸 수 있어요.")
+    if st.button("섹션 레이아웃 자동으로 다시 배치", use_container_width=True, key="st_relay",
+                 help="직접 고른 레이아웃은 그대로 두고, 나머지를 반복되지 않게 다시 골라요"):
+        mm_assign_layouts(plan["blocks"], seed=random.randint(0, 99999)); S._st_rev += 1; st.rerun()
     if st.button(f"목적 추천 구성으로 다시 짜기 ({S.st_purpose})", use_container_width=True, key="st_repurp"):
         S.ed_plan = st_apply_purpose(plan, S.st_purpose); S.ed_plan["_purpose"] = S.st_purpose; S._st_rev += 1; st.rerun()
     st.markdown("**섹션 추가**")
@@ -10767,7 +11450,7 @@ def _st_block_editor(plan, i):
         src = {"reviews": "STEP 02 › 실제 수강후기", "credentials": "STEP 01 › 강사 이력", "stats": "STEP 01 › 숫자 실적", "faq": "STEP 01 › 자주 묻는 질문"}[t]
         st.caption(f"이 섹션의 내용은 {src} 칸의 입력값이 그대로 들어가요 (지어내지 않음). 아래에서는 제목만 바꿀 수 있어요.")
     alts = b.get("_alts") or {}
-    skip = {"type", "hidden", "variant", "layout", "wordmark"}
+    skip = {"type", "hidden", "variant", "layout", "wordmark", "mm_layout", "text_pos", "focus", "with_photo"}
     _pri = ["kicker", "slogan", "en_line", "sub", "title", "title_ko", "title_en", "line", "lead", "body", "pre", "script", "closing", "result"]
     keys_ = [kk for kk in list(b.keys()) if kk not in skip and not str(kk).startswith("_")]
     keys_.sort(key=lambda kk: (_pri.index(kk) if kk in _pri else 50 if kk != "nav" else 99))
@@ -10839,6 +11522,13 @@ def _st_design_box(plan, i):
                 s_[kk] = vv
             else:
                 s_.pop(kk, None)
+    if b.get("type") in MM_LAYOUTS and plan.get("theme") in MM_THEMES:
+        lopts = [k for k, _, _ in MM_LAYOUTS[b["type"]]]
+        curl = b.get("mm_layout") if b.get("mm_layout") in lopts else lopts[0]
+        lv = st.selectbox("레이아웃", lopts, index=lopts.index(curl), format_func=lambda o: MM_LAYOUT_NAME[b["type"]][o] + (" — 자동 선택" if (o == curl and not b.get("_lay_manual")) else ""),
+                          key=_wk(f"mlay_{i}"))
+        if lv != curl:
+            b["mm_layout"], b["_lay_manual"] = lv, True; st.rerun()
     kw = st.text_input("강조 키워드 (쉼표로 여러 개 · 제목에서 포인트 색으로)", b.get("_kw", ""), key=_wk(f"kw_{i}"))
     if kw != b.get("_kw", ""):
         b["_kw"] = kw
@@ -10981,6 +11671,8 @@ def render_studio():
     .navhd{font:700 11.5px Pretendard,sans-serif;letter-spacing:.12em;color:#9aa1ad;margin:4px 0 8px;text-transform:uppercase}
     .subhd{font:700 14px Pretendard,sans-serif;color:#111827;margin:18px 0 8px}
     .savest{font-size:12.5px;color:#16a34a}.savest.err{color:#c2410c}
+    .donecard{border:1px solid #BBD3FF;background:#F3F7FF;border-radius:14px;padding:14px 16px;margin:0 0 12px;display:grid;gap:4px}
+    .donecard b{font-size:15px;color:#1D44E0}.donecard span{font-size:13px;color:#374151;line-height:1.5}.donecard .warn{color:#B45309}
     .stApp [class*="st-key-st_nav_"] button{min-height:38px!important;justify-content:flex-start!important;padding:4px 12px!important;border:0!important;background:transparent!important;box-shadow:none!important}
     .stApp [class*="st-key-st_nav_"] button>div{justify-content:flex-start!important;width:100%}
     .stApp [class*="st-key-st_nav_"] button p{font-size:14px!important;font-weight:600!important;white-space:pre;text-align:left}
@@ -10993,6 +11685,7 @@ def render_studio():
     .hcard-t{display:flex;align-items:center;gap:6px;margin:8px 4px 2px}.hcard-t b{font-size:13.5px;color:#111827}
     .hcard-t span{font-size:11px;font-weight:700;color:#1D44E0;background:#EEF2FF;border-radius:99px;padding:2px 8px}
     .hcard p{font-size:11.5px;color:#6b7280;line-height:1.45;margin:0 4px;min-height:34px}.hcard p.need{color:#c2410c;min-height:0}
+    .stApp .stElementContainer,.stApp [data-testid="stExpander"],.stApp .stHorizontalBlock{flex-shrink:0!important}
     .stApp button{border-radius:10px!important}
     .stApp button[data-testid="stBaseButton-primary"]{background:#2E5BFF!important;border:1px solid #2E5BFF!important;color:#fff!important;box-shadow:none!important}
     .stApp button[data-testid="stBaseButton-secondary"],.stApp [data-testid="stDownloadButton"] button[data-testid="stBaseButton-secondary"]{background:#fff!important;color:#1f2430!important;border:1px solid #d9dde5!important;box-shadow:none!important}
@@ -11033,8 +11726,9 @@ def render_studio():
         if not plan:
             st.markdown("<div style='border:1px dashed #cfd5df;border-radius:16px;padding:60px 30px;text-align:center;color:#5b6474;margin-top:10px'>"
                         "<b style='font-size:18px;color:#111'>강사 PR 페이지 빌더</b><br><br>"
-                        "① 프로젝트 설정 → ② 이미지 → ③ 구조 → ④ 디자인·문구 → ⑤ 검수 → ⑥ 출력<br><br>"
-                        "오른쪽에 강사명 · 과목 · 강좌명을 넣고<br><b>'이 정보로 페이지 구성 만들기'</b>를 누르면 여기에 미리보기가 나타나요.</div>", unsafe_allow_html=True)
+                        "오른쪽에 강좌 정보와 원고·이미지를 넣고<br><b>'✨ 한 번에 전체 페이지 만들기'</b>를 누르면<br>"
+                        "섹션 구성 · 문구 · 디자인 · 레이아웃까지 완성된 페이지가 여기에 나타나요.<br><br>"
+                        "<span style='font-size:13px;color:#8a919c'>고칠 부분만 왼쪽 섹션 목록에서 골라 수정하면 돼요.</span></div>", unsafe_allow_html=True)
         elif S._st_compare:
             cA, cB = st.columns([3, 1])
             cA.markdown("**히어로 8종 실제 비교** — 같은 사진·문구로 렌더링했어요. 마음에 드는 형태를 오른쪽 카드에서 '적용'하세요.")
