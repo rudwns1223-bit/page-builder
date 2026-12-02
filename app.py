@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v22] ✨ 시안형: NX 디자인 시스템 4종(스위스 타이포·호라이즌 글로우·페이퍼 매거진·벤토 컬러) — 상위 웹사이트 패턴(대형 활자, 글래스 내비, 벤토 그리드, 스티키 스크롤, 인덱스 리스트, 아치 프레임, 키워드 궤도)
 [v21] ✨ 시안형: 아트 디렉션 테마 4종(색·서체·장식·히어로·섹션 톤을 한 세트로) — 부품을 무작위로 섞지 않고 한 테마로 통일 / 영문 가짜 제목 → 작은 라벨 / 원고 문장 우선
 [v20] ✨ 시안형: 자리 채움용 도형·구슬 전부 제거 / 이미지 없으면 이미지 레이아웃 자동 제외 / 장식 기본 끔 / 히어로 정리 / 떠 있는 메뉴 기본 제외
 [v19] ✨ 시안형: 강좌명 워드마크 고정(영문 번역 금지) / 과목별 용어 검사(국어에 영어 용어 금지) / 사진 없을 때 히어로 자동 제외 / 처음엔 추천 섹션만 켜기 / 지시문 누출·어미 혼용 정리 / 네이비+라임 팩
@@ -5118,7 +5119,7 @@ def ed_r_hero(b, x):
 
     if v == "light_editorial":
         right = (f'<img src="{book or kv}" alt="" style="max-width:100%;max-height:460px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))">'
-                 if (book or kv) else f'<div class="ed-bigno" aria-hidden="true">{_ed_esc(str(get_season().get("target_year", "")) or "NEW")}</div>')
+                 if (book or kv) else f'<div class="ed-bigno" aria-hidden="true">{_ed_esc(str(get_season().get("year", "")) or "NEW")}</div>')
         return (f'<section class="ed-hero" style="background:var(--alt);min-height:min(82vh,760px);display:flex;align-items:center">'
                 f'<div class="ed-in ed-split" style="width:100%;grid-template-columns:1.2fr 1fr"><div>'
                 + (f'<p class="ed-serif" style="font-size:clamp(17px,1.7vw,22px);color:var(--muted);margin:0 0 10px">{_ed_esc(kicker)}</p>' if kicker else "")
@@ -6306,6 +6307,499 @@ a:focus-visible,button:focus-visible{{outline:3px solid var(--accent);outline-of
 .ed-bigno{{font-family:var(--en);font-weight:800;font-size:clamp(120px,16vw,220px);line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--accent);opacity:.5}}
 """
 
+
+# ══════════════════════════════════════════════════════════════
+# [v22] NX 디자인 시스템 — Supahero·Dribbble·NOOK·Mobbin 류 상위 웹사이트 패턴
+#   스위스 타이포 / 호라이즌 글로우 / 페이퍼 매거진 / 벤토 컬러
+#   같은 블록 데이터를 쓰되, 렌더러·CSS를 통째로 새 디자인으로 그린다.
+# ══════════════════════════════════════════════════════════════
+NX_THEMES = {
+    "nx_swiss":   {"name": "스위스 타이포 (대형 활자·그리드)", "heroes": ["stack", "index"],
+                   "tk": {"bg": "#F3F2EE", "bg2": "#E9E7E1", "ink": "#0E0E0E", "sub": "#5C5C5C", "line": "#0E0E0E",
+                          "acc": "#FF3B1F", "acc2": "#0E0E0E", "card": "#FFFFFF", "dark": "#0E0E0E", "on": "#F3F2EE",
+                          "en": "'Space Grotesk'", "disp": "var(--sans)", "dw": "800"}},
+    "nx_horizon": {"name": "호라이즌 글로우 (다크·빛 번짐)", "heroes": ["glow", "orbit"],
+                   "tk": {"bg": "#07080D", "bg2": "#0D0F18", "ink": "#F4F6FF", "sub": "rgba(232,236,255,.62)", "line": "rgba(255,255,255,.10)",
+                          "acc": "#7C5CFF", "acc2": "#22D3EE", "card": "rgba(255,255,255,.04)", "dark": "#04050A", "on": "#F4F6FF",
+                          "en": "'Space Grotesk'", "disp": "var(--sans)", "dw": "700"}},
+    "nx_paper":   {"name": "페이퍼 매거진 (세리프·지면)", "heroes": ["magazine", "cover"],
+                   "tk": {"bg": "#F1ECE3", "bg2": "#E8E1D4", "ink": "#1C1A16", "sub": "#6B655B", "line": "#1C1A16",
+                          "acc": "#9A3B22", "acc2": "#1C1A16", "card": "#F8F4EC", "dark": "#1C1A16", "on": "#F1ECE3",
+                          "en": "'Playfair Display'", "disp": "'Noto Serif KR',serif", "dw": "600"}},
+    "nx_bento":   {"name": "벤토 컬러 (카드 그리드·포인트 컬러)", "heroes": ["bento"],
+                   "tk": {"bg": "#F6F6F3", "bg2": "#ECECE7", "ink": "#111111", "sub": "#5F6066", "line": "rgba(0,0,0,.08)",
+                          "acc": "#2F5BFF", "acc2": "#C8F560", "card": "#FFFFFF", "dark": "#111111", "on": "#FFFFFF",
+                          "en": "'Space Grotesk'", "disp": "var(--sans)", "dw": "800", "peach": "#FFB38A", "lilac": "#D7C8FF"}},
+}
+NX_FONT_FAMS = "family=Space+Grotesk:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@500;600;700"
+
+def _nx_e(t) -> str:
+    return _ed_esc(t)
+
+def _nx_btns(x, light=False):
+    a = x.get("anchors") or {}
+    bs = []
+    tgt = a.get("course_stages") or a.get("flow") or a.get("points") or a.get("prologue")
+    if tgt:
+        bs.append((f"#{tgt}", "강좌 살펴보기", "ghost"))
+    if a.get("pass_box"):
+        bs.append((f"#{a['pass_box']}", "수강 신청", "fill"))
+    elif a.get("video"):
+        bs.append((f"#{a['video']}", "OT 보기", "fill"))
+    if not bs:
+        return ""
+    return '<div class="nx-btns">' + "".join(
+        f'<a class="nx-btn {k}" href="{h}">{_nx_e(t)}<i>→</i></a>' for h, t, k in bs[:2]) + '</div>'
+
+def _nx_hero(b, x):
+    th = x.get("nx_theme")
+    v = b.get("variant") if b.get("variant") in NX_THEMES[th]["heroes"] else NX_THEMES[th]["heroes"][0]
+    wm = strip_hanja(str(b.get("wordmark") or x.get("label") or ""))
+    kicker, sub = b.get("kicker", ""), b.get("sub", "")
+    slogan = [t.strip() for t in str(b.get("slogan") or "").split("/") if t.strip()]
+    en = b.get("en_line") or ""
+    if len(en.split()) > 6:
+        en = ""
+    photo = x.get("photo")
+    book = (x.get("books") or [None])[0]
+    kv = _ed_img(x, "key_visual")
+    hero_bg = _ed_img(x, "hero_bg")
+    img = photo or book or kv
+    subj, tgt, inst = x.get("subject", ""), x.get("target", ""), x.get("inst", "")
+    year = str(get_season().get("year", ""))
+    kws = [k for k in (x.get("kw") or []) if k][:6]
+
+    if v == "stack":
+        parts = [p for p in re.split(r"[,\s]+", wm) if p]
+        lines = parts if 2 <= len(parts) <= 4 else [wm]
+        big = "".join(f'<span>{_nx_e(p)}<b>.</b></span>' for p in lines)
+        return (f'<section class="nx-hero nx-stack"><div class="nx-meta"><span>{_nx_e(year)} 수능 · {_nx_e(subj)}</span>'
+                f'<span>{_nx_e(kicker)}</span><span>{_nx_e(inst)}</span></div>'
+                f'<h1 class="nx-stack-h">{big}</h1>'
+                + (f'<img class="nx-stack-ph" src="{img}" alt="">' if img else '<i class="nx-dot" aria-hidden="true"></i>')
+                + f'<div class="nx-stack-foot"><p>{_nx_e(sub)}</p>{_nx_btns(x)}<span class="nx-scroll">SCROLL ↓</span></div></section>')
+
+    if v == "index":
+        fs = max(48, min(220, int(1500 / max(len(wm), 4))))
+        cells = [("과목", subj), ("대상", tgt), ("강사", (inst + " 선생님") if inst else ""), ("한 줄", kicker)]
+        grid = "".join(f'<div><small>{_nx_e(k)}</small><b>{_nx_e(v_)}</b></div>' for k, v_ in cells if v_)
+        return (f'<section class="nx-hero nx-index">'
+                + (f'<div class="nx-index-img" style="background-image:url(\'{hero_bg or img}\')"></div>' if (hero_bg or img) else "")
+                + f'<p class="nx-eyebrow">{_nx_e(en or (year + " EDITION"))}</p>'
+                f'<h1 class="nx-index-h" style="font-size:clamp(44px,{min(16.0, 120 / max(len(wm), 4)):.1f}vw,{fs}px)">{_nx_e(wm)}</h1>'
+                f'<div class="nx-index-grid">{grid}</div>'
+                f'<div class="nx-index-foot"><p>{_nx_e(sub)}</p>{_nx_btns(x)}</div></section>')
+
+    if v == "glow":
+        head = " ".join(slogan) if slogan else (kicker or wm)
+        chips = "".join(f'<span><i>{k + 1:02d}</i>{_nx_e(t)}</span>' for k, t in enumerate(kws[:4]))
+        return (f'<section class="nx-hero nx-glow"><div class="nx-glow-grid" aria-hidden="true"></div><div class="nx-glow-arc" aria-hidden="true"></div>'
+                f'<div class="nx-glow-in"><p class="nx-pill">{_nx_e(wm)} <em>{_nx_e(year)}</em></p>'
+                f'<h1 class="nx-glow-h">{_nx_e(head)}</h1><p class="nx-glow-s">{_nx_e(sub)}</p>{_nx_btns(x)}'
+                + (f'<div class="nx-glass"><div class="nx-glass-bar"><i></i><i></i><i></i><b>{_nx_e(wm)}</b></div><div class="nx-glass-row">{chips}</div></div>' if chips else "")
+                + (f'<img class="nx-glow-ph" src="{photo}" alt="">' if photo else "") + '</div></section>')
+
+    if v == "orbit":
+        ring = "".join(f'<span style="--a:{int(360 / max(len(kws), 1) * k)}deg"><b>{_nx_e(t)}</b></span>' for k, t in enumerate(kws))
+        return (f'<section class="nx-hero nx-orbit"><div class="nx-glow-arc" aria-hidden="true"></div>'
+                f'<div class="nx-ring" aria-hidden="true">{ring}</div>'
+                f'<div class="nx-orbit-in"><p class="nx-eyebrow">{_nx_e(en or kicker)}</p><h1 class="nx-orbit-h">{_nx_e(wm)}</h1>'
+                f'<p class="nx-glow-s">{_nx_e(sub or kicker)}</p>{_nx_btns(x)}</div></section>')
+
+    if v == "magazine":
+        head = "<br>".join(_nx_e(t) for t in (slogan or [kicker]))
+        right = (f'<figure class="nx-mag-fig"><img src="{img}" alt=""></figure>' if img
+                 else f'<div class="nx-mag-num" aria-hidden="true">{_nx_e(year[-2:] or "N")}</div>')
+        return (f'<section class="nx-hero nx-mag"><div class="nx-mast"><span>VOL. {_nx_e(year)}</span><b>{_nx_e(wm)}</b><span>{_nx_e(subj)} · {_nx_e(inst)}</span></div>'
+                f'<div class="nx-mag-g"><div><p class="nx-mag-en">{_nx_e(en or "The Essential Edition")}</p><h1 class="nx-mag-h">{head}</h1>'
+                f'<p class="nx-mag-s">{_nx_e(sub)}</p>{_nx_btns(x)}</div>{right}</div>'
+                f'<div class="nx-mast nx-mast-b"><span>{_nx_e(tgt)}</span><span>대성마이맥</span></div></section>')
+
+    if v == "cover":
+        return (f'<section class="nx-hero nx-cover"><div class="nx-cover-frame"><p class="nx-cover-top">{_nx_e(year)} · {_nx_e(subj)} · {_nx_e(inst)}</p>'
+                f'<p class="nx-mag-en">{_nx_e(en or "A Book for the Exam")}</p><h1 class="nx-cover-h">{_nx_e(wm)}</h1>'
+                f'<div class="nx-orn" aria-hidden="true"><i></i><b>✦</b><i></i></div><p class="nx-cover-k">{_nx_e(kicker)}</p>'
+                + (f'<img class="nx-cover-img" src="{img}" alt="">' if img else "")
+                + f'<p class="nx-mag-s" style="margin:18px auto 0">{_nx_e(sub)}</p>{_nx_btns(x)}</div></section>')
+
+    # bento
+    head = "<br>".join(_nx_e(t) for t in (slogan or [kicker or wm]))
+    c_img = (f'<div class="nx-b nx-b-img" style="background-image:url(\'{img}\')"></div>' if img
+             else f'<div class="nx-b nx-b-acc"><p class="nx-b-big">{_nx_e(en or wm)}</p></div>')
+    return (f'<section class="nx-hero nx-bento"><div class="nx-bg">'
+            f'<div class="nx-b nx-b-main"><p class="nx-pill dark">{_nx_e(year)} · {_nx_e(subj)}</p><h1>{head}</h1><p>{_nx_e(sub)}</p>{_nx_btns(x, True)}</div>'
+            f'{c_img}'
+            f'<div class="nx-b nx-b-lime"><small>COURSE</small><b>{_nx_e(wm)}</b></div>'
+            f'<div class="nx-b nx-b-peach"><small>FOR</small><b>{_nx_e(tgt or kicker)}</b></div>'
+            f'<div class="nx-b nx-b-strip"><small>WITH {_nx_e(inst)}</small><div class="nx-b-mq">' + ("".join(f"<span>{_nx_e(k)}</span><i>✦</i>" for k in (kws or [wm])) * 4) + '</div></div></div></section>')
+
+def _nx_head(eyebrow, title, sub="", align="left"):
+    return (f'<div class="nx-head {align}">' + (f'<p class="nx-eyebrow">{_nx_e(eyebrow)}</p>' if eyebrow else "")
+            + f'<h2 class="nx-h">{_nx_e(title)}</h2>' + (f'<p class="nx-hsub">{_nx_e(sub)}</p>' if sub else "") + '</div>')
+
+def nx_prologue(b, x):
+    body = [t for t in (b.get("body") or []) if t]
+    first, rest = (body[0], body[1:]) if body else ("", [])
+    return (f'<section class="ed-sec nx-sec nx-pro"><div class="ed-in nx-split">'
+            f'<div class="nx-sticky">{_nx_head(b.get("script") or "Prologue", b.get("title", ""), b.get("sub", ""))}</div>'
+            f'<div><p class="nx-lead">{_nx_e(first)}</p>' + "".join(f'<p class="nx-p">{_nx_e(t)}</p>' for t in rest)
+            + (f'<p class="nx-close">{_nx_e(b.get("closing"))}</p>' if b.get("closing") else "") + '</div></div></section>')
+
+def nx_statement(b, x):
+    line = str(b.get("line", ""))
+    parts = re.split(r"([,，])", line, 1)
+    html_line = (f'{_nx_e(parts[0])}{_nx_e(parts[1])} <em>{_nx_e(parts[2].strip())}</em>' if len(parts) == 3 else _nx_e(line))
+    return (f'<section class="ed-sec nx-sec nx-stmt"><div class="ed-in"><p class="nx-stmt-l">{html_line}</p>'
+            + (f'<p class="nx-hsub">{_nx_e(b.get("sub"))}</p>' if b.get("sub") else "") + '</div></section>')
+
+def nx_points(b, x):
+    pts = [p for p in (b.get("points") or []) if isinstance(p, dict)]
+    rows = "".join(
+        f'<div class="nx-row"><span class="nx-row-n">{k + 1:02d}</span><b class="nx-row-k">{_nx_e(str(p.get("keyword", "")).strip("「」"))}</b>'
+        f'<div class="nx-row-t"><h4>{_nx_e(p.get("line", ""))}</h4><p>{_nx_e(p.get("desc", ""))}</p></div><i class="nx-row-a">→</i></div>'
+        for k, p in enumerate(pts))
+    return (f'<section class="ed-sec nx-sec"><div class="ed-in">{_nx_head("Why", b.get("title_ko") or "기획 의도", b.get("title_en") if b.get("title_en") != x.get("label") else "")}'
+            f'<div class="nx-rows">{rows}</div></div></section>')
+
+def nx_flow(b, x):
+    steps = [s_ for s_ in (b.get("steps") or []) if isinstance(s_, dict)]
+    cards = "".join(f'<div class="nx-step"><span>STEP {k + 1:02d}</span><h4>{_nx_e(s_.get("label", ""))}</h4><p>{_nx_e(s_.get("desc", ""))}</p></div>'
+                    for k, s_ in enumerate(steps))
+    return (f'<section class="ed-sec nx-sec nx-alt"><div class="ed-in nx-split">'
+            f'<div class="nx-sticky">{_nx_head("Process", b.get("title", ""))}'
+            + (f'<p class="nx-result">{_nx_e(b.get("result"))}</p>' if b.get("result") else "")
+            + f'</div><div class="nx-steps">{cards}</div></div></section>')
+
+def nx_cascade(b, x):
+    pairs = [p for p in (b.get("pairs") or []) if isinstance(p, dict)]
+    rows = "".join(f'<div class="nx-qa"><p class="nx-q">“{_nx_e(p.get("worry", ""))}”</p><div class="nx-a"><span>{_nx_e(p.get("tag", ""))}</span><p>{_nx_e(p.get("fix", ""))}</p></div></div>'
+                   for p in pairs)
+    return (f'<section class="ed-sec nx-sec"><div class="ed-in">{_nx_head(b.get("pre") or "Q&A", b.get("title", ""))}<div class="nx-qas">{rows}</div></div></section>')
+
+def nx_three_col(b, x):
+    items = [it for it in (b.get("items") or []) if isinstance(it, dict)][:4]
+    cells = ""
+    for k, it in enumerate(items):
+        cls = "nx-bc big" if k == 0 else ("nx-bc dark" if k == 1 else "nx-bc acc" if k == 2 else "nx-bc")
+        cells += (f'<div class="{cls}"><span class="nx-bc-n">{_nx_e(it.get("no") or f"{k + 1:02d}")}</span>'
+                  f'<small>{_nx_e(it.get("small", ""))}</small><h4>{_nx_e(it.get("title", ""))}</h4><p>{_nx_e(it.get("desc", ""))}</p></div>')
+    return (f'<section class="ed-sec nx-sec nx-alt"><div class="ed-in">{_nx_head(b.get("title_en") or "Features", b.get("title_ko", ""))}'
+            f'<div class="nx-bento-g">{cells}</div></div></section>')
+
+def nx_quote(b, x):
+    body = "".join(f'<p class="nx-p">{_nx_e(t)}</p>' for t in (b.get("body") or []))
+    return (f'<section class="ed-sec nx-sec nx-dark"><div class="ed-in" style="max-width:900px">'
+            f'<p class="nx-eyebrow">{_nx_e(b.get("chapter") or "Method")}</p><blockquote class="nx-bq">{_nx_e(b.get("title", ""))}</blockquote>'
+            + (f'<p class="nx-lead">{_nx_e(b.get("lead"))}</p>' if b.get("lead") else "") + body
+            + (f'<p class="nx-close">{_nx_e(b.get("closing"))}</p>' if b.get("closing") else "") + '</div></section>')
+
+def nx_target(b, x):
+    rows = ""
+    for it in (b.get("checks") or []):
+        t, d = (it.get("title", ""), it.get("desc", "")) if isinstance(it, dict) else (str(it), "")
+        rows += f'<li><i>✓</i><div><b>{_nx_e(t)}</b>' + (f'<span>{_nx_e(d)}</span>' if d else "") + '</div></li>'
+    return (f'<section class="ed-sec nx-sec"><div class="ed-in nx-split"><div class="nx-sticky">{_nx_head("For you", b.get("title") or "이런 학생에게", b.get("sub", ""))}</div>'
+            f'<ul class="nx-list">{rows}</ul></div></section>')
+
+def nx_video(b, x):
+    m = re.search(r"(?:youtu\.be/|v=|embed/|shorts/)([A-Za-z0-9_-]{11})", x.get("video") or "")
+    if m:
+        inner = (f'<iframe src="https://www.youtube.com/embed/{m.group(1)}" title="OT" loading="lazy" allowfullscreen '
+                 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>')
+    elif x.get("sb"):
+        inner = '<div class="ed-wire"><b>OT 영상 영역 · 16:9</b><span>유튜브 링크를 넣으면 실제 영상이 들어갑니다</span></div>'
+    else:
+        return ""
+    return (f'<section class="ed-sec nx-sec nx-dark"><div class="ed-in">{_nx_head(b.get("label") or "Orientation", b.get("title", ""), align="center")}'
+            f'<div class="nx-video">{inner}</div></div></section>')
+
+def nx_pass(b, x):
+    p = x.get("pass") or {}
+    if not (p.get("name") or p.get("price")) and not x.get("sb"):
+        return ""
+    inc = [t for t in str(p.get("includes") or "").splitlines() if t.strip()]
+    orig, price = _ed_won(p.get("orig", "")), _ed_won(p.get("price", ""))
+    disc = str(p.get("disc", "") or "").strip()
+    if re.fullmatch(r"\d+(\.\d+)?", disc):
+        disc += "%"
+    link = _ed_safe_url(p.get("link"))
+    btn = (f'<a class="nx-btn fill wide" href="{_ehtml.escape(link)}" data-cta="purchase">구매하기<i>→</i></a>' if link
+           else '<span class="nx-btn fill wide off">구매 링크 입력 필요</span>')
+    img = (x.get("books") or [None])[0]
+    return (f'<section class="ed-sec nx-sec nx-alt"><div class="ed-in">{_nx_head("Enroll", b.get("title") or "수강 신청", align="center")}'
+            f'<div class="nx-price">' + (f'<img src="{img}" alt="">' if img else "")
+            + f'<div class="nx-price-l"><small>PACKAGE</small><h4>{_nx_e(p.get("name") or "[상품명 입력]")}</h4>'
+            + ("<ul>" + "".join(f"<li>{_nx_e(t)}</li>" for t in inc) + "</ul>" if inc else "") + '</div>'
+            f'<div class="nx-price-r">' + (f'<span class="nx-disc">{_nx_e(disc)}</span>' if disc else "")
+            + (f'<s>{_nx_e(orig)}</s>' if orig else "") + f'<b>{_nx_e(price or "[가격 입력]")}</b>{btn}</div></div></div></section>')
+
+def nx_closing(b, x):
+    en = b.get("en") or x.get("label", "")
+    unit = f'<span>{_nx_e(en)}</span><i>✦</i>'
+    return (f'<section class="ed-sec nx-sec nx-dark nx-closing"><div class="nx-close-mq" aria-hidden="true"><div>{unit * 6}</div></div>'
+            f'<div class="ed-in" style="text-align:center"><h2 class="nx-close-h">{_nx_e(b.get("title", ""))}</h2>'
+            + (f'<p class="nx-hsub">{_nx_e(b.get("sub"))}</p>' if b.get("sub") else "")
+            + f'<div style="display:flex;justify-content:center">{_nx_btns(x)}</div></div></section>')
+
+def nx_stats(b, x):
+    rows = x.get("stats") or []
+    if not rows:
+        return ""
+    cells = "".join(f'<div><p><b data-count="{_ehtml.escape(re.sub(r"[^0-9.]", "", r[0]) or r[0])}">{_nx_e(r[0])}</b><small>{_nx_e(r[1])}</small></p><span>{_nx_e(r[2])}</span></div>'
+                    for r in rows[:6])
+    return f'<section class="ed-sec nx-sec"><div class="ed-in">{_nx_head("Numbers", b.get("title", ""), b.get("sub", ""))}<div class="nx-kpi">{cells}</div></div></section>'
+
+def nx_reviews(b, x):
+    revs = x.get("reviews") or []
+    if not revs:
+        return ""
+    cards = "".join(f'<figure class="nx-rv"><blockquote>“{_nx_e(t)}”</blockquote><figcaption><b>{_nx_e(n)}</b><span>{_nx_e(c)}</span></figcaption></figure>'
+                    for c, n, t in revs[:9])
+    return f'<section class="ed-sec nx-sec nx-alt"><div class="ed-in">{_nx_head("Reviews", b.get("title", ""), b.get("sub", ""))}<div class="nx-rvs">{cards}</div></div></section>'
+
+def nx_credentials(b, x):
+    items = x.get("career") or []
+    if not items:
+        return ""
+    rows = "".join(f'<li><span>{k + 1:02d}</span>{_nx_e(t)}</li>' for k, t in enumerate(items))
+    ph = x.get("photo")
+    return (f'<section class="ed-sec nx-sec"><div class="ed-in nx-split">'
+            + (f'<div class="nx-cr-ph"><img src="{ph}" alt=""></div>' if ph else f'<div class="nx-sticky">{_nx_head("Instructor", b.get("title") or x.get("inst", ""))}</div>')
+            + f'<div>' + (_nx_head("Instructor", b.get("title") or x.get("inst", ""), b.get("sub", "")) if ph else "")
+            + f'<ul class="nx-cr">{rows}</ul></div></div></section>')
+
+def nx_marquee(b, x):
+    words = [str(w) for w in (b.get("words") or []) if str(w).strip()] or [x.get("label", "")]
+    unit = "".join(f"<span>{_nx_e(w)}</span><i>✦</i>" for w in words)
+    return f'<div class="nx-mq" aria-hidden="true"><div>{unit * 4}</div></div>'
+
+def nx_nav(navs, x):
+    if not navs:
+        return ""
+    links = "".join(f'<a href="#{i}">{_nx_e(l)}</a>' for i, l in navs[:7])
+    cta = (f'<a class="nx-nav-cta" href="#{x["anchors"]["pass_box"]}">수강 신청</a>' if (x.get("anchors") or {}).get("pass_box") else "")
+    return f'<nav class="nx-nav"><b>{_nx_e(x.get("label", ""))}</b><div>{links}</div>{cta}</nav>'
+
+NX_RENDERERS = {"hero": _nx_hero, "prologue": nx_prologue, "statement": nx_statement, "points": nx_points, "flow": nx_flow,
+                "cascade": nx_cascade, "three_col": nx_three_col, "quote": nx_quote, "target": nx_target, "video": nx_video,
+                "pass_box": nx_pass, "closing": nx_closing, "stats": nx_stats, "reviews": nx_reviews,
+                "credentials": nx_credentials, "marquee": nx_marquee, "quick_nav": lambda b, x: ""}
+
+def nx_css(theme: str) -> str:
+    tk = NX_THEMES[theme]["tk"]
+    root = ("#dm-promo-wrap{" + ";".join(f"--{k}:{v}" for k, v in tk.items() if k not in ("en", "disp", "dw"))
+            + f";--nxen:{tk['en']},var(--sans);--disp:{tk['disp']};--dw:{tk['dw']};background:var(--bg);color:var(--ink)}}")
+    return root + NX_CSS_BASE + NX_CSS_THEME.get(theme, "")
+
+NX_CSS_BASE = r"""
+.nx-sec{background:var(--bg);color:var(--ink);padding:140px 32px}
+.nx-sec .ed-in{max-width:1160px}
+.nx-alt{background:var(--bg2)}
+.nx-dark{background:var(--dark);color:var(--on);--ink:var(--on);--sub:rgba(255,255,255,.62);--line:rgba(255,255,255,.14)}
+.nx-eyebrow{font-family:var(--nxen);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin:0 0 18px;display:flex;align-items:center;gap:10px}
+.nx-eyebrow:before{content:"";width:22px;height:1px;background:currentColor}
+.nx-head.center{text-align:center}.nx-head.center .nx-eyebrow{justify-content:center}
+.nx-h{font-family:var(--disp);font-weight:var(--dw);font-size:clamp(34px,4.2vw,60px);line-height:1.12;letter-spacing:-.04em;margin:0;color:var(--ink)}
+.nx-hsub{font-size:17px;line-height:1.7;color:var(--sub);margin:18px 0 0;max-width:560px}
+.nx-head.center .nx-hsub{margin-left:auto;margin-right:auto}
+.nx-split{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;align-items:start}
+.nx-sticky{position:sticky;top:110px}.nx-split .nx-h{font-size:clamp(30px,3.4vw,50px)}
+.nx-lead{font-family:var(--disp);font-size:clamp(22px,2.2vw,30px);line-height:1.55;letter-spacing:-.025em;font-weight:600;margin:0 0 28px;color:var(--ink)}
+.nx-p{font-size:17px;line-height:1.85;color:var(--sub);margin:0 0 18px}
+.nx-close{font-weight:700;font-size:18px;margin:34px 0 0;padding-top:22px;border-top:1px solid var(--line);color:var(--ink)}
+.nx-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.nx-btn{display:inline-flex;align-items:center;gap:14px;padding:16px 22px 16px 26px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .25s,background .25s,color .25s}
+.nx-btn i{font-style:normal;transition:transform .25s}.nx-btn:hover i{transform:translateX(4px)}
+.nx-btn.fill{background:var(--ink);color:var(--bg)}.nx-btn.ghost{border:1px solid var(--line);color:var(--ink)}
+.nx-btn.wide{width:100%;justify-content:center;margin-top:18px}.nx-btn.off{opacity:.45;cursor:not-allowed}
+.nx-hero{position:relative;overflow:hidden;background:var(--bg);color:var(--ink)}
+.nx-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;margin:0}
+.nx-pill em{font-style:normal;color:var(--acc)}
+/* 내비 */
+.nx-nav{position:sticky;top:14px;z-index:100;display:flex;align-items:center;gap:20px;max-width:1160px;margin:14px auto -64px;padding:10px 10px 10px 22px;border-radius:999px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.nx-nav b{font-size:14px;white-space:nowrap}.nx-nav div{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nx-nav div a{color:var(--sub);text-decoration:none;font-size:13.5px;padding:8px 12px;border-radius:999px;white-space:nowrap}.nx-nav div a:hover{background:var(--line);color:var(--ink)}
+.nx-nav-cta{background:var(--acc);color:#fff!important;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:999px;white-space:nowrap}
+/* stack */
+.nx-stack{min-height:min(100vh,940px);padding:120px 40px 40px;display:flex;flex-direction:column}
+.nx-meta{display:flex;justify-content:space-between;gap:20px;font-family:var(--nxen);font-size:13px;letter-spacing:.06em;border-top:1px solid var(--line);padding-top:14px}
+.nx-stack-h{margin:auto 0 0;font-family:var(--disp);font-weight:900;font-size:clamp(64px,11.5vw,184px);line-height:.92;letter-spacing:-.065em;display:flex;flex-direction:column;position:relative;z-index:2}
+.nx-stack-h b{color:var(--acc)}
+.nx-stack-ph{position:absolute;right:4%;bottom:0;max-height:78%;max-width:42%;filter:grayscale(1) contrast(1.05);z-index:1}
+.nx-dot{position:absolute;right:9%;top:24%;width:clamp(120px,16vw,240px);aspect-ratio:1;border-radius:50%;background:var(--acc)}
+.nx-stack-foot{display:grid;grid-template-columns:1.2fr 1fr auto;align-items:end;gap:30px;margin-top:40px;border-top:1px solid var(--line);padding-top:22px;position:relative;z-index:2}
+.nx-stack-foot p{margin:0;font-size:17px;line-height:1.6;max-width:440px}.nx-stack-foot .nx-btns{margin:0}
+.nx-scroll{font-family:var(--nxen);font-size:12px;letter-spacing:.2em}
+/* index */
+.nx-index{min-height:min(100vh,900px);padding:150px 40px 40px;display:flex;flex-direction:column}
+.nx-index-img{position:absolute;right:0;top:0;width:44%;height:62%;background:center/cover no-repeat;filter:grayscale(1)}
+.nx-index-h{margin:auto 0 0;font-family:var(--disp);font-weight:900;line-height:.95;letter-spacing:-.06em;position:relative}
+.nx-index-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);margin-top:30px}
+.nx-index-grid div{padding:16px 16px 0 0;border-right:1px solid var(--line)}.nx-index-grid div:last-child{border:0}
+.nx-index-grid small{display:block;font-family:var(--nxen);font-size:11.5px;letter-spacing:.14em;color:var(--sub);text-transform:uppercase}
+.nx-index-grid b{display:block;margin-top:8px;font-size:16px;line-height:1.45}
+.nx-index-foot{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-top:34px}.nx-index-foot p{margin:0;max-width:460px;font-size:17px;line-height:1.6;color:var(--sub)}.nx-index-foot .nx-btns{margin:0}
+/* glow */
+.nx-glow,.nx-orbit{min-height:min(100vh,960px);display:flex;align-items:center;justify-content:center;text-align:center;padding:150px 24px 90px}
+.nx-glow-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
+.nx-glow-arc{position:absolute;left:50%;bottom:-62%;width:160%;aspect-ratio:2/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 70%,transparent),color-mix(in srgb,var(--acc2) 30%,transparent) 55%,transparent 72%);filter:blur(10px);opacity:.9}
+.nx-glow-arc:before{content:"";position:absolute;inset:8% 10%;border-radius:50%;border-top:1.5px solid rgba(255,255,255,.55);filter:blur(1px)}
+.nx-glow-in,.nx-orbit-in{position:relative;z-index:2;max-width:980px}
+.nx-glow-h,.nx-orbit-h{font-family:var(--disp);font-weight:var(--dw);font-size:clamp(46px,6.6vw,96px);line-height:1.04;letter-spacing:-.05em;margin:26px 0 0;background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nx-glow-s{font-size:18px;line-height:1.7;color:var(--sub);margin:22px auto 0;max-width:600px}
+.nx-glow .nx-btns,.nx-orbit .nx-btns{justify-content:center}
+.nx-glass{margin:56px auto 0;max-width:820px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.04);backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);text-align:left}
+.nx-glass-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}.nx-glass-bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
+.nx-glass-bar b{margin-left:10px;font-size:12.5px;color:var(--sub);font-weight:500}
+.nx-glass-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px}
+.nx-glass-row span{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;font-weight:700;font-size:16px;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent)}
+.nx-glass-row i{display:block;font-style:normal;font-family:var(--nxen);font-size:11.5px;color:var(--acc2);margin-bottom:10px;letter-spacing:.1em}
+.nx-glow-ph{display:block;margin:-30px auto 0;max-height:420px;position:relative;z-index:-1;opacity:.9;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.nx-ring{position:absolute;left:50%;top:50%;width:min(860px,96vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.14);animation:nxspin 60s linear infinite}
+.nx-ring span{position:absolute;left:50%;top:50%;transform:rotate(var(--a)) translate(calc(min(860px,96vw)/2)) rotate(calc(-1 * var(--a)))}
+.nx-ring b{display:inline-block;transform:translate(-50%,-50%);padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,22,.8);font-size:14px;white-space:nowrap;animation:nxspin 60s linear infinite reverse}
+@keyframes nxspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.nx-ring{transform-origin:center}
+/* magazine */
+.nx-mag{padding:110px 40px 30px;min-height:min(100vh,940px);display:flex;flex-direction:column}
+.nx-mast{display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px 0;font-family:var(--nxen);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase}
+.nx-mast b{font-family:var(--disp);font-size:15px;letter-spacing:0;text-transform:none}
+.nx-mast-b{border-top:1px solid var(--ink);border-bottom:0;margin-top:auto}
+.nx-mag-g{display:grid;grid-template-columns:1.2fr .8fr;gap:60px;align-items:center;padding:60px 0}
+.nx-mag-en{font-family:var(--nxen);font-style:italic;font-size:clamp(18px,1.8vw,24px);color:var(--acc);margin:0 0 16px}
+.nx-mag-h{font-family:var(--disp);font-weight:600;font-size:clamp(46px,6vw,92px);line-height:1.12;letter-spacing:-.04em;margin:0}
+.nx-mag-s{font-size:17px;line-height:1.75;color:var(--sub);margin:24px 0 0;max-width:480px}
+.nx-mag-fig{margin:0;border-radius:999px 999px 0 0;overflow:hidden;aspect-ratio:3/4;background:var(--bg2)}.nx-mag-fig img{width:100%;height:100%;object-fit:cover}
+.nx-mag-num{font-family:var(--nxen);font-size:clamp(200px,26vw,380px);line-height:.8;color:transparent;-webkit-text-stroke:1.5px var(--ink);text-align:center}
+.nx-cover{padding:120px 24px 80px;display:flex;justify-content:center}
+.nx-cover-frame{max-width:760px;width:100%;text-align:center;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:8px;padding:70px 50px}
+.nx-cover-top{font-family:var(--nxen);font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;margin:0 0 40px}
+.nx-cover-h{font-family:var(--disp);font-weight:700;font-size:clamp(46px,7vw,100px);line-height:1.08;letter-spacing:-.04em;margin:0}
+.nx-orn{display:flex;align-items:center;gap:16px;justify-content:center;margin:26px 0;color:var(--acc)}.nx-orn i{width:80px;height:1px;background:currentColor}
+.nx-cover-k{font-family:var(--disp);font-size:20px;margin:0}.nx-cover-img{display:block;max-height:340px;margin:34px auto 0}
+.nx-cover .nx-btns{justify-content:center}
+/* bento hero */
+.nx-bento{padding:110px 24px 40px}
+.nx-bg{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:220px 220px 96px;gap:12px;max-width:1240px;margin:0 auto}
+.nx-b.nx-b-strip{grid-column:1/-1;background:var(--lilac,#D7C8FF);display:flex;align-items:center;gap:24px;padding:0 28px;white-space:nowrap}
+.nx-b-strip small{flex:0 0 auto;position:relative;z-index:2;background:var(--lilac,#D7C8FF);padding-right:14px}.nx-b-mq{display:inline-block;animation:edmq 30s linear infinite}.nx-b-mq span{font-weight:800;font-size:28px;letter-spacing:-.03em;margin:0 18px}.nx-b-mq i{font-style:normal;opacity:.5}
+.nx-b{border-radius:28px;padding:28px;position:relative;overflow:hidden;background:var(--card)}
+.nx-b small{font-family:var(--nxen);font-size:12px;letter-spacing:.16em;opacity:.7}.nx-b b{display:block;font-size:24px;line-height:1.25;margin-top:10px;letter-spacing:-.03em}
+.nx-b-main{grid-column:span 2;grid-row:span 2;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:40px}
+.nx-b-main h1{font-family:var(--disp);font-weight:900;font-size:clamp(40px,4.6vw,68px);line-height:1.05;letter-spacing:-.055em;margin:auto 0 0}
+.nx-b-main p{color:rgba(255,255,255,.7);font-size:16px;line-height:1.6;margin:18px 0 0}
+.nx-b-main .nx-btn.fill{background:#fff;color:var(--ink)}.nx-b-main .nx-btn.ghost{color:#fff;border-color:rgba(255,255,255,.3)}
+.nx-pill.dark{border-color:rgba(255,255,255,.25);color:#fff;align-self:flex-start}
+.nx-b-img{grid-column:span 2;grid-row:span 1;background:center/cover no-repeat}
+.nx-b-acc{grid-column:span 2;background:var(--acc);color:#fff;display:flex;align-items:flex-end}
+.nx-b-big{font-family:var(--nxen);font-weight:700;font-size:clamp(28px,3vw,44px);line-height:1;margin:0;letter-spacing:-.03em}
+.nx-b-lime{background:var(--acc2)}.nx-b-peach{background:var(--peach,#FFB38A)}.nx-b-ink{background:var(--lilac,#D7C8FF)}
+.nx-b-ink i{position:absolute;right:24px;bottom:18px;font-style:normal;font-size:34px}
+/* 문단 섹션 */
+.nx-stmt{padding:150px 32px}.nx-stmt-l{font-family:var(--disp);font-weight:var(--dw);font-size:clamp(34px,5vw,72px);line-height:1.18;letter-spacing:-.045em;margin:0;max-width:1100px}
+.nx-stmt-l em{font-style:normal;color:var(--acc)}
+.nx-rows{border-top:1px solid var(--line);margin-top:56px}
+.nx-row{display:grid;grid-template-columns:70px 220px 1fr 40px;gap:24px;align-items:center;padding:34px 0;border-bottom:1px solid var(--line);transition:padding .3s,background .3s}
+.nx-row:hover{padding-left:14px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.nx-row-n{font-family:var(--nxen);font-size:14px;color:var(--sub)}.nx-row-k{font-family:var(--disp);font-weight:var(--dw);font-size:clamp(28px,3vw,42px);letter-spacing:-.04em}
+.nx-row-t h4{margin:0 0 6px;font-size:18px}.nx-row-t p{margin:0;color:var(--sub);font-size:15.5px;line-height:1.7}
+.nx-row-a{font-style:normal;font-size:24px;color:var(--acc);transition:transform .3s}.nx-row:hover .nx-row-a{transform:translateX(6px)}
+.nx-result{font-family:var(--disp);font-weight:var(--dw);font-size:22px;letter-spacing:-.03em;color:var(--acc);margin:30px 0 0}
+.nx-steps{display:flex;flex-direction:column;gap:14px}
+.nx-step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 34px 30px}
+.nx-step span{font-family:var(--nxen);font-size:12.5px;letter-spacing:.16em;color:var(--acc)}.nx-step h4{font-family:var(--disp);font-size:30px;letter-spacing:-.04em;margin:12px 0 10px}.nx-step p{margin:0;color:var(--sub);line-height:1.75}
+.nx-qas{margin-top:50px;display:grid;gap:14px}.nx-qa{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:center;padding:26px 0;border-top:1px solid var(--line)}
+.nx-q{font-family:var(--disp);font-size:clamp(20px,2vw,26px);letter-spacing:-.03em;margin:0;color:var(--sub)}.nx-a span{display:inline-block;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px}.nx-a p{margin:10px 0 0;font-size:16.5px;line-height:1.7}
+.nx-bento-g{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto;gap:14px;margin-top:56px}
+.nx-bc{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px;position:relative;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end}
+.nx-bc.big{grid-row:span 2;min-height:460px;background:var(--ink);color:var(--bg);border:0}.nx-bc.big p{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.nx-bc.dark{background:var(--bg)}.nx-bc.acc{background:var(--acc);color:#fff;border:0}.nx-bc.acc p{color:rgba(255,255,255,.82)}
+.nx-bc-n{position:absolute;top:26px;left:34px;font-family:var(--nxen);font-size:56px;font-weight:700;line-height:1;opacity:.18}
+.nx-bc small{font-family:var(--nxen);font-size:12px;letter-spacing:.14em;opacity:.7}.nx-bc h4{font-family:var(--disp);font-size:clamp(22px,2.2vw,30px);letter-spacing:-.035em;margin:8px 0 10px}.nx-bc p{margin:0;color:var(--sub);line-height:1.7}
+.nx-bq{font-family:var(--disp);font-weight:var(--dw);font-size:clamp(30px,3.8vw,52px);line-height:1.3;letter-spacing:-.04em;margin:0 0 36px;padding-left:28px;border-left:3px solid var(--acc)}
+.nx-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.nx-list li{display:flex;gap:20px;padding:26px 0;border-bottom:1px solid var(--line)}.nx-list i{flex:0 0 34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-weight:800}
+.nx-list b{display:block;font-size:19px;letter-spacing:-.02em}.nx-list span{display:block;color:var(--sub);margin-top:6px;line-height:1.65}
+.nx-video{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;margin-top:44px;border:1px solid var(--line)}.nx-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.nx-price{display:grid;grid-template-columns:auto 1fr 360px;gap:36px;align-items:center;max-width:1000px;margin:50px auto 0;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:36px}
+.nx-price img{max-height:200px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.2))}
+.nx-price-l small{font-family:var(--nxen);font-size:12px;letter-spacing:.16em;color:var(--acc)}.nx-price-l h4{font-size:22px;margin:8px 0 14px;letter-spacing:-.03em}.nx-price-l ul{margin:0;padding-left:18px;color:var(--sub);line-height:1.9}
+.nx-price-r{border-left:1px solid var(--line);padding-left:36px}.nx-price-r s{display:block;color:var(--sub);font-size:16px}.nx-price-r b{display:block;font-family:var(--nxen);font-size:44px;letter-spacing:-.03em;line-height:1.1}
+.nx-disc{display:inline-block;background:var(--acc);color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:8px;margin-bottom:8px}
+.nx-closing{padding:120px 24px 150px;overflow:hidden}
+.nx-close-mq{white-space:nowrap;overflow:hidden;margin-bottom:60px}.nx-close-mq div{display:inline-block;animation:edmq 40s linear infinite}
+.nx-close-mq span{font-family:var(--nxen);font-weight:700;font-size:clamp(60px,9vw,140px);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.4);margin:0 30px}.nx-close-mq i{font-style:normal;color:var(--acc);font-size:40px;vertical-align:middle}
+.nx-close-h{font-family:var(--disp);font-weight:var(--dw);font-size:clamp(34px,4.6vw,66px);letter-spacing:-.045em;line-height:1.15;margin:0;color:var(--on)}
+.nx-closing .nx-btn.fill{background:var(--on);color:var(--dark)}.nx-closing .nx-btn.ghost{color:var(--on)}
+.nx-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border-top:1px solid var(--line);margin-top:50px}
+.nx-kpi div{padding:30px 24px 10px 0;border-right:1px solid var(--line)}.nx-kpi div:last-child{border:0}
+.nx-kpi p{margin:0;font-family:var(--nxen)}.nx-kpi b{font-size:clamp(46px,5vw,76px);letter-spacing:-.04em;font-weight:700}.nx-kpi small{font-size:20px;margin-left:4px}.nx-kpi span{display:block;color:var(--sub);margin-top:8px;font-size:14.5px}
+.nx-rvs{columns:3 300px;column-gap:14px;margin-top:50px}
+.nx-rv{break-inside:avoid;margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
+.nx-rv blockquote{margin:0;font-size:16.5px;line-height:1.75;letter-spacing:-.01em}.nx-rv figcaption{margin-top:18px;display:flex;justify-content:space-between;color:var(--sub);font-size:13.5px}
+.nx-cr{list-style:none;margin:30px 0 0;padding:0;border-top:1px solid var(--line)}.nx-cr li{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);font-size:17px}.nx-cr span{font-family:var(--nxen);color:var(--acc)}
+.nx-cr-ph img{width:100%;max-height:600px;object-fit:contain;object-position:bottom}
+.nx-mq{background:var(--acc);color:#fff;overflow:hidden;white-space:nowrap;padding:22px 0}.nx-mq div{display:inline-block;animation:edmq 34s linear infinite}
+.nx-mq span{font-family:var(--disp);font-weight:var(--dw);font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;margin:0 28px}.nx-mq i{font-style:normal;opacity:.6}
+@media(max-width:900px){
+ .nx-sec{padding:90px 20px}.nx-split{grid-template-columns:1fr;gap:34px}.nx-sticky{position:static}
+ .nx-nav{margin:10px 10px -60px;padding-left:16px}.nx-nav b{display:none}
+ .nx-stack,.nx-index,.nx-mag{padding:100px 20px 28px}.nx-stack-foot,.nx-index-foot{grid-template-columns:1fr;display:grid}.nx-stack-ph{max-width:60%;opacity:.35}
+ .nx-index-grid{grid-template-columns:1fr 1fr}.nx-index-img{width:100%;opacity:.25}
+ .nx-mag-g{grid-template-columns:1fr}.nx-glass-row{grid-template-columns:1fr 1fr}
+ .nx-bg{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:minmax(140px,auto)}.nx-b-main{min-height:440px}.nx-b.nx-b-strip{min-height:80px}.nx-b-main{grid-column:span 2;grid-row:span 2}.nx-b-img,.nx-b-acc{grid-column:span 2}
+ .nx-row{grid-template-columns:44px 1fr;gap:10px 16px}.nx-row-t{grid-column:2}.nx-row-a{display:none}
+ .nx-qa{grid-template-columns:1fr}.nx-bento-g{grid-template-columns:1fr}.nx-bc.big{min-height:300px}
+ .nx-price{grid-template-columns:1fr;text-align:center}.nx-price-r{border:0;padding:0}.nx-price img{margin:0 auto}
+ .nx-cover-frame{padding:50px 22px}
+}
+@media (prefers-reduced-motion: reduce){.nx-ring,.nx-ring b,.nx-close-mq div,.nx-mq div{animation:none}}
+"""
+
+NX_CSS_THEME = {
+ "nx_swiss": r"""
+.nx-h,.nx-stmt-l{font-weight:900;letter-spacing:-.055em}
+.nx-btn{border-radius:0}.nx-btn.fill{background:var(--acc);color:#fff}.nx-nav{border-radius:0;box-shadow:none;border:1px solid var(--ink)}
+.nx-step,.nx-bc,.nx-price,.nx-rv,.nx-video{border-radius:0}.nx-bc.acc{background:var(--acc)}
+.nx-list i{border-radius:0}
+""",
+ "nx_horizon": r"""
+.nx-sec{background:var(--bg)}.nx-alt{background:var(--bg2)}
+.nx-h,.nx-stmt-l,.nx-close-h{background:linear-gradient(180deg,#fff 40%,rgba(255,255,255,.6));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nx-stmt-l em{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nx-btn.fill{background:#fff;color:#07080D;box-shadow:0 0 30px rgba(124,92,255,.35)}.nx-btn.ghost{border-color:rgba(255,255,255,.2)}
+.nx-bc.big{background:linear-gradient(160deg,#1a1440,#0b0d18);color:#fff;border:1px solid rgba(124,92,255,.35)}.nx-bc.big p{color:rgba(255,255,255,.7)}.nx-bc.acc{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.nx-step,.nx-bc,.nx-price,.nx-rv{backdrop-filter:blur(8px)}.nx-price{box-shadow:0 0 80px rgba(124,92,255,.15)}
+.nx-eyebrow{color:var(--acc2)}.nx-list i,.nx-a span,.nx-disc{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.nx-nav{background:rgba(7,8,13,.6)}.nx-mq{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+""",
+ "nx_paper": r"""
+.nx-sec{padding:130px 40px}.nx-h,.nx-stmt-l,.nx-close-h,.nx-row-k,.nx-step h4,.nx-bc h4,.nx-bq,.nx-lead{font-family:var(--disp)}
+.nx-btn{border-radius:0;font-family:var(--disp)}.nx-btn.fill{background:var(--ink);color:var(--bg)}.nx-btn.ghost{border-color:var(--ink)}
+.nx-nav{border-radius:0;box-shadow:none;border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);background:color-mix(in srgb,var(--bg) 90%,transparent)}
+.nx-step,.nx-bc,.nx-price,.nx-rv,.nx-video{border-radius:0}.nx-bc.big{background:var(--ink)}.nx-bc.acc{background:var(--acc)}
+.nx-eyebrow{font-style:italic;font-family:'Playfair Display',serif;letter-spacing:.02em;text-transform:none;font-size:17px}
+.nx-rows{border-top:2px solid var(--ink)}.nx-list i{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+""",
+ "nx_bento": r"""
+.nx-sec{padding:110px 24px}.nx-sec .ed-in{max-width:1240px}
+.nx-step,.nx-bc,.nx-price,.nx-rv{border:0;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.nx-bc.dark{background:var(--acc2)}.nx-bc.acc{background:var(--acc)}.nx-bc:nth-child(4){background:var(--peach,#FFB38A)}
+.nx-steps .nx-step:nth-child(2){background:var(--lilac,#D7C8FF)}.nx-steps .nx-step:nth-child(3){background:var(--acc2)}
+.nx-btn.fill{background:var(--acc);color:#fff}.nx-list i{background:var(--ink)}
+""",
+}
+
+NX_HERO_LABELS = {"stack": "NX 스위스 — 쌓인 대형 활자", "index": "NX 스위스 — 강좌명 한 줄 + 정보 그리드",
+                  "glow": "NX 호라이즌 — 빛 번짐 + 글래스 패널", "orbit": "NX 호라이즌 — 키워드 궤도",
+                  "magazine": "NX 페이퍼 — 매거진 표지", "cover": "NX 페이퍼 — 책 표지 프레임", "bento": "NX 벤토 — 카드 그리드 히어로"}
+ED_HERO_VARIANTS.update(NX_HERO_LABELS)
+for _k, _t in NX_THEMES.items():
+    _tk = _t["tk"]
+    ED_PACKS[_k] = {"name": _t["name"], "dark": _tk["dark"], "alt": _tk["bg2"], "accent": _tk["acc"], "accent2": _tk["ink"] if _k != "nx_horizon" else _tk["acc"],
+                    "en": _tk["en"], "wm": "white", "head": "serif" if _k == "nx_paper" else "sans", "pop": _tk["acc"]}
+    ED_THEMES[_k] = {"name": "★ " + _t["name"], "pack": _k, "tone": "nx", "heroes": list(_t["heroes"])}
+
 ED_WRAP_ID = "dm-promo-wrap"
 _ED_RENDER_ERRORS = []
 
@@ -6405,7 +6899,8 @@ def _ed_font_links(pk: dict) -> str:
     serif = "&family=Noto+Serif+KR:wght@500;600;700" if pk.get("head") == "serif" else ""
     return ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             f'<link href="https://fonts.googleapis.com/css2?family={fam}{serif}&display=swap" rel="stylesheet">'
-            '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">')
+            '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
+            + (f'<link href="https://fonts.googleapis.com/css2?{NX_FONT_FAMS}&display=swap" rel="stylesheet">' if pk.get("nx") else ""))
 
 def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "embed", fragment: bool = False) -> str:
     """미리보기·내보내기 공통.
@@ -6416,12 +6911,23 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
         plan["pack"] = th["pack"]
     pk = dict(ED_PACKS.get(plan.get("pack"), ED_PACKS["noir_navy"]))
     _theme_on = bool(th) and plan.get("pack") == th["pack"]
+    pk["nx"] = plan.get("pack") in NX_THEMES
     if plan.get("head") in ("sans", "serif"):
         pk["head"] = plan["head"]
     blocks = plan.get("blocks") or []
     x = dict(x); x["motif"] = " ".join(str((plan.get("kit") or {}).get(k, "")) for k in ("motif", "concept_en"))
     x["concept_en"] = str((plan.get("kit") or {}).get("concept_en", "")); x["deco"] = plan.get("deco", False)
     x["sb"] = bool(plan.get("sb")) and not fragment
+    _nx = plan.get("theme") in NX_THEMES and plan.get("pack") == plan.get("theme")
+    x["nx_theme"] = plan.get("theme") if _nx else None
+    _kw = []
+    for _b in blocks:
+        if _b.get("type") == "points" and not _b.get("hidden"):
+            _kw += [str(p.get("keyword", "")).strip("「」") for p in (_b.get("points") or []) if isinstance(p, dict)]
+        if _b.get("type") == "flow" and not _b.get("hidden"):
+            _kw += [str(s_.get("label", "")) for s_ in (_b.get("steps") or []) if isinstance(s_, dict)]
+    _kw += [str(k).strip("「」") for k in ((plan.get("kit") or {}).get("keywords") or [])]
+    x["kw"] = list(dict.fromkeys([k for k in _kw if k]))
     _ok_video = bool(re.search(r"(?:youtu\.be/|v=|embed/|shorts/)[A-Za-z0-9_-]{11}", x.get("video") or ""))
     _ok_pass = bool((x.get("pass") or {}).get("name") or (x.get("pass") or {}).get("price"))
     def _show(b):
@@ -6469,7 +6975,7 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     for i, b in enumerate(blocks):
         if not _show(b):
             continue
-        fn = ED_RENDERERS.get(b.get("type"))
+        fn = (NX_RENDERERS.get(b.get("type")) if _nx else None) or ED_RENDERERS.get(b.get("type"))
         if not fn:
             continue
         try:
@@ -6489,7 +6995,10 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
             else:
                 secs.append(f'<div id="ed-b{i}">{h}</div>')
             if b.get("type") == "hero":
-                secs.append(ed_r_anchor_bar(navs))
+                if _nx:
+                    secs.insert(len(secs) - 1, nx_nav(navs, x))     # 히어로 위에 떠 있는 글래스 내비
+                else:
+                    secs.append(ed_r_anchor_bar(navs))
     # 모바일 하단 고정 버튼 → 구매 박스로 이동 (페이지 안 이동이라 링크가 없어도 안전)
     _pi = next((f"ed-b{i}" for i, b in enumerate(blocks) if b.get("type") == "pass_box" and _show(b)), "")
     mcta = f'<div class="ed-mcta"><a href="#{_pi}" data-cta="mobile-bottom">수강 신청하기</a></div>' if _pi and _ok_pass else ""
@@ -6497,6 +7006,8 @@ def ed_build_html(plan: dict, x: dict, export: bool = False, img_mode: str = "em
     theme_css = ED_THEME_CSS.get(plan.get("theme"), "").replace("{{", "{").replace("}}", "}") if _theme_on else ""
     theme_css += "" if (_theme_on and plan.get("theme") == "mono_editorial") else ".ed-pill{display:none}"
     theme_css += ".ed-eyebrow2{font-family:var(--en);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}"
+    if _nx:
+        theme_css += nx_css(plan["theme"])
     css = _ed_scope_css(ed_css(pk) + theme_css) + f"#{ED_WRAP_ID}{{overflow-x:clip;scroll-behavior:smooth}}"
     fx_js = ("<script>(function(){var w=document.getElementById('" + ED_WRAP_ID + "');if(!w)return;"
              "var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;"
@@ -6850,6 +7361,8 @@ def _ed_freshen(blocks: list) -> list:
             if not st.session_state.get("ed_open_date"):
                 allowed = [k for k in allowed if k != "teaser"] or allowed
             th_ = ED_THEMES.get(S_.get("_ed_theme_cur"))
+            if S_.get("_ed_theme_cur") not in NX_THEMES:
+                allowed = [k for k in allowed if k not in NX_HERO_LABELS] or allowed
             if th_:
                 allowed = [k for k in allowed if k in th_["heroes"]] or [k for k in th_["heroes"] if k not in ED_PHOTO_HEROES] or allowed
             pool = [k for k in allowed if k not in hh[-5:]] or allowed
@@ -6874,7 +7387,8 @@ def _ed_pick_theme(plan: dict = None) -> str:
         t = fixed
     else:
         h = st.session_state.get("_ed_theme_hist", [])
-        pool = [k for k in ED_THEMES if k not in h[-2:]] or list(ED_THEMES)
+        base = list(NX_THEMES)            # [v22] 기본은 NX 디자인 시스템에서 고름 (예전 4종은 직접 선택)
+        pool = [k for k in base if k not in h[-2:]] or base
         t = _erandom.choice(pool)
         st.session_state["_ed_theme_hist"] = (h + [t])[-6:]
     st.session_state["_ed_theme_cur"] = t
