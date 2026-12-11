@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v30] 교재 내지 이미지 자동 배치(교재 소개 아래 '교재 미리보기' · 구성 카드) · 강의·교재 구성 섹션 카드형 · AI 후보 방향 선택(골고루·짧게·고민형·결과형·방법형·대비형·원고 표현)·비슷한 후보 걸러내기 · 강사명 오타·드롭캡 오류 자동 교정 · 이벤트가 아닌 페이지 유의사항 기본값
 [v29] 히어로 효과 9종(알갱이·빛 스캔·타자·글자 솟음·글리치·순차 등장·마우스 조명·둥실·꽃가루 — 켜기·끄기, 기본 끔, SB에 인터랙션 표기) · 액자/입력칸처럼 보이던 히어로 정리 · 새 히어로 3종(밝은 배경·띠 배너·카드)
 [v28] 원고 그대로 — 특장점 원고(.docx 업로드·붙여넣기)의 섹션 구조(히어로·강의/교재 특장점·강조 문장·추천 대상·DAY 표)를 읽어 문장 그대로 섹션으로 옮김, AI는 빈 칸만 · DAY별 커리큘럼 표 · 히어로 비교 카드 클릭 즉시 적용 · 새 히어로 선택 오류 수정 · AI 문체 규칙과 반복 단어 검수
 [v27] 딸깍 SB — 원고 붙여넣기 → 칸 자동 채우기 → 컨셉 자동 발굴(시기·강좌·이벤트 상황 3안) → 컨셉 스킨(컨셉 컬러·로고 서체·모티프·세로 고스트 글자·손글씨 메모·컨셉 라벨) → 시그널형·포스터형 히어로 → 마이맥 전용 모듈 11종(사은품 박스·플레이어·일정표·DAY 구성·버전 비교·교재 패널·혁신 포인트·상품 행·쇼케이스·참여 방법·경품) + 새 레이아웃 5종 → 표지·섹션별 기획 메모가 붙은 SB
@@ -11486,25 +11487,35 @@ def _st_block_editor(plan, i):
         if isinstance(v, str):
             nv = (st.text_area(lab, v, key=_wk(f"f_{i}_{k}_{fv}"), height=80) if len(v) > 38 or k in ("body",)
                   else st.text_input(lab, v, key=_wk(f"f_{i}_{k}_{fv}")))
-            h2, h3, _h4 = st.columns([1.1, 1.5, 1.4], vertical_alignment="center")
+            h2, h3, _h4 = st.columns([1.0, 1.35, 1.5], vertical_alignment="center")
             lk = h2.toggle("잠금", value=k in locks, key=_wk(f"lk_{i}_{k}_{fv}"), help="잠그면 AI 다시 쓰기에서 이 문구를 바꾸지 않아요")
             if lk != (k in locks):
                 (locks.append(k) if lk else locks.remove(k)); st.rerun()
+            _dir = _h4.selectbox("방향", list(V30_DIRS), key=_wk(f"cdir_{i}_{k}"), label_visibility="collapsed",
+                                 help="AI 후보를 어떤 방향으로 쓸지 — '골고루'는 고민형·방법형·결과형·대비형·짧은 한 마디를 섞어요") if k != "nav" and "V30_DIRS" in globals() else "골고루"
             if k != "nav" and h3.button("AI 후보 3개", key=_wk(f"cd_{i}_{k}_{fv}"), use_container_width=True, disabled=not st_has_ai(),
                                         help=None if st_has_ai() else "⚙️ 설정에서 API 키를 넣으면 사용할 수 있어요"):
                 with st.spinner("후보를 쓰는 중..."):
                     try:
-                        cs = st_field_cands(plan, i, k)
-                        b.setdefault("_alts", {})[k] = {"opts": [v] + cs, "why": ""}
-                        st.rerun()
+                        cs = st_field_cands(plan, i, k, _dir) if "V30_DIRS" in globals() else st_field_cands(plan, i, k)
+                        cs = [c if isinstance(c, tuple) else (c, "") for c in cs]
+                        if not cs:
+                            st.warning("새 후보를 만들지 못했어요 — 방향을 바꿔 다시 눌러 보세요.")
+                        else:
+                            b.setdefault("_alts", {})[k] = {"opts": [v] + [c for c, _ in cs], "dirs": {c: d for c, d in cs}, "why": ""}
+                            S._st_fv[f"{i}_{k}"] = fv + 1
+                            st.rerun()
                     except Exception as e:
                         st.error(f"실패: {e}")
             if nv != v:
                 b[k] = nv; b.pop("_draft", None)
             opts = (alts.get(k) or {}).get("opts") or []
             if len(opts) > 1:
+                _dm = (alts.get(k) or {}).get("dirs") or {}
+                _fmt = (lambda o, _dm=_dm, _v0=opts[0]: ("지금 문구 · " if o == _v0 else (f"{_dm[o]} · " if _dm.get(o) else ""))
+                        + re.sub(r"\[\[|\]\]", "", o).replace(" / ", " ⏎ "))
                 pick = st.radio(f"후보 비교 — {lab}", opts, index=opts.index(b[k]) if b[k] in opts else 0, key=_wk(f"pk_{i}_{k}_{fv}"),
-                                help="고르면 바로 미리보기에 반영돼요")
+                                format_func=_fmt, help="고르면 바로 미리보기에 반영돼요 · ⏎는 줄바꿈 자리")
                 if pick != b[k]:
                     b[k] = pick; b.pop("_draft", None); S._st_fv[f"{i}_{k}"] = fv + 1; st.rerun()
         elif isinstance(v, list) and all(isinstance(x_, str) for x_ in v):
@@ -11620,9 +11631,14 @@ def _st_step5(plan, x):
         where = f"<b>{r['idx'] + 1:02d} {_ehtml.escape(nm_)}</b> · " if nm_ else ""
         msg_ = r["msg"][len(nm_) + 3:] if nm_ and r["msg"].startswith(nm_ + " · ") else r["msg"]
         cA.markdown(f"<div style='font-size:13.5px;line-height:1.5'>{r['lvl']} {where}{_ehtml.escape(msg_)}</div>", unsafe_allow_html=True)
+        if r.get("fix") == "v30_typo" and r["idx"] is not None:
+            if cB.button("자동 수정", key=f"st_fix_{n}", use_container_width=True, type="primary"):
+                plan["blocks"][r["idx"]] = v30_fix_obj(plan["blocks"][r["idx"]], S.get("ed_inst") or "")
+                st.toast("오타를 고쳤어요"); st.rerun()
+            continue
         if cB.button("수정", key=f"st_fix_{n}", use_container_width=True):
             sel = r["idx"] if r["idx"] is not None else S.st_sel
-            tab = r["tab"]
+            tab = r.get("tab", 0)
             if r["idx"] is not None and plan["blocks"][r["idx"]].get("type") == "hero" and r["step"] == 3:
                 tab = 0
             _st_goto(step=r["step"], tab=tab, sel=sel); st.rerun()
@@ -15389,6 +15405,416 @@ def sb_note_html(b, x, plan, n, sk=None):
 
 
 SB_CSS = SB_CSS + ".sbn-fx{margin:4px 0 10px;font-size:13px;line-height:1.6;color:#1f2937;background:#F4F7FF;border-left:3px solid #2E5BFF;padding:8px 10px;border-radius:6px}.sbn-fx small{color:#6b7280;font-size:11.5px}"
+
+
+
+# ── [v30] 교재 내지 이미지 자동 배치 · 구성(시너지) 섹션 카드형 · AI 후보 방향 선택·중복 걸러내기 · 강사명 오타·드롭캡 오류 교정 · 유의사항 기본값 ──
+
+# ── 1) 교재 내지 이미지 ──
+def _v30_details(x: dict) -> list:
+    d = [s for s in (x.get("_details") or []) if s]
+    for s in _v27_assets(x, "book_detail"):
+        if s not in d:
+            d.append(s)
+    return d
+
+
+V30_PAGES_CSS = r"""
+.v30-pg{margin:70px auto 0;max-width:1100px;text-align:center}
+.v30-pg-t{display:inline-flex;align-items:center;gap:10px;font-family:'Montserrat',var(--sans);font-size:13px;font-weight:800;letter-spacing:.2em;color:var(--acc);margin:0 0 26px;text-transform:uppercase}
+.v30-pg-t:before,.v30-pg-t:after{content:"";width:28px;height:1px;background:currentColor;opacity:.5}
+.v30-pg-row{display:flex;justify-content:center;align-items:flex-end;gap:22px;padding:0 10px}
+.v30-pg-row figure{margin:0;flex:0 1 240px;min-width:0}
+.v30-pg-row img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;object-position:top;border-radius:6px;background:#fff;
+ box-shadow:0 22px 40px -18px rgba(15,20,35,.38),0 0 0 1px rgba(0,0,0,.05)}
+.v30-pg-row figure:nth-child(odd){transform:translateY(-14px)}
+.v30-pg-row.n1 figure{flex-basis:520px}.v30-pg-row.n1 img{max-height:520px}.v30-pg-row.n2 figure{flex-basis:380px}.v30-pg-row.n2 img{max-height:460px}
+.mm-dk .v30-pg-t,.mm-dk2 .v30-pg-t{color:var(--acc)}
+/* 구성(시너지) — 카드형 */
+.mm-cbs.v30{align-items:stretch;gap:26px}
+.mm-cbs.v30 .mm-cb{background:#fff;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:24px;padding:0;overflow:hidden;display:flex;flex-direction:column;
+ box-shadow:0 26px 50px -30px rgba(15,20,35,.35)}
+.mm-cb-m{margin:0;height:250px;background:linear-gradient(180deg,var(--tint),color-mix(in srgb,var(--tint) 60%,#fff));position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.mm-cb-m.pg img{width:56%;max-width:230px;transform:translate(-8%,14%) rotate(-4deg);border-radius:4px;background:#fff;box-shadow:0 18px 34px -14px rgba(0,0,0,.4)}
+.mm-cb-m.pg img+img{position:absolute;left:50%;bottom:0;transform:translate(-12%,20%) rotate(5deg)}
+.mm-cb-m.cv img{height:82%;align-self:center;border-radius:4px;transform:rotate(-3deg);box-shadow:0 18px 34px -14px rgba(0,0,0,.45)}
+.mm-cb-m.ph img{height:128%;width:auto;object-fit:contain;object-position:top;align-self:flex-start;margin-top:22px}
+.mm-cb-m.sc img{width:100%;height:100%;object-fit:cover}
+.mm-cb-m.tx{align-items:center}.mm-cb-m.tx b{font-family:'Montserrat',var(--sans);font-weight:900;font-size:56px;letter-spacing:-.02em;color:color-mix(in srgb,var(--acc2) 22%,transparent);text-transform:uppercase}
+.mm-cb-in{padding:28px 32px 30px;flex:1;display:flex;flex-direction:column;text-align:left}
+.mm-cbs.v30 .mm-cb-t{align-self:flex-start;font-size:13.5px}
+.mm-cb-h{margin:14px 0 0;font-size:21px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.4;word-break:keep-all}
+.mm-cbs.v30 .mm-cb ul{list-style:none;padding:0;margin:16px 0 0}
+.mm-cbs.v30 .mm-cb li{position:relative;padding-left:28px;font-size:16px;line-height:1.75;color:var(--ink);margin:4px 0}
+.mm-cbs.v30 .mm-cb li:before{content:"";position:absolute;left:0;top:.42em;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--acc2) 14%,#fff)}
+.mm-cbs.v30 .mm-cb li:after{content:"";position:absolute;left:6px;top:.62em;width:6px;height:9px;border:solid var(--acc2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mm-cbs.v30 .mm-cb p.mm-cb-r{margin:auto 0 0;padding-top:20px;border-top:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);font-weight:700;font-size:15.5px;line-height:1.6;color:var(--ink)}
+.mm-cbs.v30 .mm-cb ul+p.mm-cb-r{margin-top:22px}
+.mm-cbs.v30 .mm-plus{align-self:center;width:54px;height:54px;border-radius:50%;background:var(--acc2);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:400;line-height:1;box-shadow:0 10px 24px -8px color-mix(in srgb,var(--acc2) 60%,transparent)}
+@media(max-width:900px){.v30-pg{margin-top:46px}.v30-pg-row{gap:10px;overflow-x:auto;justify-content:flex-start;padding-bottom:14px;scroll-snap-type:x mandatory}
+ .v30-pg-row figure{flex:0 0 62%;scroll-snap-align:center}.v30-pg-row figure:nth-child(odd){transform:none}.v30-pg-row.n1 figure{flex-basis:100%}
+ .mm-cbs.v30 .mm-plus{justify-self:center}.mm-cb-m{height:210px}}
+"""
+
+
+def _v30_pages_html(imgs: list, label: str = "교재 미리보기") -> str:
+    imgs = imgs[:4]
+    if not imgs:
+        return ""
+    return (f'<div class="v30-pg"><p class="v30-pg-t">{_mm_e(label)}</p><div class="v30-pg-row n{len(imgs)}">'
+            + "".join(f'<figure><img src="{s}" alt="교재 내지 {k + 1}"></figure>' for k, s in enumerate(imgs)) + '</div></div>')
+
+
+def _v30_insert_end(h: str, extra: str) -> str:
+    k = h.rfind("</div></section>")
+    return h[:k] + extra + h[k:] if k >= 0 and extra else h
+
+
+_mm_lineup_v29 = MM_RENDERERS.get("lineup")
+
+
+def mm_lineup_v30(b, x):
+    det = _v30_details(x)
+    if not det:
+        return _mm_lineup_v29(b, x)
+    # 표지 옆 작은 썸네일은 내지가 아래에 크게 나오므로 표지만 남김
+    h = _mm_lineup_v29(b, dict(x, books=list(x.get("books") or [])[:1] or det[:1]))
+    h = re.sub(r'<div class="mlf-th">.*?</div>', "", h, count=1, flags=re.S)
+    return _v30_insert_end(h, _v30_pages_html(det if (x.get("books") or []) else det[1:] or det))
+
+
+def mm_combo_v30(b, x):
+    L, R = b.get("left") if isinstance(b.get("left"), dict) else {}, b.get("right") if isinstance(b.get("right"), dict) else {}
+    det, books = _v30_details(x), list(x.get("books") or [])
+    lec = _v27_assets(x, "lecture", "screen")
+    photo = x.get("photo")
+
+    def role(d, default):
+        t = str(d.get("tag") or "") + " " + " ".join(str(i) for i in (d.get("items") or []))
+        return "book" if "교재" in str(d.get("tag") or "") else "lec" if "강의" in str(d.get("tag") or "") else ("book" if "교재" in t and "강의" not in t else default)
+
+    def media(kind, tag):
+        if kind == "book":
+            if det:
+                return '<figure class="mm-cb-m pg">' + "".join(f'<img src="{s}" alt="">' for s in det[:2]) + '</figure>'
+            if books:
+                return f'<figure class="mm-cb-m cv"><img src="{books[0]}" alt=""></figure>'
+        else:
+            if lec:
+                return f'<figure class="mm-cb-m sc"><img src="{lec[0]}" alt=""></figure>'
+            if photo and str(photo).startswith("data:image/png"):
+                return f'<figure class="mm-cb-m ph"><img src="{photo}" alt=""></figure>'
+        return ""
+
+    rl, rr = role(L, "lec"), role(R, "book")
+    ml, mr = media(rl, L.get("tag")), media(rr, R.get("tag"))
+    if (ml or mr) and not (ml and mr):          # 한쪽만 이미지가 있으면 다른 쪽은 영문 라벨 판으로 높이를 맞춤
+        fill = lambda kind: f'<figure class="mm-cb-m tx" aria-hidden="true"><b>{"Textbook" if kind == "book" else "Lecture"}</b></figure>'
+        ml, mr = ml or fill(rl), mr or fill(rr)
+
+    def side(d, res, m):
+        return (f'<div class="mm-cb">{m}<div class="mm-cb-in"><span class="mm-cb-t">{_mm_e(d.get("tag", ""))}</span>'
+                + (f'<p class="mm-cb-h">{_mm_rich(d.get("title"))}</p>' if d.get("title") else "")
+                + ('<ul>' + "".join(f'<li>{_mm_rich(t)}</li>' for t in (d.get("items") or []) if str(t).strip()) + '</ul>' if d.get("items") else "")
+                + (f'<p class="mm-cb-r">{_mm_rich(res)}</p>' if res else "") + '</div></div>')
+    return (f'<section class="ed-sec mm-sec mm-lt"><div class="ed-in">{_mm_head("Composition", b.get("title", ""), b.get("sub", ""))}'
+            f'<div class="mm-cbs v30">{side(L, b.get("left_result"), ml)}<i class="mm-plus" aria-hidden="true">+</i>{side(R, b.get("right_result"), mr)}</div></div></section>')
+
+
+MM_RENDERERS["lineup"] = mm_lineup_v30
+MM_RENDERERS["combo"] = mm_combo_v30
+
+
+def _v30_quote_fix(b):
+    """'첫 글자를 크게'를 첫 글자만 쓴 경우(예: '단') — 드롭캡 칸은 빼기"""
+    lead = str(b.get("lead") or "").strip()
+    body = [str(t) for t in (b.get("body") or []) if t]
+    if lead and (len(re.sub(r"\s", "", lead)) <= 2 or (body and body[0].startswith(lead) and len(lead) < 6)):
+        b = dict(b, lead="")
+    return b
+
+
+for _t in ("quote", "prologue"):
+    _f = MM_RENDERERS.get(_t)
+    if _f:
+        MM_RENDERERS[_t] = (lambda f: (lambda b, x: f(_v30_quote_fix(b), x)))(_f)
+if "quote" in ED_BLOCK_SPECS:
+    _qs = ED_BLOCK_SPECS["quote"]
+    ED_BLOCK_SPECS["quote"] = (_qs[0], _qs[1].replace('"lead":"첫 줄 (첫 글자를 크게)"', '"lead":"첫 문장 한 줄 (15~40자, 문장 전체)"'))
+
+# 섹션에 직접 고른 내지 이미지 — 표지 자리로 바꾸지 않고 보이게
+_ed_block_ctx_v29 = _ed_block_ctx
+
+
+def _ed_block_ctx(b: dict, x: dict):
+    a = (x.get("assets") or {}).get(b.get("_img") or "")
+    if a and a.get("data") and a.get("kind") == "book_detail":
+        t = b.get("type")
+        if t in ("lineup", "combo"):
+            return dict(x, _details=[a["data"]] + [s for s in _v30_details(x) if s != a["data"]]), ""
+        if t not in ("hero", "pass_box", "product", "gift", "prizes", "showcase", "versions", "innov", "book_panels"):
+            return x, (f'<figure class="mm-secimg ed-secimg" style="max-width:900px;margin:0 auto;padding:0 24px 80px">'
+                       f'<img src="{a["data"]}" alt="" style="display:block;width:100%;border-radius:14px;box-shadow:0 26px 50px -26px rgba(0,0,0,.4)"></figure>')
+    return _ed_block_ctx_v29(b, x)
+
+
+_mm_css_v29 = mm_css
+
+
+def mm_css(theme: str, brand: str = "", skin=None) -> str:
+    return _mm_css_v29(theme, brand, skin) + V30_PAGES_CSS
+
+
+# 자료함 '쓰이는 곳' 표시
+_st_asset_usage_v29 = st_asset_usage
+
+
+def st_asset_usage(plan) -> dict:
+    use = _st_asset_usage_v29(plan)
+    if not plan:
+        return use
+    A = st.session_state.get("st_assets") or []
+    det = [a for a in A if a.get("kind") == "book_detail"]
+    for b in plan.get("blocks") or []:
+        if b.get("hidden") or b.get("_img"):
+            continue
+        n = {"lineup": 4, "combo": 2}.get(b.get("type"))
+        if n:
+            for a in det[:n]:
+                use.setdefault(a["id"], [])
+                nm = st_block_name(b)
+                if nm not in use[a["id"]]:
+                    use[a["id"]].append(nm)
+    return use
+
+
+# ── 2) 유의사항 기본값 — 이벤트가 아닐 때 이벤트·경품 문구 빼기 ──
+V30_NOTICE_BASE = "본 강좌의 수강 기간, 교재 배송 일정은 수강신청 페이지의 안내를 따릅니다.\n페이지 내용은 회사 사정에 따라 사전 고지 없이 변경될 수 있습니다."
+V30_NOTICE_EVENT = ("이벤트 혜택은 대성마이맥 회원 정보 기준으로 지급되며, 부정 참여 시 지급이 취소될 수 있습니다.\n"
+                    "이벤트 내용은 회사 사정에 따라 사전 고지 없이 변경 또는 조기 종료될 수 있습니다.\n경품의 제세공과금은 대성마이맥이 부담합니다. (해당 시)")
+
+
+def v30_default_notice() -> str:
+    g = st.session_state.get
+    ev = ("이벤트" in str(g("st_purpose") or "")) or any(str(g(k) or "").strip() for k in ("ed_benefit", "ed_prizes", "ed_howto", "ed_period"))
+    return V30_NOTICE_BASE + ("\n" + V30_NOTICE_EVENT if ev else "")
+
+
+_ed_ctx_v29 = _ed_ctx
+
+
+def _ed_ctx() -> dict:
+    x = _ed_ctx_v29()
+    if not str(st.session_state.get("ed_notice") or "").strip():
+        x["notice"] = v30_default_notice()
+    return x
+
+
+# ── 3) 문구 위생 — 강사명 오타(셔티·셔니 → 션티) · 자주 나오는 오타 ──
+_V30_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+_V30_JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
+_V30_JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"
+
+
+def _v30_jamo(s: str) -> list:
+    out = []
+    for ch in s:
+        c = ord(ch) - 0xAC00
+        if 0 <= c < 11172:
+            out += [_V30_CHO[c // 588], _V30_JUNG[(c % 588) // 28]] + ([_V30_JONG[c % 28]] if c % 28 else [])
+        else:
+            out.append(ch)
+    return out
+
+
+def _v30_lev(a: list, b: list) -> int:
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+V30_TYPOS = {"아지나": "알지만", "아지만": "알지만", "읽을수": "읽을 수", "할수": "할 수", "될수": "될 수", "볼수": "볼 수"}
+_V30_PARTICLE = r"(?=T|쌤|선생님|의|와|과|가|이|는|은|을|를|만의|표|식|\s|[.,!?·)]|$)"
+
+
+def v30_fix_text(s: str, inst: str = "") -> str:
+    if not isinstance(s, str) or not s:
+        return s
+    for a, b in V30_TYPOS.items():
+        s = re.sub(rf"(?<![가-힣]){a}(?![가-힣])", b, s)
+    inst = re.sub(r"\s*(선생님|T|쌤)$", "", str(inst or "").strip())
+    if re.fullmatch(r"[가-힣]{2,4}", inst or ""):
+        ji, n = _v30_jamo(inst), len(inst)
+
+        def rep(m):
+            w = m.group(0)
+            if w == inst:
+                return w
+            jw = _v30_jamo(w)
+            if jw[0] == ji[0] and _v30_lev(jw, ji) <= (2 if n >= 2 else 1) and _v30_lev(jw, ji) < len(ji) * .4:
+                return inst
+            return w
+        s = re.sub(rf"(?<![가-힣])[가-힣]{{{n}}}{_V30_PARTICLE}", rep, s)
+    return s
+
+
+def v30_fix_obj(o, inst: str = ""):
+    if isinstance(o, str):
+        return v30_fix_text(o, inst)
+    if isinstance(o, list):
+        return [v30_fix_obj(v, inst) for v in o]
+    if isinstance(o, dict):
+        return {k: (v if str(k).startswith("_") or k in ("type", "variant", "layout", "mm_layout", "wordmark") else v30_fix_obj(v, inst)) for k, v in o.items()}
+    return o
+
+
+_st_ai_fill_v29 = st_ai_fill
+
+
+def st_ai_fill(plan: dict, only_draft: bool = True) -> dict:
+    plan = _st_ai_fill_v29(plan, only_draft)
+    inst = st.session_state.get("ed_inst") or ""
+    try:
+        plan["blocks"] = [b if b.get("_src") == "원고" else v30_fix_obj(b, inst) for b in plan.get("blocks") or []]
+    except Exception:
+        pass
+    return plan
+
+
+# ── 4) AI 후보 — 칸별 형식 · 방향 선택 · 비슷한 후보 걸러내기 ──
+V30_FIELD_FMT = {
+    "slogan": "히어로 대구 슬로건. 앞 구절 / 뒷 구절 두 줄 — 반드시 ' / '로 나눈다. 각 구절 4~13자. 예) 단어를 넘어, / 수능을 읽는 힘.",
+    "kicker": "강좌명 바로 위 한 줄(정보형). 10~24자. 시리즈·대상·기간처럼 사실 위주. 예) 션팀 필수 어휘 특강 · 20 DAYS",
+    "sub": "히어로 설명 한 문장. 25~50자, 존댓말.",
+    "en_line": "영문 한 줄. 2~6단어. 원고에 있는 영어 표현이 있으면 우선.",
+    "title": "섹션 제목. 12~28자. 길면 쉼표 뒤에서 두 줄이 된다.",
+    "title_ko": "섹션 제목. 12~28자.",
+    "line": "강조 한 문장. 15~40자.",
+    "closing": "마무리 한 문장. 15~40자.",
+    "lead": "첫 문장(한 문장 전체). 15~40자.",
+    "result": "결과 한 줄. 15~35자.",
+    "sub_title": "보조 설명 한 줄. 15~40자.",
+}
+V30_DIRS = {
+    "골고루": "",
+    "더 짧게": "지금 문구의 절반 길이로, 짧고 단단하게. 조사를 아끼고 핵심 명사 하나를 살린다.",
+    "학생 고민형": "학생이 실제로 하는 말이나 막히는 장면에서 시작한다. (예: '뜻은 아는데 문장이 안 읽힌다')",
+    "결과 약속형": "이 강좌를 끝냈을 때 달라지는 모습을 구체적으로. 입력에 없는 숫자·기간은 쓰지 않는다.",
+    "방법 설명형": "이 강좌가 실제로 하는 방법(원리·구성)을 한 줄로 또렷하게.",
+    "대비형": "'A가 아니라 B' 또는 이전/이후를 대비하는 구조.",
+    "원고 표현 살리기": "[원고]·기획 메모에 있는 단어와 문장을 최대한 그대로 살려서 쓴다.",
+}
+V30_MIX = [("학생 고민형", V30_DIRS["학생 고민형"]), ("방법 설명형", V30_DIRS["방법 설명형"]), ("결과 약속형", V30_DIRS["결과 약속형"]),
+           ("대비형", V30_DIRS["대비형"]), ("짧은 한 마디", "8~14자의 짧은 한 마디. 리듬감 있게."), ("원고 표현", V30_DIRS["원고 표현 살리기"])]
+V30_AIISH = ["설계도", "설계합니다", "여정", "완벽", "압도적", "혁신", "새로운 기준", "차원이 다른", "한계를 넘어", "마스터", "모든 것", "치트키", "끝판왕"]
+
+
+def _v30_plain(t: str) -> str:
+    return re.sub(r"\[\[|\]\]|「|」|\*\*", "", str(t or ""))
+
+
+def _v30_sim(a: str, b: str) -> float:
+    g = lambda s: {s[i:i + 2] for i in range(len(s) - 1)} or {s}
+    A, B = g(re.sub(r"[\s/.,!?·]", "", _v30_plain(a))), g(re.sub(r"[\s/.,!?·]", "", _v30_plain(b)))
+    return len(A & B) / max(1, len(A | B))
+
+
+def _v30_fmt_hint(k: str, cur: str) -> str:
+    base = V30_FIELD_FMT.get(k) or f"현재 문구와 비슷한 길이({len(cur)}자 안팎)."
+    if k not in V30_FIELD_FMT and " / " in cur:
+        base += " ' / '로 두 줄을 나눈다."
+    return base
+
+
+def st_field_cands(plan: dict, i: int, k: str, direction: str = "골고루") -> list:
+    """문구 한 칸의 후보 3개 — 서로 확실히 다르게. 반환: [(문구, 방향 이름)]"""
+    S = st.session_state
+    b = plan["blocks"][i]
+    cur = str(b.get(k) or "")
+    role = ED_KEY_FIELDS.get(b.get("type"), {}).get(k) or ED_FIELD_LABELS.get(k, k)
+    others = [bb.get(kk) for bb in plan["blocks"] for kk in ("title", "title_ko", "line", "kicker", "slogan", "closing")
+              if isinstance(bb.get(kk), str) and bb is not b][:20]
+    ctx_txt = " / ".join(str(v) for kk, v in b.items() if isinstance(v, str) and not kk.startswith("_") and kk not in ("type", "variant", k))[:260]
+    S["_last_ctx"] = _ed_inputs_text()
+    prev_rules = S.get("_v28_rules")
+    S["_v28_rules"] = V28_COPY_RULES
+    try:
+        brief = ed_brief()
+    finally:
+        S["_v28_rules"] = prev_rules
+    if direction and direction != "골고루" and direction in V30_DIRS:
+        dirs = [(direction, V30_DIRS[direction])] * 6
+        how = f"6개 모두 '{direction}' 방향으로 쓰되, 문장 구조와 첫 단어가 서로 다르게:\n- {V30_DIRS[direction]}"
+    else:
+        dirs = V30_MIX
+        how = "6개를 각각 아래 방향 하나씩으로 쓰세요 (순서대로):\n" + "\n".join(f"{n + 1}. {d}: {t}" for n, (d, t) in enumerate(dirs))
+    p = (f"{brief}\n\n[섹션] {st_block_name(b)} / [칸] {role}\n[칸 형식] {_v30_fmt_hint(k, cur)}\n[현재 문구 — 이것과 다르게] {cur}\n"
+         f"[같은 섹션의 다른 문구] {ctx_txt}\n[페이지의 다른 핵심 문구 — 겹치지 않게] {json.dumps(others, ensure_ascii=False)}\n\n"
+         f"이 칸에 들어갈 새 문구 6개를 쓰세요. {how}\n"
+         "- 현재 문구의 단어를 바꿔 끼운 수준이면 안 된다. 핵심 명사·문장 구조가 현재 문구와 달라야 한다.\n"
+         f"- 쓰지 않는 말: {', '.join(V30_AIISH)}. 사실·숫자·강사명은 강좌 정보에 있는 그대로만.\n"
+         "- 핵심어 하나는 [[ ]]로 감싸도 된다.\n"
+         'JSON만 반환: {"cands":["문구1","문구2","문구3","문구4","문구5","문구6"]}')
+    res = safe_json(call_ai(p, max_tokens=1100, temperature=1.0))
+    raw = [strip_hanja(str(c)).strip() for c in (res.get("cands") or []) if str(c).strip()][:6]
+    if not raw:
+        return []
+    try:
+        fixed = proofread_copy({str(n): c for n, c in enumerate(raw)}, S.get("ed_label", ""))
+        raw = [str(fixed.get(str(n), c)) for n, c in enumerate(raw)]
+    except Exception:
+        pass
+    inst = S.get("ed_inst") or ""
+    pool = []
+    for n, c in enumerate(raw):
+        c = v30_fix_text(c, inst)
+        if " / " in cur and "/" not in c and k == "slogan":
+            m = re.search(r"[,.]\s+", c)
+            if m and 3 <= m.start() <= len(c) - 4:
+                c = c[:m.end()].strip() + " / " + c[m.end():].strip()
+        if any(w in _v30_plain(c) for w in V30_AIISH) or not _ed_cand_ok(c, cur or "x" * 30):
+            continue
+        pool.append((c, dirs[n][0] if n < len(dirs) else ""))
+    out = []
+    for c, d in sorted(pool, key=lambda t: _v30_sim(t[0], cur)):
+        if _v30_sim(c, cur) >= .5 or any(_v30_sim(c, o) >= .45 for o, _ in out):
+            continue
+        out.append((c, d))
+        if len(out) == 3:
+            break
+    if len(out) < 3:                                   # 걸러지고 모자라면 덜 비슷한 순서로 채움
+        for c, d in sorted(pool, key=lambda t: _v30_sim(t[0], cur)):
+            if c != cur and all(c != o for o, _ in out):
+                out.append((c, d))
+            if len(out) == 3:
+                break
+    return out
+
+
+# ── 5) 검수 — 내지 이미지를 올렸는데 들어갈 곳이 없을 때 · AI 상투어 ──
+_st_check_v29 = st_check
+
+
+def st_check(plan: dict, x: dict) -> list:
+    out = _st_check_v29(plan, x)
+    vis = [b for b in plan.get("blocks") or [] if not b.get("hidden")]
+    if _v27_assets(x, "book_detail") and not any(b.get("type") in ("lineup", "combo", "book_panels", "showcase") for b in vis):
+        out.append({"lvl": "⚠️", "idx": None, "msg": "교재 내지 이미지를 올렸는데 보여줄 섹션이 없어요 — STEP 03에서 '교재 소개'나 '교재 구성 패널'을 추가하세요.", "step": 3, "tab": 0})
+    inst = st.session_state.get("ed_inst") or ""
+    for i, b in enumerate(plan.get("blocks") or []):
+        if b.get("hidden") or b.get("_src") == "원고":
+            continue
+        txt = " ".join(str(v) for k, v in b.items() if isinstance(v, str) and not str(k).startswith("_"))
+        hit = [w for w in V30_AIISH if w in txt]
+        if hit:
+            out.append({"lvl": "⚠️", "idx": i, "msg": f"AI 상투어 '{hit[0]}' — 학생이 쓰는 말이나 원고 표현으로 바꾸면 덜 AI 같아요. (문구 칸의 'AI 후보 3개'에서 방향을 골라 다시 쓰기)", "step": 4, "tab": 2})
+        if inst and v30_fix_text(txt, inst) != txt:
+            out.append({"lvl": "⚠️", "idx": i, "msg": "강사명·맞춤법 오타가 있어요 (예: 강사명 한 글자 틀림) — 'AI로 다시 쓰기' 없이 검수에서 자동으로 고칠 수 있어요.", "step": 4, "tab": 2, "fix": "v30_typo"})
+    return out
 
 
 # ── [v10] 작업 모드 선택 ───────────────────────────────────
