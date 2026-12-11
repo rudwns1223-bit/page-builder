@@ -1,5 +1,6 @@
 """
 강사 페이지 빌더 Pro v14 — 실무용 정리판
+[v29] 히어로 효과 9종(알갱이·빛 스캔·타자·글자 솟음·글리치·순차 등장·마우스 조명·둥실·꽃가루 — 켜기·끄기, 기본 끔, SB에 인터랙션 표기) · 액자/입력칸처럼 보이던 히어로 정리 · 새 히어로 3종(밝은 배경·띠 배너·카드)
 [v28] 원고 그대로 — 특장점 원고(.docx 업로드·붙여넣기)의 섹션 구조(히어로·강의/교재 특장점·강조 문장·추천 대상·DAY 표)를 읽어 문장 그대로 섹션으로 옮김, AI는 빈 칸만 · DAY별 커리큘럼 표 · 히어로 비교 카드 클릭 즉시 적용 · 새 히어로 선택 오류 수정 · AI 문체 규칙과 반복 단어 검수
 [v27] 딸깍 SB — 원고 붙여넣기 → 칸 자동 채우기 → 컨셉 자동 발굴(시기·강좌·이벤트 상황 3안) → 컨셉 스킨(컨셉 컬러·로고 서체·모티프·세로 고스트 글자·손글씨 메모·컨셉 라벨) → 시그널형·포스터형 히어로 → 마이맥 전용 모듈 11종(사은품 박스·플레이어·일정표·DAY 구성·버전 비교·교재 패널·혁신 포인트·상품 행·쇼케이스·참여 방법·경품) + 새 레이아웃 5종 → 표지·섹션별 기획 메모가 붙은 SB
 [v26] 원클릭 전체 페이지 제작(목적 분석→섹션 선정·순서→테마→히어로→섹션별 레이아웃→문구→검수), 섹션별 레이아웃 변형 13종×2~3개 자동 배치(같은 모양·3단 카드 반복 방지, 밝음/어둠 리듬), 대비 자동 보정(테마 안전색 + 브라우저에서 글자별 실제 배경 검사·보정), 검수에 가독성·레이아웃 반복 항목
@@ -14737,6 +14738,657 @@ def st_load_project(d: dict):
     ex = (d or {}).get("extra") or {}
     st.session_state["st_outline"] = ex.get("st_outline")
     st.session_state["st_use_outline"] = ex.get("st_use_outline", True)
+
+
+
+# ── [v29] 히어로 효과(켜기·끄기 9종) · 실제 페이지에 안 어울리던 히어로 정리 · 새 히어로 3종(밝은 배경·띠 배너·카드) ──
+V29_FX = {
+    # key: (이름, 한 줄 설명, SB 표기)
+    "particles": ("알갱이 모임", "흩어진 빛 알갱이가 모여 강좌명이 돼요", "히어로 진입 시 흩어진 빛 알갱이가 모여 강좌명이 완성됨 (약 2.5초, 1회)"),
+    "scan": ("빛 스캔", "강좌명 위로 빛줄기가 지나가요", "강좌명 위로 빛줄기가 왼쪽→오른쪽으로 지나감 (1.3초, 6초마다 반복)"),
+    "type": ("타자 입력", "슬로건이 한 글자씩 타이핑돼요", "가장 큰 한글 문구(슬로건)가 한 글자씩 타이핑되고, 끝나면 커서가 사라짐 (약 2초, 1회)"),
+    "rise": ("글자 솟음", "강좌명 글자가 하나씩 솟아올라요", "강좌명이 아래에서 솟아오르고 이어서 슬로건·설명·버튼이 차례로 올라옴 (약 1.6초, 1회)"),
+    "glitch": ("시그널 깜빡임", "신호가 잡히듯 깜빡이며 켜져요", "강좌명이 신호 잡히듯 깜빡이며 켜지고, 4초마다 짧은 RGB 글리치 (1회 + 반복)"),
+    "focus": ("순차 등장", "윗줄→강좌명→슬로건 순서로 선명해져요", "윗줄 → 강좌명 → 슬로건 → 설명 → 버튼 순서로 흐릿했다 선명해짐 (약 1.6초, 1회)"),
+    "spot": ("마우스 조명", "마우스를 따라 조명이 움직여요", "PC는 마우스를 따라 히어로 위 조명이 움직이고, 모바일은 조명이 천천히 자동으로 이동 (계속)"),
+    "float": ("둥실 떠오름", "강사·교재 이미지가 천천히 떠 있어요", "강사·교재 이미지가 위아래로 천천히 떠 있고, PC에서는 마우스 방향으로 살짝 따라 움직임 (계속)"),
+    "confetti": ("꽃가루", "들어오면 컨셉 컬러 꽃가루가 터져요", "히어로 진입 시 컨셉 컬러 꽃가루가 양쪽에서 터졌다 떨어짐 (약 3초, 1회)"),
+}
+V29_FX_ORDER = list(V29_FX)
+V29_FX_COMMON = "움직임 줄이기를 켠 기기에서는 정지 화면 · 글자는 이미지가 아닌 실제 텍스트(검색·복사 가능)"
+
+V29_FX_CSS = """<style>
+#dm-promo-wrap [data-fx] .fxw{display:inline-block;white-space:nowrap}
+#dm-promo-wrap [data-fx] .fxc.b{display:inline-block}
+#dm-promo-wrap .fx-cv{position:absolute;left:0;top:0;z-index:6;pointer-events:none}
+#dm-promo-wrap .fx-car{display:inline-block;width:.07em;height:.92em;margin-left:.05em;vertical-align:-.1em;background:var(--acc,#fff);animation:fxbl .75s steps(1) infinite;font-style:normal}
+@keyframes fxbl{50%{opacity:0}}
+#dm-promo-wrap .fx-sheen,#dm-promo-wrap .fx-sheen *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;filter:none!important;background-color:transparent!important;-webkit-text-stroke:0!important}
+#dm-promo-wrap .fx-sheen{position:absolute!important;margin:0!important;pointer-events:none;z-index:7;transform:none;background-image:linear-gradient(100deg,transparent 0%,transparent 38%,var(--fxs,rgba(255,255,255,.95)) 50%,transparent 62%,transparent 100%)!important;background-size:260% 100%!important;background-repeat:no-repeat!important;-webkit-background-clip:text!important;background-clip:text!important;animation:none!important}
+#dm-promo-wrap .fx-gl{position:relative}
+#dm-promo-wrap .fx-gl.on::before,#dm-promo-wrap .fx-gl.on::after{content:attr(data-gt);position:absolute;left:0;top:0;width:100%;height:100%;white-space:pre-line;pointer-events:none;background:none;text-shadow:none;-webkit-text-stroke:0;filter:none;opacity:.78}
+#dm-promo-wrap .fx-gl.on::before{color:#22E6FF;-webkit-text-fill-color:#22E6FF;animation:fxg1 .32s steps(2) infinite;translate:-4px 0}
+#dm-promo-wrap .fx-gl.on::after{color:#FF2BD6;-webkit-text-fill-color:#FF2BD6;animation:fxg2 .28s steps(2) infinite;translate:4px 0}
+#dm-promo-wrap .fx-gl.on{animation:fxj .24s steps(2) infinite}
+@keyframes fxg1{0%{clip-path:inset(8% 0 62% 0)}50%{clip-path:inset(58% 0 14% 0)}100%{clip-path:inset(30% 0 44% 0)}}
+@keyframes fxg2{0%{clip-path:inset(64% 0 6% 0)}50%{clip-path:inset(12% 0 70% 0)}100%{clip-path:inset(42% 0 30% 0)}}
+@keyframes fxj{0%{translate:2px 0}50%{translate:-2px 1px}100%{translate:0 0}}
+#dm-promo-wrap .fx-spot{position:absolute;inset:0;z-index:4;pointer-events:none;font-style:normal;mix-blend-mode:screen;
+ background:radial-gradient(circle 440px at var(--sx,50%) var(--sy,40%),rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,transparent 70%)}
+#dm-promo-wrap .fx-spot.l{mix-blend-mode:multiply;background:radial-gradient(circle 440px at var(--sx,50%) var(--sy,40%),color-mix(in srgb,var(--acc2,#2E5BFF) 18%,#fff),#fff 70%)}
+@media (prefers-reduced-motion:reduce){#dm-promo-wrap .fx-gl.on::before,#dm-promo-wrap .fx-gl.on::after,#dm-promo-wrap .fx-spot,#dm-promo-wrap .fx-cv{display:none!important}#dm-promo-wrap .fx-gl.on{animation:none}}
+</style>"""
+
+V29_FX_JS = r"""<script>(function(){
+var s=document.currentScript,h=s&&s.previousElementSibling;while(h&&(h.tagName==='STYLE'||h.tagName==='SCRIPT'))h=h.previousElementSibling;if(!h||!h.getAttribute('data-fx')||h.getAttribute('data-fx-run'))return;h.setAttribute('data-fx-run','1');
+var fx=h.getAttribute('data-fx'),W=document.getElementById('dm-promo-wrap')||document.body;
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var H=h.classList.contains('mm-hero')?h:(h.querySelector('.mm-hero')||h);if(getComputedStyle(H).position==='static')H.style.position='relative';
+var vis=true;if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(H);
+function P(c){var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;var p=m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);return [p[0],p[1],p[2],p.length>3?p[3]:1]}
+function lum(c){return c?(.2126*c[0]+.7152*c[1]+.0722*c[2])/255:1}
+function clip(el){var c=getComputedStyle(el);return c.webkitBackgroundClip==='text'||c.backgroundClip==='text'||(P(c.color)||[0,0,0,1])[3]===0}
+function shown(el){return !el.closest('[aria-hidden=true],script,style')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'}
+function own(el){for(var t=el.firstChild;t;t=t.nextSibling)if(t.nodeType===3&&t.nodeValue.trim())return true;return false}
+function fsz(el){return parseFloat(getComputedStyle(el).fontSize)||0}
+function logoLeaf(){var b=null,bs=0;h.querySelectorAll('h1,[class*=logo],[class*=-wm]').forEach(function(e){if(!shown(e)||!e.textContent.trim()||e.closest('.mm-btns'))return;var f=fsz(e);if(f>bs){bs=f;b=e}});return b}
+function logo(){var e=logoLeaf();if(!e)return null;var p=e.closest('h1');return (p&&h.contains(p))?p:e}
+function bigKo(){var b=null,bs=0;h.querySelectorAll('h1,h2,p,span,strong').forEach(function(e){if(!shown(e)||!own(e)||e.closest('.mm-btns')||!/[가-힣]/.test(e.textContent)||e.textContent.trim().length<4)return;var f=fsz(e);if(f>bs){bs=f;b=e}});return b}
+function parts(){var r=[];h.querySelectorAll('h1,h2,p,.mm-btns,.mm-chips,.mm-kvk-info,img,figure').forEach(function(e){if(!shown(e)||(e.closest('.mm-btns')&&!e.classList.contains('mm-btns')))return;if(r.some(function(p){return p.contains(e)}))return;r.push(e)});return r}
+function split(el,blk){var out=[];(function walk(n){[].slice.call(n.childNodes).forEach(function(c){if(c.nodeType===3){if(!c.nodeValue)return;var f=document.createDocumentFragment();c.nodeValue.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return}
+ var ws=blk?document.createElement('span'):f;if(blk)ws.className='fxw';Array.from(w).forEach(function(ch){var sp=document.createElement('span');sp.className='fxc'+(blk?' b':'');sp.textContent=ch;ws.appendChild(sp);out.push(sp)});if(blk)f.appendChild(ws)});n.replaceChild(f,c)}
+ else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})})(el);return out}
+function busy(el,ms){el.setAttribute('data-fxing','1');setTimeout(function(){el.removeAttribute('data-fxing')},ms)}
+function ready(el,fn){var d=false;function go(){if(d)return;d=true;try{fn()}catch(e){el&&(el.style.opacity='')}}
+ try{var c=getComputedStyle(el);document.fonts.load(c.fontStyle+' '+c.fontWeight+' '+c.fontSize+' '+c.fontFamily,el.textContent.slice(0,40)).then(function(){setTimeout(go,40)},go)}catch(e){}setTimeout(go,1800)}
+function up(el,dl,dur){busy(el,dl+(dur||800)+50);el.animate([{opacity:0,translate:'0 26px'},{opacity:1,translate:'0 0'}],{duration:dur||800,delay:dl,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}
+function cols(){var c=getComputedStyle(W),r=['--acc','--acc2','--hl','--key','--key2'].map(function(v){return c.getPropertyValue(v).trim()}).filter(Boolean);r.push('#ffffff');return r}
+function canvas(){var r=H.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),c=document.createElement('canvas');c.className='fx-cv';c.setAttribute('aria-hidden','true');
+ c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);c.style.width=r.width+'px';c.style.height=r.height+'px';H.appendChild(c);var g=c.getContext('2d');g.scale(d,d);return [c,g,r]}
+var L=logo();
+var E={
+particles:function(){var el=L;if(!el)return;el.setAttribute('data-fxing','1');el.style.opacity='0';var safe=setTimeout(fin,5000);
+ function fin(){el.style.opacity='';el.removeAttribute('data-fxing')}
+ ready(el,function(){var er=el.getBoundingClientRect();if(er.width<10){clearTimeout(safe);fin();return}
+  var html=el.innerHTML,cs=split(el,false),Wd=Math.ceil(er.width)+24,Hd=Math.ceil(er.height)+24,off=document.createElement('canvas');off.width=Wd;off.height=Hd;
+  var o=off.getContext('2d');o.textAlign='center';o.textBaseline='middle';o.fillStyle='#000';
+  cs.forEach(function(c){var r=c.getClientRects()[0];if(!r)return;var st=getComputedStyle(c);o.font=st.fontStyle+' '+st.fontWeight+' '+st.fontSize+' '+st.fontFamily;o.fillText(c.textContent,r.left-er.left+12+r.width/2,r.top-er.top+12+r.height/2)});
+  el.innerHTML=html;var d=o.getImageData(0,0,Wd,Hd).data,pts=[],gap=2;
+  for(;;){pts=[];for(var y=0;y<Hd;y+=gap)for(var x=0;x<Wd;x+=gap)if(d[(y*Wd+x)*4+3]>110)pts.push([x,y]);if(pts.length<=2600||gap>=9)break;gap++}
+  var k=canvas(),cv=k[0],g=k[1],hr=k[2],ox=er.left-hr.left-12,oy=er.top-hr.top-12,cc=P(getComputedStyle(el).color),main=(cc&&cc[3]>0)?getComputedStyle(el).color:getComputedStyle(H).color,alt=cols()[0]||main,sz=Math.max(1.4,gap*.92);
+  var Ps=pts.map(function(p){var a=Math.random()*6.283,rr=Math.max(hr.width,hr.height)*(.25+Math.random()*.6);return {sx:hr.width/2+Math.cos(a)*rr,sy:hr.height/2+Math.sin(a)*rr*.6,tx:ox+p[0],ty:oy+p[1],dl:Math.random()*380+(p[0]/Wd)*260,du:1050+Math.random()*450,sw:(Math.random()-.5)*60,c:Math.random()<.22?alt:main}});
+  var t0=performance.now(),end=Math.max.apply(null,Ps.map(function(p){return p.dl+p.du}));
+  (function f(){var e=performance.now()-t0;g.clearRect(0,0,hr.width,hr.height);[main,alt].forEach(function(cl){g.fillStyle=cl;Ps.forEach(function(p){if(p.c!==cl)return;var t=Math.max(0,Math.min(1,(e-p.dl)/p.du)),q=1-Math.pow(1-t,3),sn=Math.sin(t*Math.PI);
+   g.globalAlpha=.2+.8*Math.min(1,t*1.6);g.fillRect(p.sx+(p.tx-p.sx)*q+sn*p.sw,p.sy+(p.ty-p.sy)*q-sn*p.sw*.4,sz,sz)})});
+   if(e<end+80)requestAnimationFrame(f);else{clearTimeout(safe);el.style.opacity='';el.animate([{opacity:0},{opacity:1}],{duration:520,easing:'ease-out'});cv.style.transition='opacity .6s';cv.style.opacity='0';setTimeout(function(){cv.remove();el.removeAttribute('data-fxing')},650)}})()})},
+scan:function(){var el=L;if(!el)return;var cc=P(getComputedStyle(el).color),light=clip(el)||(cc&&lum(cc)>.62),acc=cols()[0];
+ function run(){if(!vis||!el.isConnected)return;var c=el.cloneNode(true);c.removeAttribute('id');c.classList.add('fx-sheen');c.setAttribute('aria-hidden','true');
+  c.style.left=el.offsetLeft+'px';c.style.top=el.offsetTop+'px';c.style.width=el.offsetWidth+'px';c.style.height=el.offsetHeight+'px';if(light&&acc)c.style.setProperty('--fxs',acc);
+  el.parentNode.insertBefore(c,el.nextSibling);var a=c.animate([{backgroundPosition:'100% 0'},{backgroundPosition:'0% 0'}],{duration:1300,easing:'cubic-bezier(.45,0,.2,1)'});a.onfinish=function(){c.remove()}}
+ ready(el,function(){setTimeout(run,500);setInterval(run,6000)})},
+type:function(){var el=bigKo()||L;if(!el)return;var html=el.innerHTML;el.setAttribute('data-fxing','1');var cs=split(el,false);cs.forEach(function(c){c.style.visibility='hidden'});
+ var car=document.createElement('i');car.className='fx-car';car.setAttribute('aria-hidden','true');if(cs[0])cs[0].parentNode.insertBefore(car,cs[0]);var i=0;
+ function step(){if(i<cs.length){var c=cs[i++];c.style.visibility='';c.parentNode.insertBefore(car,c.nextSibling);setTimeout(step,/[\s,.!?]/.test(c.textContent)?150:Math.max(28,1500/cs.length))}
+  else setTimeout(function(){el.innerHTML=html;el.removeAttribute('data-fxing')},900)}setTimeout(step,450)},
+rise:function(){var el=L;if(!el)return;var ps=parts(),i0=ps.indexOf(el),n=0,end=0;
+ if(clip(el)||el.querySelector('.mm-logo')){busy(el,1100);el.animate([{opacity:0,translate:'0 40px',clipPath:'inset(-30% -12% 100% -12%)'},{opacity:1,translate:'0 0',clipPath:'inset(-30% -12% -40% -12%)'}],{duration:1000,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});end=700}
+ else{var html=el.innerHTML;el.setAttribute('data-fxing','1');var cs=split(el,true);cs.forEach(function(c,k){c.animate([{opacity:0,transform:'translateY(.55em) rotate(8deg)'},{opacity:1,transform:'none'}],{duration:700,delay:k*42,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
+  end=cs.length*42+300;setTimeout(function(){el.innerHTML=html;el.removeAttribute('data-fxing')},cs.length*42+760)}
+ ps.forEach(function(p,k){if(p===el||p.contains(el)||el.contains(p))return;if(k<i0)up(p,n++*90,700);else up(p,end+(k-i0-1)*120,800)})},
+glitch:function(){var el=logoLeaf();if(!el)return;el.setAttribute('data-gt',el.innerText);el.classList.add('fx-gl');busy(el,1300);
+ el.animate([{opacity:0},{opacity:1,offset:.08},{opacity:.15,offset:.14},{opacity:1,offset:.22},{opacity:.35,offset:.36},{opacity:1,offset:.46},{opacity:.6,offset:.6},{opacity:1}],{duration:1150});
+ function blip(ms){if(!vis)return;el.classList.add('on');setTimeout(function(){el.classList.remove('on')},ms)}blip(1250);setInterval(function(){blip(340)},4200)},
+focus:function(){parts().forEach(function(p,k){busy(p,k*140+1000);p.animate([{opacity:0,filter:'blur(14px)',translate:'0 14px'},{opacity:1,filter:'blur(0)',translate:'0 0'}],{duration:900,delay:k*140,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})},
+spot:function(){var d=document.createElement('i'),hc=P(getComputedStyle(H).color);d.className='fx-spot'+(hc&&lum(hc)<.45?' l':'');d.setAttribute('aria-hidden','true');H.appendChild(d);
+ var tx=.5,ty=.4,x=.5,y=.4,last=-9e9;H.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var r=H.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;last=performance.now()},{passive:true});
+ d.animate([{opacity:0},{opacity:1}],{duration:1200});(function f(t){if(vis){if(t-last>2500){tx=.5+.32*Math.sin(t/2300);ty=.42+.2*Math.sin(t/1700)}x+=(tx-x)*.08;y+=(ty-y)*.08;d.style.setProperty('--sx',(x*100).toFixed(1)+'%');d.style.setProperty('--sy',(y*100).toFixed(1)+'%')}requestAnimationFrame(f)})(0)},
+float:function(){var ims=[].slice.call(h.querySelectorAll('img')).filter(function(i){return shown(i)&&i.getBoundingClientRect().width>40}),bgs=[].slice.call(h.querySelectorAll('.mm-kvx-img,.mm-kvi-img,.mm-kvimg'));
+ if(!ims.length&&L)ims=[L];var mx=0,my=0,cx=0,cy=0;H.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var r=H.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*2-1;my=(e.clientY-r.top)/r.height*2-1},{passive:true});
+ H.addEventListener('pointerleave',function(){mx=my=0});(function f(t){if(vis){cx+=(mx-cx)*.06;cy+=(my-cy)*.06;ims.forEach(function(im,k){var dp=[1,.6,1.4][k%3];im.style.translate=(cx*10*dp).toFixed(2)+'px '+(Math.sin(t/950+k*1.7)*8*dp+cy*6*dp).toFixed(2)+'px'});
+  bgs.forEach(function(b){b.style.scale='1.05';b.style.translate=(-cx*14).toFixed(2)+'px '+(-cy*9).toFixed(2)+'px'})}requestAnimationFrame(f)})(0)},
+confetti:function(){var k=canvas(),cv=k[0],g=k[1],r=k[2],cl=cols(),Ps=[];
+ for(var i=0;i<180;i++){var lf=i%2===0;Ps.push({x:lf?r.width*.06:r.width*.94,y:r.height*.72,vx:(lf?1:-1)*(3+Math.random()*9),vy:-(10+Math.random()*12),w:6+Math.random()*7,hh:4+Math.random()*5,a:Math.random()*6.28,va:(Math.random()-.5)*.36,c:cl[i%cl.length],o:Math.random()<.25,dl:Math.random()*260})}
+ var t0=performance.now();(function f(){var e=performance.now()-t0;g.clearRect(0,0,r.width,r.height);Ps.forEach(function(p){if(e<p.dl)return;p.vy+=.34;p.vx*=.975;p.vy*=.978;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
+  g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=e>2700?Math.max(0,1-(e-2700)/600):1;g.fillStyle=p.c;if(p.o){g.beginPath();g.arc(0,0,p.hh/2+1,0,6.283);g.fill()}else{var sq=Math.abs(Math.cos(p.a*2));g.fillRect(-p.w/2,-p.hh*sq/2,p.w,p.hh*sq+1)}g.restore()});
+  if(e<3350)requestAnimationFrame(f);else cv.remove()})()}
+};
+try{(E[fx]||function(){})()}catch(e){if(L){L.style.opacity='';L.removeAttribute('data-fxing')}}
+})();</script>"""
+
+# 가독성 검사(가드)가 효과 중인 글자를 건너뛰게
+MM_GUARD_JS = MM_GUARD_JS.replace("[aria-hidden=true],#dm-cg-badge')", "[aria-hidden=true],#dm-cg-badge,[data-fxing],.fxc,.fx-car,.fx-sheen')", 1)
+
+
+def v29_fx_reco(plan: dict, x: dict) -> str:
+    S = st.session_state
+    hb = next((b for b in (plan or {}).get("blocks") or [] if b.get("type") == "hero"), {}) or {}
+    v = hb.get("variant")
+    pur = str(S.get("st_purpose") or "")
+    if "이벤트" in pur or "프로모션" in pur:
+        return "confetti"
+    if ((plan or {}).get("skin") or {}).get("preset") == "signal" or v == "kv_signal":
+        return "glitch"
+    if v in ("kv_type", "kv_immersive", "kv_poster"):
+        return "type"
+    if v in ("kv_duo", "kv_book", "kv_card", "kv_light") and (x.get("photo") or x.get("books")):
+        return "float"
+    return "particles"
+
+
+# ── 히어로 공통 재료 ──
+def _v29_hd(b, x) -> dict:
+    wm = strip_hanja(str(b.get("wordmark") or x.get("label") or "")).strip() or "TITLE"
+    kicker, sub = str(b.get("kicker") or ""), str(b.get("sub") or "")
+    slogan = [t.strip() for t in str(b.get("slogan") or "").split("/") if t.strip()]
+    en = str(b.get("en_line") or "")
+    en = "" if len(en.split()) > 7 else en
+    subj, inst, tgt = x.get("subject", ""), x.get("inst", ""), x.get("target", "")
+    year = str(get_season().get("year", ""))
+    top = kicker or " · ".join(t for t in (f"{year} 수능", subj, inst and inst + " 선생님") if t)
+    head = slogan or ([] if not kicker or top == kicker else [kicker])
+    return dict(wm=wm, kicker=kicker, sub=sub, slogan=slogan, en=en, subj=subj, inst=inst, tgt=tgt, year=year, top=top, head=head,
+                photo=x.get("photo"), books=[s for s in (x.get("books") or []) if s], bg=_ed_img(x, "hero_bg"))
+
+
+def _v29_logo(wm: str, width: int, max_px: int, min_px: int = 40, lines_ok: bool = True):
+    """강좌명 글자 크기 — 너무 작아지면 두세 단어는 줄을 나눠 키움"""
+    parts = [wm]
+    fs, mn = _v27_logo_fs(wm, width, max_px)
+    ws = wm.split()
+    if lines_ok and 2 <= len(ws) <= 3 and fs < max_px * .62:
+        fs2, mn2 = min(_v27_logo_fs(p, width, max_px) for p in ws)
+        if fs2 > fs * 1.25:
+            parts, fs, mn = ws, fs2, mn2
+    fs = max(fs, min_px)
+    return parts, f"font-size:clamp({max(28, min(mn, fs))}px,{fs / 14.4:.1f}vw,{fs}px)"
+
+
+def _v29_script(d):
+    return f'<p class="mm-script">{_mm_e(d["en"])}</p>' if d["en"] else ""
+
+
+def _v29_hero_split(b, x):
+    """좌측 문구 + 우측 강사형 — 액자 상자를 걷어낸 실제 페이지형"""
+    d = _v29_hd(b, x)
+    parts, fz = _v29_logo(d["wm"], 520, 130)
+    fig = (f'<img class="mm-ph s" src="{d["photo"]}" alt="{_mm_e(d["inst"])}">' if d["photo"]
+           else f'<figure class="mm-book"><img src="{d["books"][0]}" alt=""></figure>' if d["books"] else "")
+    return (f'<section class="mm-hero mm-kvs v29{"" if fig else " solo"}">{_mm_sky(x)}<div class="mm-kvs-in"><div class="mm-kvs-l">'
+            f'<p class="mm-kvs-top"><i aria-hidden="true"></i>{_mm_rich(d["top"])}</p>'
+            f'<h1 class="mm-logo f" style="{fz}">' + "<br>".join(_mm_e(p) for p in parts) + '</h1>' + _v29_script(d)
+            + (f'<p class="mm-kvs-h">{"<br>".join(_mm_rich(t) for t in d["head"])}</p>' if d["head"] else "")
+            + f'<p class="mm-hero-sub">{_mm_rich(d["sub"])}</p>{_mm_btns(x)}</div>'
+            + (f'<div class="mm-kvs-r">{fig}</div>' if fig else "") + '</div></section>')
+
+
+def _v29_hero_wordmark(b, x):
+    """대형 워드마크형 (예전 '액자 로고' 대신) — 강좌명을 화면 가득, 뒤에 외곽선 글자"""
+    d = _v29_hd(b, x)
+    parts, fz = _v29_logo(d["wm"], 1120, 240, 48)
+    return (f'<section class="mm-hero mm-kvw">{_mm_sky(x)}<i class="mm-kvw-ghost" aria-hidden="true">{_mm_e(d["wm"])}</i><div class="mm-kvw-in">'
+            f'<p class="mm-kvw-top">{_mm_rich(d["top"])}</p>'
+            f'<h1 class="mm-logo mm-kvw-logo" style="{fz}">' + "<br>".join(_mm_e(p) for p in parts) + '</h1>' + _v29_script(d)
+            + (f'<p class="mm-kvw-h">{"<br>".join(_mm_rich(t) for t in d["head"])}</p>' if d["head"] else "")
+            + f'<p class="mm-hero-sub">{_mm_rich(d["sub"])}</p>{_mm_btns(x, True)}</div></section>')
+
+
+def _v29_hero_stack(b, x):
+    """상하 2단 — 아래 정보 줄을 입력 칸 같은 상자 대신 구분선 정보 줄로"""
+    d = _v29_hd(b, x)
+    ph = d["photo"]
+    parts, fz = _v29_logo(d["wm"], 600 if ph else 1060, 150)
+    info = [(k, t) for k, t in (("과목", d["subj"]), ("대상", d["tgt"]), ("강사", d["inst"] and d["inst"] + " 선생님")) if t]
+    info_h = ('<div class="mm-kvk-info">' + "".join(f'<div><small>{k}</small><b>{_mm_e(t)}</b></div>' for k, t in info) + '</div>') if info else ""
+    head = d["head"] or [d["top"]]
+    return (f'<section class="mm-kvk v29{" ph" if ph else ""}{"" if info else " noinfo"}"><div class="mm-hero mm-kvk-top">{_mm_sky(x)}<div class="mm-kvk-in">'
+            f'<p class="mm-kvt-top">{_mm_rich(d["top"])}</p><h1 class="mm-logo" style="{fz}">' + "<br>".join(_mm_e(p) for p in parts) + f'</h1>{_v29_script(d)}</div>'
+            + (f'<img class="mm-kvk-ph" src="{ph}" alt="{_mm_e(d["inst"])}">' if ph else "")
+            + f'</div><div class="mm-kvk-bot"><div class="mm-kvk-bin"><div class="mm-kvk-l"><p class="mm-kvk-h">{"<br>".join(_mm_rich(t) for t in head)}</p>'
+            f'<p class="mm-kvk-s">{_mm_rich(d["sub"])}</p>{_mm_btns(x)}</div>{info_h}</div></div></section>')
+
+
+def _v29_hero_light(b, x):
+    """밝은 배경형 — 흰 바탕 · 진한 강좌명 · 오른쪽 강사(또는 교재)"""
+    d = _v29_hd(b, x)
+    fig = (f'<img class="mm-kvl-ph" src="{d["photo"]}" alt="{_mm_e(d["inst"])}">' if d["photo"]
+           else f'<figure class="mm-kvl-bk"><img src="{d["books"][0]}" alt=""></figure>' if d["books"] else "")
+    parts, fz = _v29_logo(d["wm"], 560 if fig else 1000, 132 if fig else 170)
+    tag = d["subj"] or ("NEW" if not d["year"] else d["year"])
+    return (f'<section class="mm-hero mm-kvl{" fig" if fig else ""}"><i class="mm-kvl-dots" aria-hidden="true"></i><div class="mm-kvl-in"><div class="mm-kvl-t">'
+            f'<p class="mm-kvl-top"><b>{_mm_e(tag)}</b><span>{_mm_rich(d["top"])}</span></p>'
+            f'<h1 class="mm-logo mm-kvl-logo" style="{fz}">' + "<br>".join(_mm_e(p) for p in parts) + '</h1>' + _v29_script(d)
+            + (f'<p class="mm-kvl-h">{"<br>".join(_mm_rich(t) for t in d["head"])}</p>' if d["head"] else "")
+            + f'<p class="mm-hero-sub">{_mm_rich(d["sub"])}</p>{_mm_btns(x, not fig)}</div>'
+            + (f'<div class="mm-kvl-v"><i class="mm-kvl-blob" aria-hidden="true"></i><i class="mm-kvl-ring" aria-hidden="true"></i>{fig}</div>' if fig else "")
+            + '</div></section>')
+
+
+def _v29_hero_band(b, x):
+    """띠 배너형 — 강좌명 아래로 기울어진 컬러 띠 두 줄"""
+    d = _v29_hd(b, x)
+    parts, fz = _v29_logo(d["wm"], 1100, 200, 46)
+    ra = " ✦ ".join([d["wm"], d["top"]] * 5)
+    rb = " ✦ ".join([d["top"], d["wm"]] * 5)
+    ph = d["photo"]
+    return (f'<section class="mm-hero mm-kvn{" ph" if ph else ""}">{_mm_sky(x)}<div class="mm-kvn-in">'
+            f'<p class="mm-kvt-top">{_mm_rich(d["top"])}</p><h1 class="mm-logo mm-kvn-logo" style="{fz}">' + "<br>".join(_mm_e(p) for p in parts) + f'</h1>{_v29_script(d)}'
+            f'<div class="mm-kvn-stage"><div class="mm-kvn-tape a" aria-hidden="true"><span>{_mm_e(ra)}</span></div>'
+            f'<div class="mm-kvn-tape b" aria-hidden="true"><span>{_mm_e(rb)}</span></div>'
+            + (f'<img class="mm-kvn-ph" src="{ph}" alt="{_mm_e(d["inst"])}">' if ph else "") + '</div>'
+            + (f'<p class="mm-kvn-h">{"<br>".join(_mm_rich(t) for t in d["head"])}</p>' if d["head"] else "")
+            + f'<p class="mm-hero-sub">{_mm_rich(d["sub"])}</p>{_mm_btns(x, True)}</div></section>')
+
+
+def _v29_hero_card(b, x):
+    """카드형 — 밝은 바탕 위 둥근 다크 카드, 강사가 카드 위로 튀어나옴"""
+    d = _v29_hd(b, x)
+    fig = (f'<img class="mm-kvc-ph" src="{d["photo"]}" alt="{_mm_e(d["inst"])}">' if d["photo"]
+           else f'<figure class="mm-kvc-bk"><img src="{d["books"][0]}" alt=""></figure>' if d["books"] else "")
+    parts, fz = _v29_logo(d["wm"], 540 if fig else 960, 128 if fig else 160)
+    return (f'<section class="mm-hero mm-kvc{" fig" if fig else ""}"><div class="mm-kvc-card"><div class="mm-kvc-bg" aria-hidden="true">{_mm_sky(x)}</div>'
+            f'<div class="mm-kvc-t"><p class="mm-kvc-top">{_mm_rich(d["top"])}</p>'
+            f'<h1 class="mm-logo" style="{fz}">' + "<br>".join(_mm_e(p) for p in parts) + '</h1>' + _v29_script(d)
+            + (f'<p class="mm-kvc-h">{"<br>".join(_mm_rich(t) for t in d["head"])}</p>' if d["head"] else "")
+            + f'<p class="mm-hero-sub">{_mm_rich(d["sub"])}</p>{_mm_btns(x, not fig)}</div>{fig}</div></section>')
+
+
+def _v29_poster_fix(h: str, b, x) -> str:
+    """포스터형 — 짧은 하이픈 강좌명(PUSH-UP 등)은 한 줄로"""
+    wm = strip_hanja(str(b.get("wordmark") or x.get("label") or "")).strip()
+    if len(wm.split()) == 1 and "-" in wm.strip("-") and len(wm) < 9:
+        fs, mn = _v27_logo_fs(wm, 520, 210)
+        h = re.sub(r'(<p class="mm-kvq-logo" style=")[^"]*(">)[^<]*<br>[^<]*(</p>)',
+                   lambda m: f'{m.group(1)}font-size:clamp({mn}px,{fs / 14.4:.1f}vw,{fs}px){m.group(2)}{_mm_e(wm)}{m.group(3)}', h, 1)
+        h = h.replace('<div class="mm-kvq-r">', '<div class="mm-kvq-r one">', 1)
+    return h
+
+
+_mm_hero_v28 = _mm_hero
+V29_HEROES = {"kv_light": _v29_hero_light, "kv_band": _v29_hero_band, "kv_card": _v29_hero_card}
+
+
+def _mm_hero(b, x):
+    v = b.get("variant")
+    photo, books, bg = x.get("photo"), [s for s in (x.get("books") or []) if s], _ed_img(x, "hero_bg")
+    # 이미지가 없을 때 넘어가는 형태도 새 디자인으로
+    if v == "kv_photo" and not photo:
+        v = "kv_split" if books else "kv_type"
+    elif v in ("kv_book",) and not books:
+        v = "kv_split"
+    elif v == "kv_duo" and not (photo and books):
+        v = "kv_split"
+    elif v == "kv_image" and not bg:
+        v = "kv_book" if books else "kv_type"
+    elif v == "kv_immersive" and not (bg or photo):
+        v = "kv_type"
+    if v in V29_HEROES:
+        h = V29_HEROES[v](b, x)
+    elif v == "kv_split":
+        h = _v29_hero_split(b, x)
+    elif v == "kv_logo":
+        h = _v29_hero_wordmark(b, x)
+    elif v == "kv_stack":
+        h = _v29_hero_stack(b, x)
+    else:
+        h = _mm_hero_v28(dict(b, variant=v), x)
+        if v == "kv_poster":
+            h = _v29_poster_fix(h, b, x)
+    fx = b.get("fx")
+    if b.get("fx_on") and fx in V29_FX and not x.get("sb"):
+        nonce = 0
+        try:
+            nonce = int(st.session_state.get("_v29_fx_n", 0))
+        except Exception:
+            pass
+        h = re.sub(r"^(\s*<section\b)", rf'\1 data-fx="{fx}"', h, count=1)
+        h += V29_FX_CSS + V29_FX_JS + (f"<!--fx{nonce}-->" if nonce else "")
+    return h
+
+
+MM_RENDERERS["hero"] = _mm_hero
+
+V29_HERO_CSS = r"""
+/* 액자 상자 걷어내기 (예전 작업에도 적용) */
+.mm-hero .mm-frame{border:0;padding:0;background:none;backdrop-filter:none}.mm-hero .mm-frame:before,.mm-hero .mm-frame-y{display:none}
+/* kv_split (v29) */
+.mm-kvs.v29 .mm-logo.f{text-transform:none}
+.mm-kvs-top{display:flex;align-items:center;gap:12px;margin:0 0 22px;font-size:17px;font-weight:700;letter-spacing:-.02em;color:color-mix(in srgb,var(--hon) 86%,transparent)}
+.mm-kvs-top i{flex:none;width:34px;height:3px;border-radius:2px;background:var(--acc)}
+.mm-kvs-top em{font-style:normal;color:var(--acc)}
+.mm-kvs.solo .mm-kvs-top{justify-content:center}
+/* 대형 워드마크형 */
+.mm-kvw{min-height:800px;display:flex;align-items:center;justify-content:center;text-align:center}
+.mm-kvw-in{position:relative;z-index:2;width:100%;max-width:1240px;padding:120px 24px 110px}
+.mm-kvw-top{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 0 28px;font-size:17px;font-weight:700;letter-spacing:-.01em;color:color-mix(in srgb,var(--hon) 86%,transparent)}
+.mm-kvw-top:before,.mm-kvw-top:after{content:"";flex:none;width:56px;height:1px;background:color-mix(in srgb,var(--hon) 45%,transparent)}
+.mm-kvw-top em{font-style:normal;color:var(--acc)}
+.mm-kvw-logo{white-space:normal!important;line-height:.9!important}
+.mm-kvw-ghost{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);z-index:1;font-family:var(--mmen);font-weight:900;font-style:normal;font-size:min(30vw,440px);line-height:1;white-space:nowrap;letter-spacing:-.03em;
+ color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--hon) 10%,transparent);pointer-events:none;text-transform:uppercase}
+.mm-kvw-h{margin:36px 0 0;font-size:clamp(24px,2.7vw,38px);font-weight:800;line-height:1.38;letter-spacing:-.045em;color:var(--hon);word-break:keep-all}
+.mm-kvw-h em{font-style:normal;color:var(--acc)}
+.mm-kvw .mm-hero-sub{margin:16px auto 0}
+/* 상하 2단 (v29) */
+.mm-kvk.v29 .mm-kvk-in{max-width:1180px}
+.mm-kvk.v29 .mm-logo{white-space:normal!important}
+.mm-kvk.v29 .mm-kvk-bin{grid-template-columns:1.15fr 1fr;gap:20px 56px}
+.mm-kvk.v29.noinfo .mm-kvk-bin{grid-template-columns:1fr;text-align:center}.mm-kvk.v29.noinfo .mm-btns{justify-content:center}
+.mm-kvk-l .mm-btns{margin-top:22px}
+.mm-kvk-info{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:2px solid var(--ink0);border-bottom:1px solid color-mix(in srgb,var(--ink0) 14%,transparent);align-self:center}
+.mm-kvk-info div{padding:20px 18px 22px;border-left:1px solid color-mix(in srgb,var(--ink0) 12%,transparent);min-width:0}
+.mm-kvk-info div:first-child{border-left:0;padding-left:4px}
+.mm-kvk-info small{display:block;font-family:'Montserrat',var(--sans);font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--acc-l,var(--acc2));margin:0 0 8px}
+.mm-kvk-info b{display:block;font-size:18px;font-weight:800;letter-spacing:-.03em;color:var(--ink0);word-break:keep-all}
+/* 밝은 배경형 */
+.mm-kvl{--hon:var(--ink0);--acc:var(--acc-l,var(--acc2));color:var(--ink0);min-height:780px;
+ background:radial-gradient(52% 64% at 82% 34%,color-mix(in srgb,var(--acc2) 16%,#fff),transparent 72%),linear-gradient(180deg,#FFFFFF 0%,var(--tint) 100%)}
+.mm-kvl-dots{position:absolute;left:4%;top:9%;width:220px;height:160px;z-index:0;pointer-events:none;
+ background-image:radial-gradient(color-mix(in srgb,var(--ink0) 16%,transparent) 1.4px,transparent 1.6px);background-size:18px 18px}
+.mm-kvl-in{position:relative;z-index:1;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr;align-items:center;min-height:780px;padding:100px 32px 80px;text-align:center}
+.mm-kvl.fig .mm-kvl-in{grid-template-columns:1.05fr .95fr;gap:30px;text-align:left}
+.mm-kvl-top{display:inline-flex;align-items:center;gap:12px;margin:0 0 26px;font-size:16px;font-weight:700;color:var(--sub0);letter-spacing:-.02em}
+.mm-kvl-top b{background:var(--ink0);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.06em;padding:6px 12px;border-radius:99px}
+.mm-kvl-top em{font-style:normal;color:var(--acc)}
+.mm-kvl .mm-logo{background:linear-gradient(180deg,var(--ink0) 45%,color-mix(in srgb,var(--acc2) 75%,var(--ink0)));-webkit-background-clip:text;background-clip:text;color:transparent;filter:none;white-space:normal!important;line-height:.94}
+.mm-kvl-h{margin:30px 0 0;font-size:clamp(24px,2.6vw,36px);font-weight:800;line-height:1.38;letter-spacing:-.045em;color:var(--ink0);word-break:keep-all}
+.mm-kvl-h em{font-style:normal;color:var(--acc);box-shadow:inset 0 -.36em 0 color-mix(in srgb,var(--hl) 55%,transparent)}
+.mm-kvl .mm-hero-sub{color:var(--sub0)}.mm-kvl:not(.fig) .mm-hero-sub{margin:18px auto 0}
+.mm-kvl .mm-btn.line{color:var(--ink0);border-color:color-mix(in srgb,var(--ink0) 24%,transparent)}
+.mm-kvl-v{position:relative;align-self:stretch;display:flex;align-items:flex-end;justify-content:center;min-height:560px}
+.mm-kvl-blob{position:absolute;left:50%;bottom:6%;width:min(470px,90%);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc2) 35%,#fff),color-mix(in srgb,var(--acc2) 85%,var(--ink0)))}
+.mm-kvl-ring{position:absolute;left:50%;bottom:2%;width:min(540px,104%);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--acc2) 40%,transparent)}
+.mm-kvl-ph{position:relative;z-index:1;max-height:640px;max-width:100%;object-fit:contain;object-position:bottom;margin-bottom:-80px;
+ -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+.mm-kvl-bk{position:relative;z-index:1;margin:0 0 70px;transform:rotate(-6deg)}
+.mm-kvl-bk img{display:block;width:min(330px,70vw);border-radius:6px;box-shadow:0 34px 60px rgba(15,26,46,.32),0 0 0 1px rgba(0,0,0,.04)}
+/* 띠 배너형 */
+.mm-kvn{min-height:800px;text-align:center}
+.mm-kvn-in{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:110px 24px 100px}
+.mm-kvn-logo{white-space:normal!important;line-height:.9!important}
+.mm-kvn-stage{position:relative;height:210px;margin:24px 0 8px}
+.mm-kvn.ph .mm-kvn-stage{height:470px;margin:8px 0 0}
+.mm-kvn-tape{position:absolute;left:50%;width:150vw;margin-left:-75vw;top:50%;height:60px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;
+ font-family:'Montserrat',var(--sans);font-weight:800;font-size:21px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.mm-kvn-tape span{display:block;padding-left:4vw}
+.mm-kvn-tape.a{background:var(--acc2);color:#fff;transform:translateY(-62%) rotate(-4.5deg);z-index:1}
+.mm-kvn-tape.b{background:var(--hl);color:#0B1020;transform:translateY(-10%) rotate(3.5deg);z-index:0}
+.mm-kvn.ph .mm-kvn-tape{top:58%}
+.mm-kvn-ph{position:relative;z-index:2;height:100%;max-width:100%;object-fit:contain;object-position:bottom;
+ -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+.mm-kvn-h{margin:26px 0 0;font-size:clamp(24px,2.7vw,38px);font-weight:800;line-height:1.38;letter-spacing:-.045em;color:var(--hon);word-break:keep-all}
+.mm-kvn.ph .mm-kvn-h{margin-top:-30px;position:relative;z-index:3}
+.mm-kvn-h em{font-style:normal;color:var(--acc)}
+.mm-kvn .mm-hero-sub{margin:16px auto 0}
+/* 카드형 */
+.mm-kvc{--hon:#fff;background:linear-gradient(180deg,var(--tint) 0%,#FFFFFF 100%);padding:110px 32px 80px;color:#fff}
+.mm-kvc-card{position:relative;isolation:isolate;max-width:1240px;margin:0 auto;border-radius:40px;min-height:560px;display:grid;grid-template-columns:1fr;align-items:center;text-align:center;background-color:var(--dk);
+ background:radial-gradient(70% 90% at 85% 100%,color-mix(in srgb,var(--glow) 45%,transparent),transparent 70%),linear-gradient(135deg,var(--dk) 0%,var(--dk2) 100%) var(--dk);box-shadow:0 40px 80px -30px color-mix(in srgb,var(--dk) 70%,transparent)}
+.mm-kvc.fig .mm-kvc-card{grid-template-columns:1.1fr .9fr;text-align:left}
+.mm-kvc-bg{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden}
+.mm-kvc-bg .mm-sky{z-index:0}.mm-kvc-bg .mm-glow{opacity:.55}
+.mm-kvc-t{position:relative;z-index:2;padding:72px 64px}
+.mm-kvc .mm-logo{background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--acc) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:normal!important;line-height:.94}
+.mm-kvc-top{display:inline-block;margin:0 0 24px;font-size:15px;font-weight:700;padding:8px 16px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff}
+.mm-kvc-top em{font-style:normal;color:var(--hl)}
+.mm-kvc-h{margin:28px 0 0;font-size:clamp(22px,2.4vw,34px);font-weight:800;line-height:1.4;letter-spacing:-.045em;color:#fff;word-break:keep-all}
+.mm-kvc-h em{font-style:normal;color:var(--hl)}
+.mm-kvc .ed-acc{color:var(--hl)!important}.mm-kvc .mm-script{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+.mm-kvc .mm-hero-sub{color:rgba(255,255,255,.8)}.mm-kvc:not(.fig) .mm-hero-sub{margin:18px auto 0}
+.mm-kvc .mm-btn.line{color:#fff;border-color:rgba(255,255,255,.4)}
+.mm-kvc-ph{position:absolute;right:4%;bottom:0;z-index:3;height:calc(100% + 90px);max-width:44%;object-fit:contain;object-position:bottom;border-bottom-right-radius:40px}
+.mm-kvc-bk{position:relative;z-index:3;margin:0;display:flex;justify-content:center;padding:40px 0}
+.mm-kvc-bk img{width:min(320px,80%);border-radius:6px;transform:rotate(5deg);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+/* 포스터형 — 따옴표 대신 짧은 포인트 바, 문구 크게 */
+.mm-kvq-qm{font-size:0!important;width:58px;height:6px;border-radius:3px;background:var(--acc);margin:0 0 28px!important;line-height:0!important}
+.mm-kvq-h{font-size:clamp(32px,4.2vw,60px)!important}
+.mm-kvq-r.one .mm-kvq-logo{white-space:nowrap}
+@media(max-width:900px){
+ .mm-kvw{min-height:0}.mm-kvw-in{padding:80px 20px 70px}.mm-kvw-ghost{font-size:44vw}.mm-kvw-top:before,.mm-kvw-top:after{width:26px}
+ .mm-kvk.v29 .mm-kvk-bin{grid-template-columns:1fr;gap:24px}.mm-kvk-info{grid-auto-flow:row}.mm-kvk-info div{border-left:0;border-top:1px solid color-mix(in srgb,var(--ink0) 12%,transparent);padding:14px 4px;display:flex;gap:16px;align-items:baseline}.mm-kvk-info div:first-child{border-top:0}.mm-kvk-info small{margin:0;min-width:44px}
+ .mm-kvl-in,.mm-kvl.fig .mm-kvl-in{grid-template-columns:1fr;text-align:center;min-height:0;padding:70px 20px 0}.mm-kvl .mm-btns{justify-content:center}.mm-kvl .mm-hero-sub{margin:16px auto 0}
+ .mm-kvl-v{min-height:380px}.mm-kvl-ph{max-height:420px;margin-bottom:0}.mm-kvl-dots{display:none}
+ .mm-kvn-in{padding:80px 20px 70px}.mm-kvn-stage{height:150px}.mm-kvn.ph .mm-kvn-stage{height:360px}.mm-kvn-tape{height:46px;font-size:15px}
+ .mm-kvc{padding:70px 14px 50px}.mm-kvc-card,.mm-kvc.fig .mm-kvc-card{grid-template-columns:1fr;text-align:center;border-radius:26px}.mm-kvc-t{padding:48px 24px 30px}
+ .mm-kvc .mm-btns{justify-content:center}.mm-kvc .mm-hero-sub{margin:16px auto 0}.mm-kvc-ph{position:relative;right:auto;height:340px;max-width:90%;justify-self:center;border-radius:0}
+}
+"""
+
+_mm_css_v28 = mm_css
+
+
+def mm_css(theme: str, brand: str = "", skin=None) -> str:
+    return _mm_css_v28(theme, brand, skin) + V29_HERO_CSS
+
+
+MM_HERO_ORDER += ["kv_light", "kv_band", "kv_card"]
+MM_HERO_NEEDS.update({"kv_light": set(), "kv_band": set(), "kv_card": set()})
+MM_HERO_LABELS.update({"kv_logo": "대형 워드마크형", "kv_light": "밝은 배경형", "kv_band": "띠 배너형", "kv_card": "카드형"})
+MM_HERO_DESC.update({
+    "kv_split": "왼쪽에 강좌명과 슬로건, 오른쪽에 강사(또는 교재) — 가장 무난한 기본형",
+    "kv_logo": "사진 없이 강좌명을 화면 가득, 뒤에 외곽선 글자 — 강좌명이 곧 브랜드일 때",
+    "kv_stack": "위는 키비주얼, 아래는 슬로건과 과목·대상·강사 정보 줄 — 정보가 많은 런칭",
+    "kv_light": "흰 바탕에 진한 강좌명, 오른쪽에 강사·교재와 컬러 원 — 깔끔한 교재·특강 페이지",
+    "kv_band": "강좌명 아래로 기울어진 컬러 띠 두 줄이 가로지름 — 이벤트·시즌 오픈",
+    "kv_card": "밝은 바탕 위 둥근 다크 카드, 강사가 카드 위로 튀어나옴 — 모던한 런칭",
+})
+for _t in MM_THEMES.values():
+    _t["heroes"] = list(dict.fromkeys(_t["heroes"] + ["kv_light", "kv_band", "kv_card"]))
+ED_HERO_VARIANTS.update({k: MM_HERO_LABELS[k] for k in ("kv_logo", "kv_light", "kv_band", "kv_card")})
+for _k in MM_THEMES:
+    if _k in ED_THEMES:
+        ED_THEMES[_k]["heroes"] = list(MM_THEMES[_k]["heroes"])
+SB_HERO_NEEDS.update({"kv_light": [("person", "강사 누끼 또는 교재 표지 (없으면 가운데 정렬)", False)],
+                      "kv_band": [("person", "강사 누끼 (없어도 띠만으로 완성)", False)],
+                      "kv_card": [("person", "강사 누끼 또는 교재 표지 (없으면 가운데 정렬)", False)],
+                      "kv_logo": []})
+
+_st_hero_svg_v28 = st_hero_svg
+
+
+def st_hero_svg(v: str, tk: dict) -> str:
+    k1, k3, acc, hl = tk["k1"], tk["k3"], tk["acc"], tk["hl"]
+    dk = tk.get("dk", k1)
+    line = lambda x_, y_, w, h=4, c="#fff", o=.85: f'<rect x="{x_}" y="{y_}" width="{w}" height="{h}" rx="2" fill="{c}" opacity="{o}"/>'
+    person = lambda x_, y0=52, s=1.25: (f'<circle cx="{x_}" cy="{y0 - 8 * (s - 1):.0f}" r="{11 * s:.0f}" fill="#d9c3b0"/><rect x="{x_ - 22 * s:.0f}" y="{y0 + 12 - 6 * (s - 1):.0f}" '
+                                        f'width="{44 * s:.0f}" height="{60 * s:.0f}" rx="{18 * s:.0f}" fill="#454b5a"/>')
+    bgd = f'<defs><linearGradient id="h9{v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{k1}"/><stop offset="1" stop-color="{k3}"/></linearGradient></defs><rect width="200" height="120" rx="10" fill="url(#h9{v})"/>'
+    btn = lambda x_, y_: f'<rect x="{x_}" y="{y_}" width="22" height="7" rx="3.5" fill="none" stroke="#fff" stroke-width=".8"/><rect x="{x_ + 25}" y="{y_}" width="22" height="7" rx="3.5" fill="{acc}"/>'
+    if v == "kv_split":
+        body = bgd + line(16, 26, 10, 2, acc, 1) + line(30, 25, 40, 3, "#fff", .6) + line(16, 36, 70, 12) + line(16, 52, 52, 12) + line(16, 74, 50, 4) + line(16, 82, 40, 3, "#fff", .6) + btn(16, 94) + person(150)
+    elif v == "kv_logo":
+        body = (bgd + f'<text x="100" y="72" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="54" fill="none" stroke="#fff" stroke-opacity=".14">ABC</text>'
+                + line(62, 22, 16, 1, "#fff", .5) + line(82, 21, 36, 3, "#fff", .7) + line(122, 22, 16, 1, "#fff", .5) + line(34, 34, 132, 22, "#fff", .95) + line(60, 66, 80, 6) + line(74, 78, 52, 3, "#fff", .6) + btn(76, 92))
+    elif v == "kv_stack":
+        body = (bgd + line(16, 22, 40, 3, "#fff", .6) + line(16, 30, 84, 14) + person(156, 40, 1.1) + f'<rect x="0" y="66" width="200" height="54" fill="#fff"/>'
+                + line(14, 76, 70, 6, "#222", .9) + line(14, 88, 56, 3, "#888", .9) + f'<rect x="14" y="98" width="24" height="8" rx="4" fill="{acc}"/>'
+                + f'<rect x="110" y="78" width="78" height="1.5" fill="#222"/><rect x="110" y="98" width="78" height=".8" fill="#ccc"/>'
+                + "".join(line(112 + 27 * j, 83, 14, 3, acc, 1) + line(112 + 27 * j, 89, 20, 4, "#222", .9) for j in range(3))
+                + "".join(f'<rect x="{136 + 27 * j}" y="80" width=".7" height="16" fill="#ccc"/>' for j in range(2)))
+    elif v == "kv_light":
+        body = (f'<rect width="200" height="120" rx="10" fill="#fff"/><circle cx="150" cy="70" r="36" fill="{acc}" opacity=".9"/><circle cx="150" cy="70" r="42" fill="none" stroke="{acc}" stroke-dasharray="3 3" opacity=".5"/>'
+                + f'<rect x="16" y="24" width="18" height="7" rx="3.5" fill="#111"/>' + line(38, 26, 30, 3, "#888", 1) + line(16, 38, 72, 13, "#111", 1) + line(16, 55, 52, 13, "#111", 1)
+                + line(16, 76, 60, 5, "#222", .9) + line(16, 85, 44, 3, "#888", 1) + f'<rect x="16" y="96" width="22" height="7" rx="3.5" fill="none" stroke="#999" stroke-width=".8"/><rect x="41" y="96" width="22" height="7" rx="3.5" fill="{acc}"/>'
+                + person(150, 56, 1.15))
+    elif v == "kv_band":
+        body = (bgd + line(70, 14, 60, 2, "#fff", .6) + line(40, 22, 120, 16)
+                + f'<g transform="rotate(-6 100 64)"><rect x="-10" y="54" width="220" height="12" fill="{acc}"/>' + "".join(line(4 + 24 * j, 58, 16, 3, "#fff", .9) for j in range(9)) + '</g>'
+                + f'<g transform="rotate(5 100 70)"><rect x="-10" y="66" width="220" height="11" fill="{hl}"/>' + "".join(line(12 + 24 * j, 70, 16, 3, "#111", .8) for j in range(9)) + '</g>'
+                + line(54, 90, 92, 6) + line(70, 100, 60, 3, "#fff", .6) + btn(76, 108))
+    elif v == "kv_card":
+        body = (f'<rect width="200" height="120" rx="10" fill="#f1f4fa"/><rect x="12" y="24" width="176" height="86" rx="12" fill="{dk}"/>'
+                + f'<rect x="22" y="36" width="34" height="7" rx="3.5" fill="#fff" opacity=".2"/>' + line(22, 48, 66, 11) + line(22, 63, 48, 11) + line(22, 80, 54, 3, "#fff", .6) + btn(22, 92)
+                + '<clipPath id="kvcc"><rect x="0" y="0" width="200" height="110"/></clipPath><g clip-path="url(#kvcc)">' + person(150, 34, 1.35) + '</g>')
+    else:
+        return _st_hero_svg_v28(v, tk)
+    return f'<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;border-radius:10px">{body}</svg>'
+
+
+# ── 히어로 탭: 형태 카드 + 효과(켜기·끄기) ──
+V29_FX_UI_CSS = """<style>
+.fxcard{border:1.5px solid #E3E6EC;border-radius:12px;padding:10px 12px 8px;margin-bottom:4px;background:#fff;min-height:74px}
+.fxcard.on{border-color:#2E5BFF;background:#F4F7FF;box-shadow:0 0 0 3px rgba(46,91,255,.12)}
+.fxcard b{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#111827}.fxcard b span{font-size:10.5px;font-weight:800;color:#fff;background:#2E5BFF;border-radius:99px;padding:2px 7px}
+.fxcard p{margin:4px 0 0;font-size:12px;line-height:1.45;color:#6b7280}
+.fxcard svg{display:block;width:100%;height:34px;margin:0 0 6px;border-radius:7px}
+</style>"""
+
+
+def v29_fx_icon(k: str) -> str:
+    """효과 미리보기 그림 (카드 위 작은 그림)"""
+    bg = '<rect width="160" height="34" rx="7" fill="#0B1734"/>'
+    w = "#fff"
+    a = "#4AA8FF"
+    if k == "particles":
+        import random as _r
+        rr = _r.Random(3)
+        dots = "".join(f'<circle cx="{rr.uniform(6, 154):.0f}" cy="{rr.uniform(4, 30):.0f}" r="1.1" fill="{w if j % 4 else a}" opacity="{rr.uniform(.4, 1):.2f}"/>' for j in range(46))
+        body = dots + f'<text x="80" y="23" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="{w}" opacity=".35">ABC</text>'
+    elif k == "scan":
+        body = (f'<defs><linearGradient id="fxs" x1="0" x2="1"><stop offset=".35" stop-color="{w}" stop-opacity=".5"/><stop offset=".5" stop-color="{w}"/><stop offset=".65" stop-color="{w}" stop-opacity=".5"/></linearGradient></defs>'
+                f'<text x="80" y="23" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="16" fill="url(#fxs)">ABCDEF</text><rect x="74" y="3" width="10" height="28" fill="{w}" opacity=".12" transform="skewX(-20)"/>')
+    elif k == "type":
+        body = f'<text x="24" y="22" font-family="Arial" font-weight="700" font-size="13" fill="{w}">단어를 넘어, 수</text><rect x="122" y="11" width="2" height="13" fill="{a}"/>'
+    elif k == "rise":
+        body = "".join(f'<text x="{44 + 15 * j}" y="{24 + [0, 6, 12, 18, 24][j]}" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="{w}" opacity="{1 - j * .18:.2f}">{c}</text>' for j, c in enumerate("ABCDE"))
+    elif k == "glitch":
+        body = (f'<text x="78" y="23" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="16" fill="#22E6FF" opacity=".8">SIGNAL</text>'
+                f'<text x="82" y="23" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="16" fill="#FF2BD6" opacity=".8">SIGNAL</text>'
+                f'<text x="80" y="23" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="16" fill="{w}">SIGNAL</text>')
+    elif k == "focus":
+        body = (f'<defs><filter id="fxb"><feGaussianBlur stdDeviation="2"/></filter></defs><rect x="20" y="7" width="40" height="4" rx="2" fill="{w}" opacity=".9"/>'
+                f'<rect x="20" y="15" width="70" height="8" rx="2" fill="{w}" opacity=".7" filter="url(#fxb)"/><rect x="20" y="26" width="50" height="4" rx="2" fill="{w}" opacity=".3" filter="url(#fxb)"/>')
+    elif k == "spot":
+        body = (f'<defs><radialGradient id="fxp" cx=".62" cy=".45" r=".4"><stop offset="0" stop-color="{w}" stop-opacity=".45"/><stop offset="1" stop-color="{w}" stop-opacity="0"/></radialGradient></defs>'
+                f'<rect width="160" height="34" rx="7" fill="url(#fxp)"/><path d="M104 13 l0 12 l3-3 l3 6 l2-1 l-3-6 l4 0z" fill="{w}"/>')
+    elif k == "float":
+        body = (f'<rect x="60" y="6" width="18" height="24" rx="2" fill="{a}"/><rect x="84" y="10" width="18" height="24" rx="2" fill="#2b4f9e" stroke="{w}" stroke-width=".6"/>'
+                f'<path d="M58 4 q4-3 8 0" stroke="{w}" fill="none" opacity=".6"/><path d="M98 7 q4-3 8 0" stroke="{w}" fill="none" opacity=".6"/>')
+    else:
+        cs = ["#FFD34D", a, "#FF6B9A", w, "#7CF29A"]
+        body = "".join(f'<rect x="{12 + j * 9.5:.0f}" y="{4 + (j * 7) % 24}" width="5" height="3" rx="1" fill="{cs[j % 5]}" transform="rotate({(j * 37) % 90} {14 + j * 9.5:.0f} {6 + (j * 7) % 24})"/>' for j in range(15))
+    return f'<svg viewBox="0 0 160 34" xmlns="http://www.w3.org/2000/svg">{bg}{body}</svg>'
+
+
+def _v29_fx_panel(plan, x, hb):
+    S = st.session_state
+    st.markdown("<div class='subhd'>히어로 효과</div>", unsafe_allow_html=True)
+    st.markdown(V29_FX_UI_CSS, unsafe_allow_html=True)
+    reco = v29_fx_reco(plan, x)
+    on = st.toggle("효과 켜기", value=bool(hb.get("fx_on")), key=_wk("hfx_on"),
+                   help="페이지에 들어왔을 때 히어로에 움직임을 줘요. 끄면 정지 화면이에요. 내보낸 HTML·CMS 코드에도 그대로 들어가요.")
+    if on != bool(hb.get("fx_on")):
+        hb["fx_on"] = on
+        if on and hb.get("fx") not in V29_FX:
+            hb["fx"] = reco
+        st.rerun()
+    if not on:
+        st.caption(f"꺼져 있어요 — 켜면 이 페이지에는 '{V29_FX[reco][0]}' 효과를 먼저 추천해요.")
+        return
+    cur = hb.get("fx") if hb.get("fx") in V29_FX else reco
+    cols = st.columns(3)
+    for n, k in enumerate(V29_FX_ORDER):
+        nm, desc, _ = V29_FX[k]
+        with cols[n % 3]:
+            st.markdown(f"<div class='fxcard{' on' if k == cur else ''}'>{v29_fx_icon(k)}<b>{nm}{'<span>추천</span>' if k == reco else ''}</b><p>{desc}</p></div>", unsafe_allow_html=True)
+            if st.button("적용됨" if k == cur else "적용", key=_wk(f"hfx_{k}"), use_container_width=True, disabled=k == cur, type="primary" if k == cur else "secondary"):
+                hb["fx"] = k
+                S["_v29_fx_n"] = int(S.get("_v29_fx_n", 0)) + 1
+                st.rerun()
+    c1, c2 = st.columns([1, 1])
+    if c1.button("다시 재생", key=_wk("hfx_replay"), icon=":material/replay:", use_container_width=True):
+        S["_v29_fx_n"] = int(S.get("_v29_fx_n", 0)) + 1
+        st.rerun()
+    c2.caption("미리보기에서 바로 재생돼요")
+    st.caption(f"SB 표기: {V29_FX[cur][2]} · {V29_FX_COMMON}")
+
+
+def _st_hero_tab(plan, x):
+    S = st.session_state
+    hero_i = next((n for n, b in enumerate(plan["blocks"]) if b.get("type") == "hero"), None)
+    if hero_i is None:
+        st.warning("히어로 섹션이 없어요."); return
+    hb = plan["blocks"][hero_i]
+    tk = MM_THEMES[plan.get("theme") if plan.get("theme") in MM_THEMES else "mm_ocean"]["tk"]
+    reco = st_hero_reco(x)
+    usable = [v for v in reco if st_hero_usable(v, x)]
+    locked = [v for v in MM_HERO_ORDER if v not in usable]
+    st.caption("올린 이미지에 맞는 형태부터 보여줘요. 고르면 바로 반영되고, 이미지를 바꿔도 직접 고른 형태는 유지돼요.")
+    cols = st.columns(2)
+    for n, v in enumerate(usable + locked):
+        ok = v in usable
+        with cols[n % 2]:
+            cur = hb.get("variant") == v
+            badge = "추천" if ok and v in usable[:2] else ""
+            st.markdown(f"<div class='hcard{' on' if cur else ''}{' off' if not ok else ''}'>{st_hero_svg(v, tk)}"
+                        f"<div class='hcard-t'><b>{MM_HERO_LABELS[v]}</b>{f'<span>{badge}</span>' if badge else ''}</div>"
+                        f"<p>{MM_HERO_DESC[v]}</p>"
+                        + ("" if ok else "<p class='need'>필요: " + ", ".join({"photo": "강사 누끼", "book": "교재 표지", "bg": "KV·배경 이미지"}[r] for r in MM_HERO_NEEDS[v]) + "</p>")
+                        + "</div>", unsafe_allow_html=True)
+            if st.button("적용됨" if cur else "적용", key=f"st_hero_{v}", use_container_width=True, type="primary" if cur else "secondary", disabled=cur or not ok):
+                hb["variant"] = v; plan["_hero_manual"] = True; S.st_sel = hero_i; st.rerun()
+    if st.button("실제 모습으로 비교하기", key="st_cmp", use_container_width=True, icon=":material/compare:"):
+        S._st_compare = True; st.rerun()
+    _v29_fx_panel(plan, x, hb)
+    v = hb.get("variant")
+    if v in ("kv_image", "kv_immersive"):
+        st.markdown("<div class='subhd'>KV 배치</div>", unsafe_allow_html=True)
+        if v == "kv_image":
+            pos_opts = {"left": "왼쪽", "center": "가운데", "right": "오른쪽", "bottom": "아래"}
+            pv = st.segmented_control("문구 위치", list(pos_opts), default=hb.get("text_pos") or "left", format_func=lambda o: pos_opts[o], key=_wk("kv_pos"))
+            if pv and pv != (hb.get("text_pos") or "left"):
+                hb["text_pos"] = pv; st.rerun()
+            st.caption("KV의 주인공(캐릭터·사물)과 겹치지 않는 쪽을 고르세요. 모바일에서는 이미지 아래로 문구가 내려가요.")
+        fo = {"left": "왼쪽", "center": "가운데", "right": "오른쪽"}
+        fv = st.segmented_control("이미지 초점", list(fo), default=hb.get("focus") or "center", format_func=lambda o: fo[o], key=_wk("kv_focus"))
+        if fv and fv != (hb.get("focus") or "center"):
+            hb["focus"] = fv; st.rerun()
+        if v == "kv_image" and x.get("photo"):
+            wp = st.toggle("강사 사진도 함께 넣기", value=bool(hb.get("with_photo")), key=_wk("kv_wph"),
+                           help="KV에 이미 인물·캐릭터가 크게 있으면 끄는 걸 권해요")
+            if wp != bool(hb.get("with_photo")):
+                hb["with_photo"] = wp; st.rerun()
+    st.markdown("<div class='subhd'>히어로 문구</div>", unsafe_allow_html=True)
+    _st_block_editor(plan, hero_i)
+
+
+# 문구 편집기에서 효과 칸은 숨기기
+_st_block_editor_v28 = _st_block_editor
+
+
+def _st_block_editor(plan, i):
+    b = plan["blocks"][i]
+    saved = {k: b.pop(k) for k in ("fx", "fx_on") if k in b}
+    try:
+        return _st_block_editor_v28(plan, i)
+    finally:
+        b.update(saved)
+
+
+# 비교 카드는 효과 없이 정지 화면으로
+_st_hero_card_html_v28 = st_hero_card_html
+
+
+def st_hero_card_html(plan: dict, xs: dict, v: str) -> str:
+    p2 = dict(plan, blocks=[dict(b, fx_on=False) if b.get("type") == "hero" else b for b in plan["blocks"]])
+    return _st_hero_card_html_v28(p2, xs, v)
+
+
+# SB: 히어로 효과 표기
+_sb_note_html_v28 = sb_note_html
+
+
+def sb_note_html(b, x, plan, n, sk=None):
+    h = _sb_note_html_v28(b, x, plan, n, sk)
+    if b.get("type") == "hero" and b.get("fx_on") and b.get("fx") in V29_FX:
+        nm, _, note = V29_FX[b["fx"]]
+        add = (f'<p class="sbn-h">인터랙션 — {_mm_e(nm)}</p><p class="sbn-fx">{_mm_e(note)}<br><small>{_mm_e(V29_FX_COMMON)}</small></p>')
+        k = h.rfind("</div>")
+        h = h[:k] + add + h[k:] if k >= 0 else h + add
+    return h
+
+
+SB_CSS = SB_CSS + ".sbn-fx{margin:4px 0 10px;font-size:13px;line-height:1.6;color:#1f2937;background:#F4F7FF;border-left:3px solid #2E5BFF;padding:8px 10px;border-radius:6px}.sbn-fx small{color:#6b7280;font-size:11.5px}"
 
 
 # ── [v10] 작업 모드 선택 ───────────────────────────────────
